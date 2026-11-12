@@ -31,3 +31,7 @@ pipeline/demo/out/data.json
 
 # Downloaded LFS media and rebuilt indexes used by the RAG eval
 pipeline/eval/.cache/
+
+# Phone originals keep GPS/device metadata: never commit them (the pipeline uses metadata-stripped copies)
+soldering_raw.mov
+*.MOV

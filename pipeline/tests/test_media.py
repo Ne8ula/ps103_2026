@@ -90,6 +90,24 @@ def test_ingest_excerpt_of_long_source(tmp_path):
         runner.run(p, stages=["ingest"])
 
 
+def test_ingest_drops_location_and_device_metadata(tmp_path):
+    src = tmp_path / "phone.mov"
+    video.run_ffmpeg(["-f", "lavfi", "-i", "testsrc=size=160x120:rate=10:duration=1",
+                      "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=16000:duration=1",
+                      "-c:v", "mjpeg", "-c:a", "aac", "-shortest",
+                      "-metadata", "location=+40.7128-074.0060/", "-metadata", "com.apple.quicktime.location.ISO6709=+40.7128-074.0060/",
+                      "-metadata", "make=Apple", "-metadata", "creation_time=2026-11-12T23:19:37Z", str(src)])
+    import av
+
+    with av.open(str(src)) as c:
+        assert any("location" in k for k in c.metadata)  # the fixture really has it
+    p = project_with_video(src)
+    runner.run(p, stages=["ingest"])
+    with av.open(str(p.path("ingest/video.mp4"))) as c:
+        tags = {**c.metadata, **{k: v for s in c.streams for k, v in s.metadata.items()}}
+    assert not [k for k in tags if "location" in k.lower() or k.lower() in ("make", "model", "creation_time")], tags
+
+
 def test_ingest_rejects_unknown_settings(tmp_path):
     p = project_with_video(make_video(tmp_path / "clip.avi"))
     (p.root / "config.yaml").write_text("ingest:\n  max_hieght: 480\n")

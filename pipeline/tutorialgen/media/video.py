@@ -88,10 +88,12 @@ def _range(start: float | None, end: float | None) -> list[str]:
 
 def normalize(src: Path, dest: Path, fps: float, max_height: int, crf: int = 20, preset: str = "veryfast",
               keep_audio: bool = True, threads: int = 0, start: float | None = None, end: float | None = None) -> None:
-    """H.264/yuv420p, constant ``fps``, height <= ``max_height`` (even dims), +faststart; AAC audio if present."""
+    """H.264/yuv420p, constant ``fps``, height <= ``max_height`` (even dims), +faststart; AAC audio if present.
+    All container and stream metadata is dropped: phone recordings carry GPS location and device details."""
     vf = f"scale=-2:'min({max_height},trunc(ih/2)*2)':flags=bicubic,fps={fps:.6g},format=yuv420p"
     args = [*_range(start, end), "-i", str(src), "-map", "0:v:0", "-vf", vf, "-c:v", "libx264", "-preset", preset, "-crf", str(crf),
-            "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-threads", str(threads)]
+            "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-threads", str(threads),
+            "-map_metadata", "-1", "-map_chapters", "-1", "-metadata:s:v", "creation_time=", "-metadata:s:a", "creation_time="]
     args += ["-map", "0:a:0?", "-c:a", "aac", "-b:a", "128k"] if keep_audio else ["-an"]
     dest.parent.mkdir(parents=True, exist_ok=True)
     run_ffmpeg([*args, str(dest)])
@@ -100,7 +102,7 @@ def normalize(src: Path, dest: Path, fps: float, max_height: int, crf: int = 20,
 def extract_audio(src: Path, dest: Path, rate: int = 16000, start: float | None = None, end: float | None = None) -> None:
     """Mono 16-bit PCM wav at ``rate``."""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    run_ffmpeg([*_range(start, end), "-i", str(src), "-map", "0:a:0", "-vn", "-ac", "1", "-ar", str(rate), "-c:a", "pcm_s16le", str(dest)])
+    run_ffmpeg([*_range(start, end), "-i", str(src), "-map_metadata", "-1", "-map", "0:a:0", "-vn", "-ac", "1", "-ar", str(rate), "-c:a", "pcm_s16le", str(dest)])
 
 
 def sample_indices(n_frames: int, fps: float, sample_fps: float | None) -> list[int]:
