@@ -1,0 +1,184 @@
+<meta charset="utf-8">
+<title>__TITLE__ Tutorial</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: the learner view of a generated tutorial. Player and the current step on the left, steps on the right.
+   Same tokens and player/sidebar code as demo/studio_template.html ("Our tutorial" tab). */
+:root {
+  --bg: #eef0ee; --panel: #ffffff; --sunk: #e3e7e5; --ink: #1b2124; --muted: #5d676c; --line: #d3d9d8;
+  --accent: #1d6a86; --accent-soft: #d8eaf0; --accent-ink: #ffffff;
+  --warn: #9a6309; --warn-soft: #f5e9d2; --crit: #b0372d; --crit-soft: #f7dfdc;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121618; --panel: #1a2023; --sunk: #232a2e; --ink: #e4eaec; --muted: #9aa6ab; --line: #2e383c;
+  --accent: #5fb4d3; --accent-soft: #1b3440; --accent-ink: #0d1b21;
+  --warn: #e3ad55; --warn-soft: #3a2d15; --crit: #ee8a80; --crit-soft: #3c1f1c; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #121618; --panel: #1a2023; --sunk: #232a2e; --ink: #e4eaec; --muted: #9aa6ab; --line: #2e383c;
+  --accent: #5fb4d3; --accent-soft: #1b3440; --accent-ink: #0d1b21;
+  --warn: #e3ad55; --warn-soft: #3a2d15; --crit: #ee8a80; --crit-soft: #3c1f1c; color-scheme: dark }
+
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 16px/1.5 var(--body); }
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 20px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2 { font-family: var(--display); font-stretch: 85%; margin: 0; text-wrap: balance; }
+h1 { font-size: 1.9rem; font-weight: 700; line-height: 1.1; }
+h2 { font-size: 1.3rem; font-weight: 650; }
+p { margin: 0; }
+.eyebrow { font: 500 0.7rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: 0.86rem; }
+.t { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+video { width: 100%; display: block; background: #000; border-radius: 4px; aspect-ratio: 16 / 9; }
+video::cue { font-family: var(--body); }
+button { font: 600 0.92rem var(--body); border-radius: 5px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); padding: 8px 14px; cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:disabled { opacity: 0.5; cursor: default; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.card { padding: 16px; display: grid; gap: 12px; }
+
+.ours { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); gap: 16px; align-items: start; }
+.player-col { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.stage-panel { padding: 10px; }
+.sidebar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: calc(100vh - 40px); box-sizing: border-box;
+  display: grid; grid-template-rows: auto auto auto minmax(0, 1fr); gap: 10px; padding: 12px; min-width: 0; }
+.sidebar > * { min-width: 0; }
+.sidebar .row button { flex: 1; }
+.navbar { display: flex; gap: 2px; height: 26px; overflow: hidden; }
+.navbar button { flex-basis: 0; flex-shrink: 1; min-width: 3px; padding: 0 2px; border: 0; border-radius: 2px; background: var(--accent-soft);
+  font: 500 0.66rem var(--mono); color: var(--ink); overflow: hidden; white-space: nowrap; }
+.navbar button:hover { background: var(--line); }
+.navbar button.on { background: var(--accent); color: var(--accent-ink); }
+.steplist { display: grid; gap: 3px; overflow-y: auto; min-height: 0; align-content: start; }
+.steplist button { text-align: left; display: grid; grid-template-columns: 30px 1fr auto; gap: 6px; align-items: center; padding: 6px 8px; font-weight: 400; border-color: transparent; background: transparent; }
+.steplist button:hover { background: var(--bg); }
+.steplist button.on { background: var(--accent-soft); border-color: var(--accent); }
+.steplist .sid { font: 500 0.75rem var(--mono); color: var(--muted); }
+.steplist .ttl { font-size: 0.9rem; line-height: 1.25; }
+.lines { display: grid; gap: 2px; }
+.lines button { display: grid; grid-template-columns: 48px 1fr; gap: 8px; text-align: left; font-weight: 400; border-color: transparent; background: transparent; padding: 4px 6px; }
+.lines button:hover { background: var(--bg); }
+.lines .t { color: var(--muted); font-size: 0.78rem; padding-top: 2px; }
+.lines button.gone { color: var(--muted); cursor: default; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { font-size: 0.8rem; padding: 2px 8px; border-radius: 999px; background: var(--sunk); }
+.note { padding: 8px 10px; border-radius: 4px; background: var(--warn-soft); display: grid; gap: 2px; font-size: 0.92rem; border-left: 3px solid var(--warn); }
+.note.critical { background: var(--crit-soft); border-left-color: var(--crit); }
+.note .eyebrow { color: inherit; }
+@media (max-width: 1080px) { .ours { grid-template-columns: minmax(0, 1fr); } .sidebar { position: static; max-height: 560px; } }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:6px">
+    <span class="eyebrow">Tutorial</span>
+    <h1 id="title"></h1>
+    <p class="muted small" id="sub"></p>
+  </header>
+  <main class="ours">
+    <div class="player-col">
+      <div class="panel stage-panel"><video id="video" src="media/tutorial.mp4" controls preload="metadata" playsinline></video></div>
+      <section class="panel card" id="detail"></section>
+    </div>
+    <aside class="panel sidebar" aria-label="Steps">
+      <div style="display:grid;gap:2px"><span class="eyebrow">Steps</span><span class="small muted" id="summary"></span></div>
+      <div class="navbar" id="navbar" role="toolbar" aria-label="Step strip"></div>
+      <div class="row"><button id="prev">Previous</button><button id="next" class="primary">Next step</button></div>
+      <div class="steplist" id="list" role="listbox" aria-label="Steps"></div>
+    </aside>
+  </main>
+</div>
+
+<script>
+const D = __DATA__;
+const $ = (s) => document.querySelector(s);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const fmt = (t) => { t = Math.max(0, Math.round(t)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")}`; };
+const video = $("#video"), STEPS = D.steps, OFF = D.offsets;
+
+$("#title").textContent = D.title;
+$("#sub").textContent = `${STEPS.length} steps · ${fmt(D.tutorial_duration)}, made from a ${fmt(D.source_duration)} recording. Subtitles are on; the CC button turns them off.`;
+$("#summary").textContent = `${STEPS.length} steps · ${fmt(D.tutorial_duration)}`;
+
+// Subtitles from the page data, through the text-track API (no .vtt files needed).
+const track = video.addTextTrack("subtitles", "English", "en");
+for (const [a, b, text] of D.subs) { try { const c = new VTTCue(a, b, text); c.line = 1; c.snapToLines = true; track.addCue(c); } catch (e) { /* skip */ } }
+track.mode = "showing";
+
+// Source time inside step i -> time in the tutorial video, through the step's kept segments.
+function toTutorial(i, t) {
+  const o = OFF[i], segs = D.kept[i]; if (!o || !segs?.length) return null;
+  for (const [a, b, out, sp] of segs) { if (t < a) return o.clip + out; if (t < b) return o.clip + out + (t - a) / sp; }
+  const [a, b, out, sp] = segs[segs.length - 1]; return o.clip + out + (b - a) / sp;
+}
+let idx = 0, hold = 0;
+function play(t) { if (t == null) return; hold = Date.now() + 600; video.currentTime = t; video.play().catch(() => {}); }
+
+STEPS.forEach((s, i) => {
+  const o = OFF[i];
+  const b = el("button", null, String(i + 1)); b.style.flexGrow = String(Math.max(o.end - o.card, 1));
+  b.title = `Step ${i + 1} · ${fmt(o.card)} · ${s.title}`; b.setAttribute("aria-label", b.title);
+  b.addEventListener("click", () => select(i)); $("#navbar").append(b);
+  const r = el("button"); r.setAttribute("role", "option");
+  r.append(el("span", "sid", String(i + 1).padStart(2, "0")), el("span", "ttl", s.title), el("span", "small muted t", fmt(o.card)));
+  r.addEventListener("click", () => select(i)); $("#list").append(r);
+});
+
+function select(i, seek = true) {
+  idx = Math.max(0, Math.min(STEPS.length - 1, i));
+  [...$("#navbar").children].forEach((b, k) => b.classList.toggle("on", k === idx));
+  [...$("#list").children].forEach((b, k) => { b.classList.toggle("on", k === idx); b.setAttribute("aria-selected", String(k === idx)); });
+  const box = $("#list"), cur = box.children[idx];
+  box.scrollTop += cur.getBoundingClientRect().top - box.getBoundingClientRect().top - 60;
+  $("#prev").disabled = idx === 0; $("#next").disabled = idx === STEPS.length - 1;
+  render();
+  if (seek) { hold = Date.now() + 600; video.currentTime = OFF[idx].card; }
+}
+
+function render() {
+  const s = STEPS[idx], box = $("#detail"); box.innerHTML = "";
+  box.append(el("span", "eyebrow", `Step ${idx + 1} of ${STEPS.length} · ${fmt(OFF[idx].card)}`), el("h2", null, s.title), el("p", null, s.instruction));
+  const items = [...s.tools, ...s.materials];
+  if (items.length) { const c = el("div", "chips"); items.forEach((t) => c.append(el("span", "chip", t))); box.append(el("span", "eyebrow", "You need"), c); }
+  for (const text of s.cautions) { const n = el("div", "note"); n.append(el("span", "eyebrow", "Caution"), el("span", null, text)); box.append(n); }
+  for (const note of D.notes[idx]) {
+    const n = el("div", "note" + (note.severity === "critical" ? " critical" : ""));
+    n.append(el("span", "eyebrow", note.source ? `From ${note.source}` : "Procedure note"), el("span", null, note.text)); box.append(n);
+  }
+  if (s.substeps?.length) {
+    const ul = el("div", "lines");
+    s.substeps.forEach((x) => {
+      const b = el("button"); b.append(el("span", "t", fmt(toTutorial(idx, x.start) ?? 0)), el("span", null, x.caption + (x.emphasis ? ` · ${x.emphasis}` : "")));
+      b.title = "Play this part"; b.addEventListener("click", () => play(toTutorial(idx, x.start))); ul.append(b);
+    });
+    box.append(el("span", "eyebrow", "In this step"), ul);
+  }
+  if (s.details?.length) { const ul = el("div", "lines"); s.details.forEach((d) => { const b = el("button", "gone"); b.append(el("span", "t", "·"), el("span", null, d)); ul.append(b); }); box.append(el("span", "eyebrow", "Details"), ul); }
+  const gone = (t) => D.cut[idx].some(([a, b]) => t >= a && t < b);
+  const said = el("div", "lines");
+  D.lines.filter((x) => x.end > s.start && x.start < s.end).forEach((x) => {
+    const mid = (x.start + x.end) / 2, cut = gone(mid);
+    const b = el("button", cut ? "gone" : null); b.append(el("span", "t", cut ? "–" : fmt(toTutorial(idx, Math.max(x.start, s.start)))), el("span", null, x.text + (cut ? " (not shown)" : "")));
+    if (!cut) { b.title = "Play from here"; b.addEventListener("click", () => play(toTutorial(idx, Math.max(x.start, s.start)))); }
+    said.append(b);
+  });
+  if (said.children.length) box.append(el("span", "eyebrow", "What is said"), said);
+  const acts = el("div", "row"); const p = el("button", "primary", "Play this step"); p.addEventListener("click", () => play(OFF[idx].card)); acts.append(p); box.append(acts);
+}
+
+$("#prev").addEventListener("click", () => select(idx - 1));
+$("#next").addEventListener("click", () => select(idx + 1));
+video.addEventListener("timeupdate", () => {
+  if (video.paused || Date.now() < hold) return;
+  const i = OFF.findIndex((o) => video.currentTime >= o.card && video.currentTime < o.end);
+  if (i >= 0 && i !== idx) select(i, false);
+});
+select(0, false);
+</script>
