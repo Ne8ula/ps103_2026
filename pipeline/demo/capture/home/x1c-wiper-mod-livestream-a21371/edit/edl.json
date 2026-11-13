@@ -2,12 +2,12 @@
   "version": "edit/1.0",
   "enabled": true,
   "source_s": 802.67,
-  "output_s": 529.625,
+  "output_s": 492.039,
   "steps": [
     {
       "step_id": "s01",
       "source_s": 47.333,
-      "output_s": 20.44,
+      "output_s": 6.993,
       "units": [
         {
           "id": "s01-u01",
@@ -49,9 +49,9 @@
           "motion": 0.759,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -104,7 +104,7 @@
     {
       "step_id": "s02",
       "source_s": 20.6,
-      "output_s": 5.869,
+      "output_s": 4.383,
       "units": [
         {
           "id": "s02-u01",
@@ -116,9 +116,9 @@
           "motion": 0.424,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -161,10 +161,10 @@
           "motion": 0.626,
           "label": "aside",
           "label_source": "llm",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "off-topic talk while the work continues: shown faster, muted (camera view comment)",
-          "restored_by": null
+          "action": "keep",
+          "speed": 1.0,
+          "reason": "off-topic talk while the work continues (camera view comment)",
+          "restored_by": "step would be shorter than the minimum"
         },
         {
           "id": "s02-u05",
@@ -186,7 +186,7 @@
     {
       "step_id": "s03",
       "source_s": 54.934,
-      "output_s": 27.029,
+      "output_s": 19.577,
       "units": [
         {
           "id": "s03-u01",
@@ -198,9 +198,9 @@
           "motion": 0.568,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -373,7 +373,7 @@
     {
       "step_id": "s04",
       "source_s": 28.8,
-      "output_s": 16.249,
+      "output_s": 9.973,
       "units": [
         {
           "id": "s04-u01",
@@ -475,9 +475,9 @@
           "motion": 0.13,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         }
       ]
@@ -485,7 +485,7 @@
     {
       "step_id": "s05",
       "source_s": 36.266,
-      "output_s": 20.987,
+      "output_s": 14.583,
       "units": [
         {
           "id": "s05-u01",
@@ -497,9 +497,9 @@
           "motion": 0.135,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -617,9 +617,9 @@
           "motion": 0.2,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -657,7 +657,7 @@
     {
       "step_id": "s06",
       "source_s": 28.8,
-      "output_s": 9.942,
+      "output_s": 28.8,
       "units": [
         {
           "id": "s06-u01",
@@ -669,10 +669,10 @@
           "motion": 0.147,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
-          "restored_by": null
+          "action": "keep",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
+          "restored_by": "step would be shorter than the minimum"
         },
         {
           "id": "s06-u02",
@@ -694,7 +694,7 @@
     {
       "step_id": "s07",
       "source_s": 80.6,
-      "output_s": 43.88,
+      "output_s": 28.95,
       "units": [
         {
           "id": "s07-u01",
@@ -781,9 +781,9 @@
           "motion": 0.122,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -841,9 +841,9 @@
           "motion": 0.117,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -896,7 +896,7 @@
     {
       "step_id": "s08",
       "source_s": 59.867,
-      "output_s": 19.903,
+      "output_s": 17.2,
       "units": [
         {
           "id": "s08-u01",
@@ -955,7 +955,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "off-topic talk while the work continues: shown faster, muted (story about purchase)",
+          "reason": "off-topic talk while the work continues (story about purchase)",
           "restored_by": "says a number"
         },
         {
@@ -1043,9 +1043,9 @@
           "motion": 0.618,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -1113,7 +1113,7 @@
     {
       "step_id": "s09",
       "source_s": 21.333,
-      "output_s": 15.396,
+      "output_s": 14.283,
       "units": [
         {
           "id": "s09-u01",
@@ -1140,9 +1140,9 @@
           "motion": 0.086,
           "label": "aside",
           "label_source": "llm",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "off-topic talk while the work continues: shown faster, muted (camera position remark)",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "off-topic talk while the work continues (camera position remark)",
           "restored_by": null
         },
         {
@@ -2764,7 +2764,7 @@
     {
       "step_id": "s22",
       "source_s": 158.203,
-      "output_s": 83.996,
+      "output_s": 81.363,
       "units": [
         {
           "id": "s22-u01",
@@ -2821,9 +2821,9 @@
           "motion": 0.337,
           "label": "aside",
           "label_source": "llm",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "off-topic talk while the work continues: shown faster, muted (Meta commentary on doing calibration anyway.)",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "off-topic talk while the work continues (Meta commentary on doing calibration anyway.)",
           "restored_by": null
         },
         {
@@ -2926,9 +2926,9 @@
           "motion": 1.388,
           "label": "aside",
           "label_source": "llm",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "off-topic talk while the work continues: shown faster, muted (Camera/screen setup commentary.)",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "off-topic talk while the work continues (Camera/screen setup commentary.)",
           "restored_by": null
         },
         {

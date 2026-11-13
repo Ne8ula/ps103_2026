@@ -22,8 +22,9 @@ class EditConfig(BaseModel):
     min_cut_s: float = 1.5               # never cut or speed up a unit shorter than this (no jump cuts)
     idle_hands: float = 0.1              # a gap is idle when hands are seen in less than this share of samples ...
     idle_motion: float = 0.15            # ... and pixel motion (95th percentile = 1) stays below this
-    speed_after_s: float = 8.0           # silent task stretches longer than this play faster
-    speedup: int = 3                     # integer frame stride for sped-up units (audio is muted there)
+    speed_after_s: float = 8.0           # silent task stretches longer than this are cut (or, with fast_forward, sped up)
+    fast_forward: bool = False           # true = speed those stretches up instead of cutting them
+    speedup: int = 3                     # fast_forward only: integer frame stride (audio is muted there)
     active_hands: float = 0.3            # an aside counts as "hands still working" above this hand share ...
     active_motion: float = 0.3           # ... or this motion; then it is sped up instead of cut
     min_step_s: float = 3.0              # every step keeps at least this much output
@@ -44,11 +45,13 @@ def action_for(u: Unit, label: str, cfg: EditConfig) -> tuple[str, float, str]:
     if label == "aside":
         if not long_enough:
             return "keep", 1.0, "short aside"
-        if working:
+        if working and cfg.fast_forward:
             return "speed", float(cfg.speedup), "off-topic talk while the work continues: shown faster, muted"
-        return "cut", 1.0, "off-topic talk with no work on screen"
+        return "cut", 1.0, "off-topic talk while the work continues" if working else "off-topic talk with no work on screen"
     if label == "task" and u.kind == "gap" and u.duration >= cfg.speed_after_s:
-        return "speed", float(cfg.speedup), f"long silent stretch of work: {cfg.speedup}x"
+        if cfg.fast_forward:
+            return "speed", float(cfg.speedup), f"long silent stretch of work: {cfg.speedup}x"
+        return "cut", 1.0, "long silent stretch of work"
     return "keep", 1.0, {"task": "doing the task", "result": "shows the result", "explain": "needed explanation"}.get(label, "kept")
 
 

@@ -9,8 +9,9 @@ The protocol is the same for every video:
 3. Labels. Gaps are labelled by rule (idle when nothing moves and no hand is seen, else task).
    Spoken lines are labelled by the LLM from a fixed set (task, result, explain, aside), citing
    only offered unit ids; anything it does not label is kept.
-4. Actions, by fixed rules: cut long idle and asides; speed up an aside spoken while the hands keep
-   working, and long silent task stretches; keep everything else.
+4. Actions, by fixed rules: cut long idle, asides and long silent task stretches; keep everything
+   else. With ``edit.fast_forward`` the asides spoken while working and the long silent stretches are
+   sped up (muted) instead of cut; it is off by default.
 5. Guards. A number stated in the step text keeps a unit where it was said; a spoken line with a
    number is never cut or muted; every step keeps a minimum length.
 """

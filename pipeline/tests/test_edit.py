@@ -43,7 +43,7 @@ def unit(uid, a, b, kind="gap", text=None, hands=0.0, motion=0.0):
 
 
 def test_rules_cut_idle_speed_long_work_and_handle_asides():
-    cfg = EditConfig()
+    cfg = EditConfig(fast_forward=True)
     units = [unit("u1", 0, 5),                                        # nothing happens -> cut
              unit("u2", 5, 20, hands=0.8, motion=0.6),                 # 15 s of silent work -> speed
              unit("u3", 20, 23, "speech", "this was on sale", hands=0.0),            # aside, idle -> cut
@@ -55,6 +55,14 @@ def test_rules_cut_idle_speed_long_work_and_handle_asides():
     assert [out[k].action for k in ("u1", "u2", "u3", "u4", "u5", "u6")] == ["cut", "speed", "cut", "speed", "keep", "keep"]
     assert out["u1"].label == "idle" and out["u1"].label_source == "rule" and out["u5"].label_source == "llm"
     assert out["u2"].speed == 3.0
+
+
+def test_default_cuts_instead_of_fast_forward():
+    units = [unit("u1", 0, 15, hands=0.8, motion=0.6), unit("u2", 15, 18, "speech", "my dog says hi", hands=0.9, motion=0.5),
+             unit("u3", 18, 21, "speech", "tighten it snug", hands=0.9)]
+    out = apply_rules(step(0, 21), units, {"u2": ("aside", ""), "u3": ("task", "")}, EditConfig())
+    assert [e.action for e in out] == ["cut", "cut", "keep"] and all(e.speed == 1.0 for e in out)
+    assert out[0].reason == "long silent stretch of work"
 
 
 def test_guards_keep_stated_numbers_and_a_minimum_length():

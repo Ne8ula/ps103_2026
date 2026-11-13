@@ -3,7 +3,7 @@
   "title": "X1C wiper mod (livestream)",
   "source": "inputs/video.mp4",
   "revision": 1,
-  "generated_at": "2026-11-12T23:21:06+00:00",
+  "generated_at": "2026-11-13T18:41:17+00:00",
   "llm": "gemini:gemini-3.6-flash",
   "steps": [
     {

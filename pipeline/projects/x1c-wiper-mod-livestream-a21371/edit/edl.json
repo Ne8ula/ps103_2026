@@ -2,12 +2,12 @@
   "version": "edit/1.0",
   "enabled": true,
   "source_s": 802.67,
-  "output_s": 524.852,
+  "output_s": 474.139,
   "steps": [
     {
       "step_id": "s01",
       "source_s": 47.333,
-      "output_s": 20.44,
+      "output_s": 6.993,
       "units": [
         {
           "id": "s01-u01",
@@ -49,9 +49,9 @@
           "motion": 0.759,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -104,7 +104,7 @@
     {
       "step_id": "s02",
       "source_s": 20.6,
-      "output_s": 5.869,
+      "output_s": 4.383,
       "units": [
         {
           "id": "s02-u01",
@@ -116,9 +116,9 @@
           "motion": 0.424,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -161,10 +161,10 @@
           "motion": 0.626,
           "label": "aside",
           "label_source": "llm",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "off-topic talk while the work continues: shown faster, muted (stream commentary on camera angle)",
-          "restored_by": null
+          "action": "keep",
+          "speed": 1.0,
+          "reason": "off-topic talk while the work continues (stream commentary on camera angle)",
+          "restored_by": "step would be shorter than the minimum"
         },
         {
           "id": "s02-u05",
@@ -186,7 +186,7 @@
     {
       "step_id": "s03",
       "source_s": 54.934,
-      "output_s": 23.589,
+      "output_s": 14.417,
       "units": [
         {
           "id": "s03-u01",
@@ -198,9 +198,9 @@
           "motion": 0.568,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -273,9 +273,9 @@
           "motion": 0.405,
           "label": "aside",
           "label_source": "llm",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "off-topic talk while the work continues: shown faster, muted (personal anecdote about template print history)",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "off-topic talk while the work continues (personal anecdote about template print history)",
           "restored_by": null
         },
         {
@@ -290,7 +290,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "off-topic talk while the work continues: shown faster, muted (continuing personal story of template usage)",
+          "reason": "off-topic talk while the work continues (continuing personal story of template usage)",
           "restored_by": "says a number"
         },
         {
@@ -345,7 +345,7 @@
           "kind": "speech",
           "text": "let's",
           "hands": 1.0,
-          "motion": 0.243,
+          "motion": 0.242,
           "label": "aside",
           "label_source": "llm",
           "action": "keep",
@@ -360,7 +360,7 @@
           "kind": "gap",
           "text": null,
           "hands": 1.0,
-          "motion": 0.643,
+          "motion": 0.404,
           "label": "task",
           "label_source": "rule",
           "action": "keep",
@@ -373,7 +373,7 @@
     {
       "step_id": "s04",
       "source_s": 28.8,
-      "output_s": 16.249,
+      "output_s": 9.973,
       "units": [
         {
           "id": "s04-u01",
@@ -382,7 +382,7 @@
           "kind": "gap",
           "text": null,
           "hands": 1.0,
-          "motion": 0.612,
+          "motion": 0.645,
           "label": "task",
           "label_source": "rule",
           "action": "keep",
@@ -475,9 +475,9 @@
           "motion": 0.13,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         }
       ]
@@ -485,7 +485,7 @@
     {
       "step_id": "s05",
       "source_s": 36.266,
-      "output_s": 20.987,
+      "output_s": 14.583,
       "units": [
         {
           "id": "s05-u01",
@@ -497,9 +497,9 @@
           "motion": 0.135,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -617,9 +617,9 @@
           "motion": 0.2,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -657,7 +657,7 @@
     {
       "step_id": "s06",
       "source_s": 28.8,
-      "output_s": 9.942,
+      "output_s": 28.8,
       "units": [
         {
           "id": "s06-u01",
@@ -669,10 +669,10 @@
           "motion": 0.147,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
-          "restored_by": null
+          "action": "keep",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
+          "restored_by": "step would be shorter than the minimum"
         },
         {
           "id": "s06-u02",
@@ -694,7 +694,7 @@
     {
       "step_id": "s07",
       "source_s": 80.6,
-      "output_s": 43.88,
+      "output_s": 28.95,
       "units": [
         {
           "id": "s07-u01",
@@ -781,9 +781,9 @@
           "motion": 0.122,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -823,7 +823,7 @@
           "kind": "speech",
           "text": "misplaced.",
           "hands": 0.0,
-          "motion": 0.046,
+          "motion": 0.047,
           "label": "aside",
           "label_source": "llm",
           "action": "keep",
@@ -841,9 +841,9 @@
           "motion": 0.117,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -896,7 +896,7 @@
     {
       "step_id": "s08",
       "source_s": 59.867,
-      "output_s": 17.323,
+      "output_s": 14.62,
       "units": [
         {
           "id": "s08-u01",
@@ -955,7 +955,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "off-topic talk while the work continues: shown faster, muted (story about buying vacuum on sale)",
+          "reason": "off-topic talk while the work continues (story about buying vacuum on sale)",
           "restored_by": "says a number"
         },
         {
@@ -1043,9 +1043,9 @@
           "motion": 0.618,
           "label": "task",
           "label_source": "rule",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "long silent stretch of work: 3x",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "long silent stretch of work",
           "restored_by": null
         },
         {
@@ -1113,7 +1113,7 @@
     {
       "step_id": "s09",
       "source_s": 21.333,
-      "output_s": 15.396,
+      "output_s": 14.283,
       "units": [
         {
           "id": "s09-u01",
@@ -1140,9 +1140,9 @@
           "motion": 0.086,
           "label": "aside",
           "label_source": "llm",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "off-topic talk while the work continues: shown faster, muted (camera positioning complaint)",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "off-topic talk while the work continues (camera positioning complaint)",
           "restored_by": null
         },
         {
@@ -2220,7 +2220,7 @@
           "kind": "speech",
           "text": "so the original the original wipe cycle did",
           "hands": 0.813,
-          "motion": 0.259,
+          "motion": 0.258,
           "label": "explain",
           "label_source": "llm",
           "action": "keep",
@@ -2726,7 +2726,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "needed explanation (explains importance of axis positioning)",
+          "reason": "needed explanation (Explains tolerance requirements for alignment.)",
           "restored_by": null
         },
         {
@@ -2741,7 +2741,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "needed explanation (explains criticality of Y positioning)",
+          "reason": "needed explanation (Explains precision needs on specific axes.)",
           "restored_by": null
         },
         {
@@ -2751,12 +2751,12 @@
           "kind": "speech",
           "text": "critical as it would have been on the X. So as long",
           "hands": 0.429,
-          "motion": 0.492,
+          "motion": 0.377,
           "label": "explain",
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "needed explanation (explains relative criticality of positioning)",
+          "reason": "needed explanation (Continues explaining position tolerance.)",
           "restored_by": null
         }
       ]
@@ -2764,7 +2764,7 @@
     {
       "step_id": "s22",
       "source_s": 158.203,
-      "output_s": 85.243,
+      "output_s": 71.203,
       "units": [
         {
           "id": "s22-u01",
@@ -2773,12 +2773,12 @@
           "kind": "speech",
           "text": "critical as it would have been on the X. So as long",
           "hands": 0.0,
-          "motion": 0.089,
+          "motion": 0.154,
           "label": "explain",
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "needed explanation (explains axis positioning requirements)",
+          "reason": "needed explanation (Continues explaining position tolerance.)",
           "restored_by": null
         },
         {
@@ -2793,7 +2793,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "needed explanation (states acceptable positioning tolerance value)",
+          "reason": "needed explanation (Gives acceptable measurement tolerance limits.)",
           "restored_by": null
         },
         {
@@ -2808,7 +2808,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "needed explanation (explains necessity of running calibration)",
+          "reason": "needed explanation (Explains necessity of calibration step.)",
           "restored_by": null
         },
         {
@@ -2819,11 +2819,11 @@
           "text": "run the calibration but we'll do it anyways just for good measure.",
           "hands": 0.076,
           "motion": 0.337,
-          "label": "explain",
+          "label": "aside",
           "label_source": "llm",
-          "action": "keep",
+          "action": "cut",
           "speed": 1.0,
-          "reason": "needed explanation (explains purpose of performing calibration)",
+          "reason": "off-topic talk while the work continues (Commentary on deciding to do calibration anyway.)",
           "restored_by": null
         },
         {
@@ -2853,7 +2853,7 @@
           "label_source": "llm",
           "action": "cut",
           "speed": 1.0,
-          "reason": "off-topic talk with no work on screen (opinion on printer touchscreen feature)",
+          "reason": "off-topic talk with no work on screen (Product opinion about touchscreen feature.)",
           "restored_by": null
         },
         {
@@ -2883,7 +2883,7 @@
           "label_source": "llm",
           "action": "cut",
           "speed": 1.0,
-          "reason": "off-topic talk with no work on screen (talks about repositioning camera)",
+          "reason": "off-topic talk with no work on screen (Camera adjustment statement.)",
           "restored_by": null
         },
         {
@@ -2898,7 +2898,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "short aside (talking to viewers about tools)",
+          "reason": "short aside (Filler comment about UI screens.)",
           "restored_by": null
         },
         {
@@ -2926,9 +2926,9 @@
           "motion": 1.388,
           "label": "aside",
           "label_source": "llm",
-          "action": "speed",
-          "speed": 3.0,
-          "reason": "off-topic talk while the work continues: shown faster, muted (states intention for showing video screen)",
+          "action": "cut",
+          "speed": 1.0,
+          "reason": "off-topic talk while the work continues (Stream/demonstration commentary.)",
           "restored_by": null
         },
         {
@@ -2958,7 +2958,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "doing the task (instructs opening on-screen console)",
+          "reason": "doing the task (Instructs opening on-screen console.)",
           "restored_by": null
         },
         {
@@ -2973,7 +2973,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "doing the task (instructs sending G-code to test positioning)",
+          "reason": "doing the task (Instructs sending G-code commands.)",
           "restored_by": null
         },
         {
@@ -2988,7 +2988,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "doing the task (describes testing position with G-code)",
+          "reason": "doing the task (Directs using console to test position.)",
           "restored_by": null
         },
         {
@@ -3018,7 +3018,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "doing the task (instructs homing X and Y axes)",
+          "reason": "doing the task (Directs homing the X and Y axes.)",
           "restored_by": null
         },
         {
@@ -3033,7 +3033,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "doing the task (specifies sending G28 X command)",
+          "reason": "doing the task (Specifies G28 X homing command.)",
           "restored_by": null
         },
         {
@@ -3048,7 +3048,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "doing the task (continuation of command instruction)",
+          "reason": "doing the task (Continuation of G-code command instruction.)",
           "restored_by": null
         },
         {
@@ -3074,11 +3074,11 @@
           "text": "we",
           "hands": 0.0,
           "motion": 0.403,
-          "label": "explain",
+          "label": "aside",
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "needed explanation (part of sentence explaining head movement)",
+          "reason": "short aside (Speech fragment.)",
           "restored_by": null
         },
         {
@@ -3104,11 +3104,11 @@
           "text": "don't",
           "hands": 0.0,
           "motion": 0.205,
-          "label": "explain",
+          "label": "aside",
           "label_source": "llm",
-          "action": "keep",
+          "action": "cut",
           "speed": 1.0,
-          "reason": "needed explanation (part of sentence explaining head movement)",
+          "reason": "off-topic talk with no work on screen (Speech fragment.)",
           "restored_by": null
         },
         {
@@ -3123,7 +3123,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "needed explanation (explains print head travel range needed)",
+          "reason": "needed explanation (Explains why moving head full distance is unnecessary.)",
           "restored_by": null
         },
         {
@@ -3138,7 +3138,7 @@
           "label_source": "llm",
           "action": "cut",
           "speed": 1.0,
-          "reason": "off-topic talk with no work on screen (thinking aloud about forgotten value)",
+          "reason": "off-topic talk with no work on screen (Thinking aloud about forgotten coordinates.)",
           "restored_by": null
         },
         {
@@ -3168,7 +3168,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "off-topic talk with no work on screen (thinking aloud to recall coordinate)",
+          "reason": "off-topic talk with no work on screen (Thinking aloud while searching for values.)",
           "restored_by": "says a number"
         },
         {
@@ -3198,7 +3198,7 @@
           "label_source": "llm",
           "action": "cut",
           "speed": 1.0,
-          "reason": "off-topic talk with no work on screen (thinking aloud while checking notes)",
+          "reason": "off-topic talk with no work on screen (Filler while looking up settings.)",
           "restored_by": null
         },
         {
@@ -3228,7 +3228,7 @@
           "label_source": "llm",
           "action": "cut",
           "speed": 1.0,
-          "reason": "off-topic talk with no work on screen (filler remark while setting up)",
+          "reason": "off-topic talk with no work on screen (Filler chatter.)",
           "restored_by": null
         },
         {
@@ -3258,7 +3258,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "needed explanation (states specific coordinate values)",
+          "reason": "needed explanation (States exact coordinate values to use.)",
           "restored_by": null
         },
         {
@@ -3288,7 +3288,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "doing the task (directs sending X coordinate first)",
+          "reason": "doing the task (Directs performing X axis movement first.)",
           "restored_by": null
         },
         {
@@ -3318,7 +3318,7 @@
           "label_source": "llm",
           "action": "keep",
           "speed": 1.0,
-          "reason": "short aside (filler comment while executing action)",
+          "reason": "short aside (Filler phrase while setting up command.)",
           "restored_by": null
         }
       ]
@@ -3327,6 +3327,6 @@
   "llm_calls": [
     "edit_units-73eda6fec1d0dbc5c524",
     "edit_units-938d186d37352d0a9d9f",
-    "edit_units-6736b6c5168917d7bec1"
+    "edit_units-58d294b070d9e94cc5c6"
   ]
 }

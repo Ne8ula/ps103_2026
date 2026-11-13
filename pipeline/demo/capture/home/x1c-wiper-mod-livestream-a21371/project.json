@@ -98,18 +98,18 @@
     },
     "render": {
       "status": "done",
-      "fingerprint": "8980ae1dc5ae17d8",
-      "output_hash": "66c39a9edf535110",
-      "started_at": "2026-11-12T23:17:43+00:00",
-      "finished_at": "2026-11-12T23:21:06+00:00",
+      "fingerprint": "ffd4516fac38723e",
+      "output_hash": "4fc01f7043ae273a",
+      "started_at": "2026-11-13T18:38:55+00:00",
+      "finished_at": "2026-11-13T18:41:17+00:00",
       "error": null
     },
     "edit": {
       "status": "done",
       "fingerprint": "04c63e2caef32c22",
-      "output_hash": "9663998eac3f5d2b",
-      "started_at": "2026-11-12T23:16:56+00:00",
-      "finished_at": "2026-11-12T23:17:43+00:00",
+      "output_hash": "4c2725ba8e64e6e1",
+      "started_at": "2026-11-13T18:38:54+00:00",
+      "finished_at": "2026-11-13T18:38:55+00:00",
       "error": null
     }
   }
