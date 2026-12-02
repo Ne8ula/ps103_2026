@@ -1,0 +1,77 @@
+/* BenchMate design tokens (from BenchMate_Brand_Guide.html). Every page and component reads these; never hard-code a colour. */
+@font-face { font-family: 'Space Grotesk'; font-weight: 300 700; font-display: swap; src: url('../../../public/fonts/SpaceGrotesk.ttf') format('truetype'); }
+@font-face { font-family: 'Space Mono'; font-weight: 400; font-display: swap; src: url('../../../public/fonts/SpaceMono-Regular.ttf') format('truetype'); }
+@font-face { font-family: 'Space Mono'; font-weight: 700; font-display: swap; src: url('../../../public/fonts/SpaceMono-Bold.ttf') format('truetype'); }
+@font-face { font-family: 'Silkscreen'; font-weight: 400; font-display: swap; src: url('../../../public/fonts/Silkscreen-Regular.ttf') format('truetype'); }
+
+:root {
+  /* Brand */
+  --blue: #3155d9;
+  --blue-strong: #2542b1;
+  --blue-soft: #e0e6fc;
+  --lime: #d6e879;
+  --lime-soft: #f1f6d6;
+
+  /* Surfaces & text */
+  --canvas: #f3f4f8;
+  --surface: #ffffff;
+  --sunk: #e9ebf1;
+  --ink: #292733;
+  --muted: #5e6270;
+  --line: #d9dbe2;
+  --on-blue: #ffffff;
+
+  /* Status */
+  --ok: #2c7a4d;
+  --ok-soft: #dcefe2;
+  --warn: #9a6309;
+  --warn-soft: #f7ecd6;
+  --crit: #b0372d;
+  --crit-soft: #f7dfdc;
+
+  /* Type */
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, Menlo, monospace;
+  --font-pixel: 'Silkscreen', 'Space Mono', monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --text-2xl: clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem);
+  --text-3xl: clamp(2.2rem, 1.6rem + 3vw, 4rem);
+
+  /* Space (4px grid) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+  --space-9: 112px;
+
+  /* Shape & depth */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 1px 2px #29273314;
+  --shadow-md: 0 1px 2px #29273314, 0 6px 20px #182c7a12;
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--blue) 35%, transparent);
+
+  /* Layout */
+  --content-max: 1200px;
+  --header-h: 60px;
+  --gutter: clamp(16px, 4vw, 32px);
+
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --ease: linear; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
