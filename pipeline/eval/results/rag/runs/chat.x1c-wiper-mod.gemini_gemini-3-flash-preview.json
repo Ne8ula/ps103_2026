@@ -1,0 +1,403 @@
+{
+ "set": "x1c-wiper-mod",
+ "project": "eval/.cache/llm-runs/x1c-wiper-mod-livestream-a21371.gemini-after2",
+ "llm": "gemini:gemini-3-flash-preview",
+ "setup_seconds": 0.5,
+ "rows": [
+  {
+   "id": "x01",
+   "q": "Do I need to turn the printer off before I start?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The Bambu Lab X1 Series instructions for replacing a nozzle wiper recommend powering off the printer before removing the top glass cover. While the tutorial does not mention power in its first step, it indicates that the machine must be powered off before you reach inside to move the toolhead in the next step. An expert notes that you should only turn the printer back on for the G-code position test at the end.",
+   "cited": [
+    "d01:1",
+    "step:s02",
+    "step:s02",
+    "expert:q003"
+   ],
+   "step_refs": [
+    "s02"
+   ],
+   "seconds": 9.3,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x02",
+   "q": "What tools does Bambu list for replacing the nozzle wiper?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "Bambu lists the H2.0 Allen key as the tool needed for replacing the nozzle wiper. This key is intended for use with the stock wiper screw.",
+   "cited": [
+    "d01:1",
+    "expert:q005"
+   ],
+   "step_refs": [],
+   "seconds": 5.2,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x03",
+   "q": "How do I check the wiper is installed correctly?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "Before tightening the outer screws, verify the wiper shifts slightly without binding to show the holes are centered. Once tightened, the part must be firm with no play, and the Bambu Lab instructions suggest checking that the wiper and screws are properly seated. Finally, visually inspect the nozzle tip's alignment to ensure it clears the nubs so they are not sheared off.",
+   "cited": [
+    "step:s14",
+    "step:s14",
+    "expert:q009",
+    "d01:2",
+    "step:s20",
+    "step:s20"
+   ],
+   "step_refs": [
+    "s14",
+    "s20"
+   ],
+   "seconds": 18.3,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x04",
+   "q": "When does the nozzle wiper need replacing?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "According to the Bambu Lab X1 Series instructions, the Nozzle Wiper should be replaced when it is cracked or deformed. The tutorial also notes that even a small misalignment can cause the nozzle to shear off the wiper nubs, which would damage the component.",
+   "cited": [
+    "d01:0",
+    "step:s20"
+   ],
+   "step_refs": [
+    "s20"
+   ],
+   "seconds": 5.8,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x05",
+   "q": "What does the nozzle wiper actually do?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "According to the Bambu Lab X1 Series instructions, the nozzle wiper is a flexible tool mounted on the edge of the waste chute to clean the nozzles before printing. The tutorial demonstrates that the wiper performs an improved scrubbing movement across the nozzle. This routine involves a three-stage sweep.",
+   "cited": [
+    "d01:0",
+    "step:s21"
+   ],
+   "step_refs": [
+    "s21"
+   ],
+   "seconds": 5.2,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x06",
+   "q": "Where should the toolhead be while I work on the wiper?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "You should manually slide the toolhead to the back or side of the enclosure while the printer is powered off. This clears the central workspace for your upcoming tasks. Additionally, the Bambu Lab instructions suggest moving it out of the chip chute to ensure better access to the wiper.",
+   "cited": [
+    "step:s02",
+    "d01:1"
+   ],
+   "step_refs": [
+    "s02"
+   ],
+   "seconds": 3.0,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x07",
+   "q": "Do I put the glass cover back on at the end?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The Bambu Lab instructions for the factory nozzle wiper state that you should put the glass cover back on after the wiper is fixed. The tutorial for the SteinWipe modification requires you to remove the glass top cover at the start, but it does not explicitly mention replacing it at the end of the procedure.",
+   "cited": [
+    "d01:2",
+    "step:s01"
+   ],
+   "step_refs": [
+    "s01"
+   ],
+   "seconds": 19.0,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x08",
+   "q": "What size drill bit do I start with?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "You should start by using a 1/16-inch drill bit to create pilot holes through the template on the printer frame. Once these initial holes are made, you will use a 1/8-inch bit to enlarge them.",
+   "cited": [
+    "step:s05",
+    "step:s05",
+    "expert:q002"
+   ],
+   "step_refs": [
+    "s05"
+   ],
+   "seconds": 2.6,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x09",
+   "q": "How big should the holes be in the end?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "You should initially enlarge the pilot holes to 1/8 inch. If the wiper binds, you can further enlarge these mounting holes up to 3/16 inch as long as the backing plate still clamps flat. Note that enlarging these holes is part of this custom modification and not the stock Bambu procedure.",
+   "cited": [
+    "step:s06",
+    "expert:q002",
+    "step:s15",
+    "step:s15",
+    "step:s15",
+    "expert:q010"
+   ],
+   "step_refs": [
+    "s06",
+    "s15"
+   ],
+   "seconds": 8.0,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x10",
+   "q": "Which screws hold the backing plate and the wiper plate?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "For the SteinWipe modification, one M3x6 center screw holds the backing plate. The wiper plate is then secured by two M3x8 screws. This three-screw setup is specific to the custom mod and replaces the single-screw factory design.",
+   "cited": [
+    "expert:q001",
+    "step:s12"
+   ],
+   "step_refs": [
+    "s12"
+   ],
+   "seconds": 3.9,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x11",
+   "q": "How tight should the center screw be?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "Tighten the M3x6 center screw until it is snug, and stop as soon as it reaches that point. Avoid using excessive force, as over-tightening can warp the metal plate. If you over-tighten, the center will bend and cause the outer screws to misalign.",
+   "cited": [
+    "step:s11"
+   ],
+   "step_refs": [
+    "s11"
+   ],
+   "seconds": 4.3,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x12",
+   "q": "Should I use the H2.0 Allen key from the Bambu guide here?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "No, you should use a hex driver that fits the M3 screws from the modification kit instead. The H2.0 key mentioned in the Bambu guide is for the stock wiper screw, which this modification replaces. Step s16 of the tutorial specifies using a screwdriver for this task.",
+   "cited": [
+    "expert:q005",
+    "step:s16"
+   ],
+   "step_refs": [
+    "s16"
+   ],
+   "seconds": 5.9,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x13",
+   "q": "The Bambu guide uses one screw. Why does this use more?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "This tutorial describes the SteinWipe modification rather than the stock wiper installation. The modification uses a three-screw assembly consisting of one M3x6 center screw for the backing plate and two M3x8 screws for the wiper plate. The one-screw procedure found in the Bambu guide only applies to the factory stock wiper.",
+   "cited": [
+    "expert:q001"
+   ],
+   "step_refs": [],
+   "seconds": 2.6,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x14",
+   "q": "What if the wiper binds in the hole?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "If the wiper binds, you should remove it from the mount and carefully enlarge the mounting holes to improve the fit. You can use a drill to open these holes up to 3/16 inch if necessary. Ensure the backing plate is still able to clamp flat after this adjustment.",
+   "cited": [
+    "step:s15",
+    "step:s15",
+    "expert:q010"
+   ],
+   "step_refs": [
+    "s15"
+   ],
+   "seconds": 1.5,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x15",
+   "q": "How much should the wiper move before I tighten the outer screws?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "Before the outer screws are tightened, the wiper should be able to move slightly in all directions within the hole without binding. You should gently wiggle the part to verify that it shifts slightly from side to side. This slight movement demonstrates that the holes are properly centered.",
+   "cited": [
+    "expert:q009",
+    "step:s14",
+    "step:s14"
+   ],
+   "step_refs": [
+    "s14"
+   ],
+   "seconds": 2.5,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x16",
+   "q": "Why vacuum the printer?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "You vacuum the printer rails and the bottom of the printer case to remove filament debris. This ensures that all debris inside the machine is collected.",
+   "cited": [
+    "step:s08",
+    "step:s08"
+   ],
+   "step_refs": [
+    "s08"
+   ],
+   "seconds": 7.9,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x17",
+   "q": "Is the printer on for the G-code test?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "Yes, you should turn the printer back on for the G-code position test. To perform this test, you will navigate to the printer's on-screen console menu and use the touchscreen to home the axes and send commands.",
+   "cited": [
+    "expert:q003",
+    "step:s22"
+   ],
+   "step_refs": [
+    "s22"
+   ],
+   "seconds": 2.3,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x18",
+   "q": "How do I check the nozzle position from the screen?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "To check the nozzle position, navigate to the on-screen console menu on the printer's touchscreen. Input the home command G28 X to home the X-axis. You can then verify the nozzle positioning coordinates as required on the screen.",
+   "cited": [
+    "step:s22"
+   ],
+   "step_refs": [
+    "s22"
+   ],
+   "seconds": 3.7,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x19",
+   "q": "Do I need to recalibrate after swapping the wiper?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "You do not need to perform any further recalibration after replacing the wiper assembly. This specific action maintains position accuracy, and the screw mounting design is intended to ensure consistent positioning when the entire assembly is replaced.",
+   "cited": [
+    "step:s17",
+    "step:s17",
+    "step:s17"
+   ],
+   "step_refs": [
+    "s17"
+   ],
+   "seconds": 2.6,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x20",
+   "q": "And after that?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "After drilling the initial 1/16-inch pilot holes, you should enlarge them to 1/8 inch. If you find the wiper binds later, you can carefully open the holes up to 3/16 inch as long as the backing plate still clamps flat. Enlarging the mounting holes is a part of this custom modification and not the standard Bambu Lab procedure.",
+   "cited": [
+    "step:s05",
+    "expert:q002",
+    "step:s06",
+    "step:s15",
+    "step:s15",
+    "expert:q010"
+   ],
+   "step_refs": [
+    "s06",
+    "s15",
+    "s05"
+   ],
+   "seconds": 7.2,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "x21",
+   "q": "Should I wear eye protection while drilling?",
+   "refuse": true,
+   "answerable": false,
+   "answer": "The tutorial and its documents do not cover whether you should wear eye protection while drilling. The closest information provided is a caution to keep your hands and fingers away from the rotating drill bit to avoid injury.",
+   "cited": [],
+   "step_refs": [],
+   "seconds": 3.2
+  },
+  {
+   "id": "x22",
+   "q": "What torque in Nm should I use on the M3 screws?",
+   "refuse": true,
+   "answerable": false,
+   "answer": "The tutorial and its documents do not provide a specific torque value in Nm for these screws. The instructions instead describe tightening the center screw until it is snug and ensuring the final assembly is firm with no play.",
+   "cited": [],
+   "step_refs": [],
+   "seconds": 3.1
+  },
+  {
+   "id": "x23",
+   "q": "How do I replace the hotend on the X1C?",
+   "refuse": true,
+   "answerable": false,
+   "answer": "The tutorial and its documents do not cover replacing the hotend, but the closest thing they cover is replacing the nozzle wiper.",
+   "cited": [],
+   "step_refs": [],
+   "seconds": 4.5
+  },
+  {
+   "id": "x24",
+   "q": "Which filament is best for printing the drill template?",
+   "refuse": true,
+   "answerable": false,
+   "answer": "The tutorial and its documents do not cover which filament is best for printing the drill template. The tutorial does mention inspecting the 3D-printed template for wear or damage before use.",
+   "cited": [],
+   "step_refs": [],
+   "seconds": 2.9
+  }
+ ]
+}

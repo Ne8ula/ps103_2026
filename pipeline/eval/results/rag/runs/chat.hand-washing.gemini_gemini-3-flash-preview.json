@@ -1,0 +1,456 @@
+{
+ "set": "hand-washing",
+ "project": "eval/.cache/llm-runs/hand-washing-gemini-7c839f.gemini-after2",
+ "llm": "gemini:gemini-3-flash-preview",
+ "setup_seconds": 99.0,
+ "rows": [
+  {
+   "id": "h01",
+   "q": "How long should I wash my hands?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "You should scrub your hands and wrists for at least 20 seconds to ensure a thorough clean. The FDA Food Code requires food employees to clean their hands for at least 20 seconds, with at least 10 to 15 seconds of that time spent rubbing them together vigorously. Research cited by the FDA indicates that a scrub of at least 10 to 15 seconds is necessary to remove transient pathogens.",
+   "cited": [
+    "step:s02",
+    "d01:78",
+    "d01:78",
+    "d01:622"
+   ],
+   "step_refs": [
+    "s02"
+   ],
+   "seconds": 6.6,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h02",
+   "q": "How long do I need to actually scrub?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The tutorial recommends scrubbing your hands and wrists for at least 20 seconds to ensure a thorough clean. The FDA Food Code asks food employees to rub their hands together vigorously for at least 10 to 15 seconds. Research cited in that code indicates a minimum scrub of 10 to 15 seconds is necessary to remove pathogens, though a minimum of 15 seconds is required when using antimicrobial soap.",
+   "cited": [
+    "step:s02",
+    "d01:78",
+    "d01:622"
+   ],
+   "step_refs": [
+    "s02"
+   ],
+   "seconds": 7.9,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h03",
+   "q": "Should the water be warm or cold?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The FDA Food Code asks food employees to rinse their hands using warm running water. It states that a warm temperature is important for the soap to reach its maximum effectiveness in removing soil. While the tutorial mentions using running water at this step, it does not specify a temperature.",
+   "cited": [
+    "d01:622",
+    "d01:78",
+    "d01:78",
+    "step:s01"
+   ],
+   "step_refs": [
+    "s01"
+   ],
+   "seconds": 13.1,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h04",
+   "q": "Why does warm water help?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "According to the FDA Food Code, using warm water is important because it helps achieve the maximum surfactant effect of the soap. This surfactant effect is what allows the soap to remove soil from your hands.",
+   "cited": [
+    "d01:622"
+   ],
+   "step_refs": [],
+   "seconds": 3.6,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h05",
+   "q": "What temperature does the sink water need to be?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The FDA Food Code requires handwashing sinks in retail food establishments to be capable of providing water at a temperature of at least 29.4\u00b0C (85\u00b0F). The International Plumbing Code specifies that the range for tempered water should be between 29.4\u00b0C (85\u00b0F) and 43\u00b0C (110\u00b0F).",
+   "cited": [
+    "d01:887",
+    "d01:887",
+    "d01:245"
+   ],
+   "step_refs": [],
+   "seconds": 7.5,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h06",
+   "q": "Do I wet my hands before putting soap on?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "Yes, you should wet your hands under running water and then apply soap using a dispenser. Ensure your hands are fully wet before applying the soap.",
+   "cited": [
+    "step:s01"
+   ],
+   "step_refs": [
+    "s01"
+   ],
+   "seconds": 5.1,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h07",
+   "q": "How much soap should I use?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The tutorial instructs you to use the soap dispenser to place a portion of soap onto your palm. No specific volume or number of pumps is specified beyond this instruction.",
+   "cited": [
+    "step:s01"
+   ],
+   "step_refs": [
+    "s01"
+   ],
+   "seconds": 5.0,
+   "gold_cited": false,
+   "keyword": false
+  },
+  {
+   "id": "h08",
+   "q": "Do I need to clean under my nails?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "Yes, the tutorial instructs you to scrub under your fingernails as you wash your hands. You should pay close attention to this area to ensure a thorough clean. The FDA Food Code notes that the area under the fingernails contains the largest concentration of microbes on the hand and is the most difficult to decontaminate.",
+   "cited": [
+    "step:s02",
+    "step:s02",
+    "d01:621"
+   ],
+   "step_refs": [
+    "s02"
+   ],
+   "seconds": 6.3,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h09",
+   "q": "Do I have to wash my forearms too?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The tutorial video instructs you to scrub your hands and extend the cleaning action up to your wrists. The FDA Food Code requires food employees to clean their hands and any exposed portions of their arms. This cleaning procedure includes creating friction on the surfaces of the hands and arms.",
+   "cited": [
+    "step:s02",
+    "step:s02",
+    "d01:78",
+    "d01:78",
+    "d01:79"
+   ],
+   "step_refs": [
+    "s02"
+   ],
+   "seconds": 7.1,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h10",
+   "q": "Why is scrubbing so important?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The FDA Food Code states that friction and water play the most important roles in reducing microorganisms on the hands. Scrubbing is critical because the abrasive action of vigorous rubbing loosens the transient pathogens that may be present. When done properly, this stage of handwashing further decreases the microbial load on your hands.",
+   "cited": [
+    "d01:622",
+    "d01:622",
+    "d01:622"
+   ],
+   "step_refs": [],
+   "seconds": 3.6,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h11",
+   "q": "What's the right way to dry my hands?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "To dry your hands correctly, you should dry them completely using a paper towel, an air dryer, or a cloth towel. A clean cloth towel is suitable for home use, but the FDA Food Code asks food employees to use provided drying methods instead of their clothing or other unclean materials. It is important to remove all moisture because wet hands transfer bacteria and viruses more easily than dry ones.",
+   "cited": [
+    "step:s03",
+    "step:s03",
+    "d01:926"
+   ],
+   "step_refs": [
+    "s03"
+   ],
+   "seconds": 7.5,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h12",
+   "q": "Is an air dryer okay?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "Yes, the tutorial video indicates that an air dryer is one of the tools you can use to dry your hands completely. Furthermore, the FDA Food Code allows for the use of heated-air hand drying devices or systems that use high-velocity pressurized air at handwashing sinks.",
+   "cited": [
+    "step:s03",
+    "step:s03",
+    "d01:293",
+    "d01:293"
+   ],
+   "step_refs": [
+    "s03"
+   ],
+   "seconds": 7.3,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h13",
+   "q": "Why do I need to dry my hands completely?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "Step s03 of the video instructs you to dry your hands completely using a paper towel, air dryer, or cloth towel. The FDA Food Code notes that wet hands transfer bacteria more readily than dry hands. These guidelines explain that residual moisture on the hands allows for bacterial and viral transfer to surfaces by touch. Drying is an important stage that further decreases the microbial load on your hands.",
+   "cited": [
+    "step:s03",
+    "d01:926",
+    "d01:622"
+   ],
+   "step_refs": [
+    "s03"
+   ],
+   "seconds": 9.4,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h14",
+   "q": "How do I turn off the tap without getting my hands dirty again?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "To avoid recontaminating your hands, the FDA Food Code suggests that food employees use disposable paper towels or similar clean barriers when touching manually operated faucet handles. This helps prevent direct hand contact with surfaces that may be heavily contaminated after the handwashing procedure is complete.",
+   "cited": [
+    "d01:78",
+    "d01:622"
+   ],
+   "step_refs": [],
+   "seconds": 7.1,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h15",
+   "q": "Can I wash my hands in the kitchen sink?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The FDA Food Code asks food employees to wash their hands only in dedicated handwashing sinks rather than sinks used for food preparation. Using a food prep sink is considered inappropriate because it can lead to the contamination of the sink and the food prepared in it. Handwashing should be done at a properly equipped facility to ensure cleanliness is effective.",
+   "cited": [
+    "d01:626",
+    "d01:626",
+    "d01:80"
+   ],
+   "step_refs": [],
+   "seconds": 7.8,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h16",
+   "q": "Can hand sanitizer replace washing?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The tutorial instructs you to use hand sanitizer in situations where soap is unavailable. According to the FDA Food Code, the term hand antiseptic is used instead of hand sanitizer to more accurately describe products that reduce microorganisms on the skin. The code describes these preparations as reducing microorganisms after hands have already been adequately washed, rinsed, and dried.",
+   "cited": [
+    "step:s04",
+    "d01:628",
+    "d01:628"
+   ],
+   "step_refs": [
+    "s04"
+   ],
+   "seconds": 20.2,
+   "gold_cited": true,
+   "keyword": false
+  },
+  {
+   "id": "h17",
+   "q": "What's the difference between hand sanitizer and hand antiseptic?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The FDA Food Code replaced the term hand sanitizer with hand antiseptic because the word sanitizer is typically used for controlling bacteria on equipment and inert objects. Sanitizers must achieve a specific 5-log reduction in microorganisms, while many hand agents achieve a smaller reduction that does not meet this requirement. Hand antiseptic is considered a more scientifically accurate term for products used on the skin to prevent infection and reduce microorganisms.",
+   "cited": [
+    "d01:627",
+    "d01:627",
+    "d01:627",
+    "d01:628"
+   ],
+   "step_refs": [],
+   "seconds": 3.3,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h18",
+   "q": "When do I need to wash my hands?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The FDA Food Code asks food employees to wash their hands immediately before they prepare food or handle clean equipment and utensils. They are also expected to wash after using the toilet, handling animals, or tasks like coughing, sneezing, eating, and drinking. Additionally, they should wash after touching bare body parts other than clean arms and hands, before putting on gloves, or after handling soiled items and other contaminating activities.",
+   "cited": [
+    "d01:79",
+    "d01:79"
+   ],
+   "step_refs": [],
+   "seconds": 12.3,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h19",
+   "q": "Do I have to wash after using the restroom?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The FDA Food Code requires food employees to clean their hands and any exposed parts of their arms after using the toilet room. Washing in these situations is critical because failing to do so can lead to the transmission of foodborne pathogens. To avoid recontaminating your hands after washing, the code also suggests using a paper towel to operate the restroom door handles.",
+   "cited": [
+    "d01:79",
+    "d01:79",
+    "d01:577",
+    "d01:579"
+   ],
+   "step_refs": [],
+   "seconds": 4.3,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h20",
+   "q": "Can I wear rings while handling food?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The FDA Food Code prohibits food employees from wearing jewelry on their hands and arms while preparing food, though a plain ring like a wedding band is allowed. Jewelry is restricted because it can collect soil and interfere with thorough cleaning, potentially acting as a reservoir for pathogens. Additionally, there is a risk that jewelry or parts of it could fall into the food being prepared.",
+   "cited": [
+    "d01:82",
+    "d01:635",
+    "d01:635"
+   ],
+   "step_refs": [],
+   "seconds": 4.6,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h21",
+   "q": "Can I wear nail polish?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The FDA Food Code states that food employees may not wear fingernail polish when working with exposed food, unless they are wearing intact gloves that are in good repair. The code also requires food employees to maintain their fingernails by keeping them trimmed and filed so the surfaces are cleanable and the edges are not rough.",
+   "cited": [
+    "d01:82"
+   ],
+   "step_refs": [],
+   "seconds": 5.7,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h22",
+   "q": "Can I just wear gloves instead of washing?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The FDA Food Code requires food employees to wash their hands before putting on gloves to start a task. While hands are not always required to be washed between glove changes if the task remains the same, gloves cannot be used as a substitute for initial handwashing. Furthermore, gloves must be discarded if soil or other contaminants get inside of them.",
+   "cited": [
+    "d01:79",
+    "d01:699",
+    "d01:1146"
+   ],
+   "step_refs": [],
+   "seconds": 9.5,
+   "gold_cited": false,
+   "keyword": true
+  },
+  {
+   "id": "h23",
+   "q": "Is an automatic handwashing machine okay?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "According to the FDA Food Code, an automatic handwashing facility may be used by food employees if it is approved and capable of removing the soils encountered in their work. These facilities can be substituted for sinks in food establishments that have at least one traditional handwashing sink. Any such automatic facility must be used in accordance with the instructions provided by the manufacturer.",
+   "cited": [
+    "d01:247",
+    "d01:252",
+    "d01:78"
+   ],
+   "step_refs": [],
+   "seconds": 4.3,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h24",
+   "q": "What order do the steps go in?",
+   "refuse": false,
+   "answerable": false,
+   "answer": "The tutorial and its documents do not cover the order of steps for handwashing or using sanitizer, although the FDA Food Code describes the sequence of steps used in beer brewing.",
+   "cited": [],
+   "step_refs": [],
+   "seconds": 8.0,
+   "gold_cited": false,
+   "keyword": false
+  },
+  {
+   "id": "h25",
+   "q": "And the scrubbing part?",
+   "refuse": false,
+   "answerable": true,
+   "answer": "The tutorial advises rubbing your hands together for at least 20 seconds, covering the backs of your hands, between your fingers, and up to your wrists. You should interlace your fingers and pay close attention to scrubbing around your thumbs and under your fingernails. The FDA Food Code asks food employees to rub vigorously for at least 10 to 15 seconds to create the friction necessary to loosen microorganisms. It notes that the area under the fingernails requires particular attention because it has the largest concentration of microbes.",
+   "cited": [
+    "step:s02",
+    "d01:78",
+    "d01:622",
+    "d01:621"
+   ],
+   "step_refs": [
+    "s02"
+   ],
+   "seconds": 12.4,
+   "gold_cited": true,
+   "keyword": true
+  },
+  {
+   "id": "h26",
+   "q": "Which brand of soap works best?",
+   "refuse": true,
+   "answerable": false,
+   "answer": "The tutorial and its documents do not cover this.",
+   "cited": [],
+   "step_refs": [],
+   "seconds": 0.5
+  },
+  {
+   "id": "h27",
+   "q": "Is it safe to clean my hands with bleach?",
+   "refuse": true,
+   "answerable": false,
+   "answer": "The tutorial and its documents do not cover whether it is safe to clean your hands with bleach. They do provide details on effective handwashing using soap, warm water, and friction to reduce pathogens on the hands.",
+   "cited": [],
+   "step_refs": [],
+   "seconds": 3.6
+  },
+  {
+   "id": "h28",
+   "q": "How do I calibrate the nozzle on my 3D printer?",
+   "refuse": true,
+   "answerable": false,
+   "answer": "The tutorial and its documents do not cover this.",
+   "cited": [],
+   "step_refs": [],
+   "seconds": 0.9
+  }
+ ]
+}

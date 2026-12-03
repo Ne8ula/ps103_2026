@@ -1,4 +1,4 @@
-"""FastAPI data endpoints: projects, inputs, runs, typed artifacts, questions/answers and files. No UI.
+"""FastAPI data endpoints: projects, inputs, runs, typed artifacts, questions/answers, learner chat and files. No UI.
 
 Projects are the same folders the CLI uses (``projects_home()``). Runs execute in a background
 ``JobManager``; stage-level progress is the manifest (``GET /projects/{id}``).
@@ -24,6 +24,8 @@ from starlette.datastructures import UploadFile as StarletteUploadFile
 from ..config import load_env_files
 from .. import __version__, runner
 from ..answers import QUESTIONS, add_answer, load_answers
+from ..chat import ChatRequest, ChatResponse, UnknownStep, answer_question
+from ..llm.base import LLMError
 from ..project import DocumentInput, Project, projects_home
 from ..schemas import (Answer, AnswerSet, Candidates, ComplianceReport, EditDecisionList, GestureTrack, QuestionSet, Segmentation, StepList,
                        Transcript, Tutorial, VideoMeta)
@@ -359,6 +361,23 @@ def create_app(settings: ApiSettings | None = None, jobs: JobManager | None = No
     @app.get("/projects/{project_id}/answers", response_model=AnswerSet, tags=["questions"])
     def get_answers(project: Project = Depends(get_project)):
         return load_answers(project)
+
+    # ---- learner chat ----------------------------------------------------------------------
+
+    @app.post("/projects/{project_id}/chat", response_model=ChatResponse, tags=["chat"],
+              summary="Answer a learner's question from the tutorial steps, expert answers and documents")
+    def chat(body: ChatRequest, project: Project = Depends(get_project)):
+        """Stateless: send the earlier turns in ``history``. ``answerable`` false means the tutorial and
+        its documents do not cover the question (no citations then). ``step_refs`` are video steps
+        for jump-to-timestamp links (``GET /projects/{id}/steps`` has their start and end)."""
+        try:
+            return answer_question(project, body)
+        except UnknownStep:
+            raise HTTPException(422, f"unknown step_id {body.step_id}")
+        except LookupError as exc:
+            raise HTTPException(409, str(exc))
+        except LLMError as exc:
+            raise HTTPException(503, f"the language model is unavailable: {exc}")
 
     # ---- files -----------------------------------------------------------------------------
 
