@@ -5,5 +5,5 @@ export const fmt = (t) => {
 export const dur = (s) => (s >= 60 ? `${Math.floor(s / 60)}m ${Math.round(s % 60)}s` : `${s.toFixed(s < 10 ? 1 : 0)}s`);
 export const pct = (t, total) => `${(t / total) * 100}%`;
 export const pad2 = (n) => String(n).padStart(2, '0');
-/** Expert answers are stored as "fact (answer to: ...)"; show the fact only. */
+/** Review answers are stored as "fact (answer to: ...)"; show the fact only. */
 export const cleanSupplied = (f) => f.replace(/\s*\(answer to:.*$/, '');

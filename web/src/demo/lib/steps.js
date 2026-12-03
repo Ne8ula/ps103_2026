@@ -2,13 +2,6 @@
 
 export const notesFor = (report, stepId) => (report.steps.find((s) => s.step_id === stepId) || { notes: [] }).notes;
 
-/** Review status of a draft step: 'crit' (conflict or blocking gap), 'warn' (gap or low confidence), 'ok'. */
-export function stepState(step, notes) {
-  if (notes.some((n) => n.kind === 'conflict') || step.missing_info.some((m) => m.blocking)) return 'crit';
-  if (step.missing_info.length || step.confidence < 0.7) return 'warn';
-  return 'ok';
-}
-
 /** Map a raw-recording time inside step i to the matching time in the edited tutorial video. */
 export function srcToTut(D, i, t) {
   const o = D.offsets[i], segs = D.kept[i];

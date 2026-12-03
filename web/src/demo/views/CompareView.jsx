@@ -18,8 +18,8 @@ function useCompareRows(D) {
     ['Edits', 'None (one take)', D.edl.enabled ? `Cut ${fmt(t.cut)}, sped up ${fmt(t.speed)} at 3×` : 'Not edited', `${Math.round((D.curated.cuts_per_min * D.curated.duration) / 60)} cuts`],
     ['Steps a learner sees', 'None', `${steps.length} numbered steps`, '12 spoken sections'],
     ['Key facts (1/16″, 1/8″, M3×6, M3×8, snug, deburr, G28)', 'Spoken, scattered', `${ea.facts_stated} in the steps`, 'Most spoken; G28 not shown'],
-    ['Power off before working inside (SOP)', 'Not mentioned', 'Flagged, answered by expert', 'Not mentioned'],
-    ['Open questions for the expert', '—', `${ea.questions.open} (${ea.questions.blocking} blocking)`, '—'],
+    ['Power off before working inside (SOP)', 'Not mentioned', 'Flagged and answered (sample data)', 'Not mentioned'],
+    ['Open questions for the uploader', '—', `${ea.questions.open} (${ea.questions.blocking} blocking)`, '—'],
     ['Hand-pose data', 'None', 'Saved, skeleton overlay', 'None'],
     ['Effort', 'Live, unedited', `~${calls} LLM calls + CPU`, "Creator's own editing"],
   ];
@@ -42,7 +42,7 @@ export function CompareView({ D, rawSeek, active }) {
 
   const seek = (t) => playVideo(video.current, t);
   const lanes = [
-    { name: 'Expert labels', count: D.labels.length, segs: D.labels.map((s) => ({ start: s.start, end: s.end, label: s.label, cls: 'is-label' })) },
+    { name: 'Hand labels', count: D.labels.length, segs: D.labels.map((s) => ({ start: s.start, end: s.end, label: s.label, cls: 'is-label' })) },
     { name: 'BenchMate steps', count: steps.length, segs: steps.map((s, i) => ({ start: s.start, end: s.end, label: String(i + 1), cls: 'is-ours' })) },
     ...(D.edl.enabled ? [{ name: 'Edit', thin: true, bars: D.edl.steps.flat().map(([a, b, action, , reason]) => ({ start: a, end: b, cls: `is-${action}`, title: `${action}: ${reason}` })) }] : []),
     { name: 'Narration', thin: true, bars: D.transcript.map((s) => ({ start: s.start, end: s.end, cls: 'is-speech' })) },
@@ -54,7 +54,7 @@ export function CompareView({ D, rawSeek, active }) {
       <div className="dm-versions">
         <VersionCard label="Raw" title="Uncut livestream" stats={[['Length', fmt(D.duration)], ['Editing', 'One take'], ['Structure', 'None']]} />
         <VersionCard label="BenchMate" highlight title="Generated tutorial" stats={[['Length', fmt(D.tutorial_duration)], ['Editing', 'Automatic'], ['Structure', `${steps.length} steps`]]}
-          action={<Button size="sm" href="#learn">Open tutorial</Button>} />
+          action={<Button size="sm" href="#bench">Open in Bench</Button>} />
         <VersionCard label="Curated" title="Creator's edit" stats={[['Length', fmt(D.curated.duration)], ['Editing', `${D.curated.cuts_per_min} cuts/min`], ['Structure', 'Spoken sections']]}
           action={<Button size="sm" variant="secondary" iconEnd={ExternalLink} href={D.curated.url} target="_blank" rel="noopener">YouTube</Button>} />
       </div>

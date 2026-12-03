@@ -1,31 +1,32 @@
 import { useCallback, useEffect, useState } from 'react';
-import { GraduationCap, Clapperboard, GitCompareArrows, Loader2, AlertTriangle } from 'lucide-react';
+import { Factory, HardHat, Loader2, AlertTriangle, ArrowLeft } from 'lucide-react';
 import { SiteHeader, ViewTabs, Container } from '../ui';
 import { useDemoData } from './lib/useDemoData.js';
-import { LearnView } from './views/LearnView.jsx';
-import { CreateView } from './views/CreateView.jsx';
+import { HomeView } from './views/HomeView.jsx';
+import { StudioView } from './views/StudioView.jsx';
+import { BenchView } from './views/BenchView.jsx';
 import { CompareView } from './views/CompareView.jsx';
 
-const VIEWS = [
-  { id: 'learn', href: '#learn', label: 'Learn', icon: GraduationCap },
-  { id: 'create', href: '#create', label: 'Create', icon: Clapperboard },
-  { id: 'compare', href: '#compare', label: 'Compare', icon: GitCompareArrows },
+const TABS = [
+  { id: 'studio', href: '#studio', label: 'Studio', icon: Factory },
+  { id: 'bench', href: '#bench', label: 'Bench', icon: HardHat },
 ];
-// Old demo links (#ours, #studio, #raw, ...) still land somewhere sensible.
-const ALIASES = { ours: 'learn', studio: 'create', raw: 'compare', curated: 'compare', comparison: 'compare' };
+const ROUTES = ['home', 'studio', 'bench', 'compare'];
+// Earlier demo links still land somewhere sensible.
+const ALIASES = { '': 'home', learn: 'bench', ours: 'bench', create: 'studio', studio: 'studio', raw: 'compare', curated: 'compare', comparison: 'compare' };
 
-function useHashView() {
+function useHashRoute() {
   const read = () => {
     const h = location.hash.slice(1);
-    return VIEWS.some((v) => v.id === h) ? h : ALIASES[h] || 'learn';
+    return ROUTES.includes(h) ? h : ALIASES[h] || 'home';
   };
-  const [view, setView] = useState(read);
+  const [route, setRoute] = useState(read);
   useEffect(() => {
-    const on = () => { setView(read()); window.scrollTo({ top: 0 }); };
+    const on = () => { setRoute(read()); window.scrollTo({ top: 0 }); };
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);
-  return view;
+  return route;
 }
 
 function Status({ icon: Icon, children, spin }) {
@@ -39,14 +40,15 @@ function Status({ icon: Icon, children, spin }) {
 
 export function App() {
   const { status, data: D, error } = useDemoData();
-  const view = useHashView();
+  const route = useHashRoute();
   const [rawSeek, setRawSeek] = useState(null);
-  const openRaw = useCallback((t) => { setRawSeek({ t, at: Date.now() }); location.hash = '#compare'; }, []);
+  const [from, setFrom] = useState('bench');
+  const openRaw = useCallback((t, origin = 'bench') => { setFrom(origin); setRawSeek({ t, at: Date.now() }); location.hash = '#compare'; }, []);
 
   return (
     <>
       <SiteHeader homeHref="../" links={[{ href: '../', label: 'About BenchMate' }]} />
-      <ViewTabs items={VIEWS} current={view} label="Demo views" />
+      {route !== 'home' && <ViewTabs items={TABS} current={route} label="Demo flows" />}
       <main className="dm-main" id="main">
         {status === 'loading' && <Status icon={Loader2} spin>Loading the demo…</Status>}
         {status === 'error' && (
@@ -57,9 +59,13 @@ export function App() {
         )}
         {status === 'ready' && (
           <div className="dm-shell">
-            <div hidden={view !== 'learn'}><LearnView D={D} openRaw={openRaw} active={view === 'learn'} /></div>
-            <div hidden={view !== 'create'}><CreateView D={D} /></div>
-            <div hidden={view !== 'compare'}><CompareView D={D} rawSeek={rawSeek} active={view === 'compare'} /></div>
+            {route === 'home' && <HomeView />}
+            <div hidden={route !== 'studio'}><StudioView D={D} openRaw={openRaw} /></div>
+            <div hidden={route !== 'bench'}><BenchView D={D} active={route === 'bench'} /></div>
+            <div hidden={route !== 'compare'}>
+              <a className="dm-back" href={`#${from}`}><ArrowLeft aria-hidden="true" />Back to {from === 'studio' ? 'Studio' : 'Bench'}</a>
+              <CompareView D={D} rawSeek={rawSeek} active={route === 'compare'} />
+            </div>
           </div>
         )}
       </main>

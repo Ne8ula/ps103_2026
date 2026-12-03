@@ -13,7 +13,7 @@
 .bm-section__head--center { margin-inline: auto; text-align: center; justify-items: center; }
 .bm-section__lead { font-size: var(--text-lg); color: var(--muted); }
 
-.bm-eyebrow { font: 400 var(--text-xs) / 1.2 var(--font-pixel); letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); }
+.bm-eyebrow { font: 600 var(--text-xs) / 1.2 var(--font-display); letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); }
 
 /* ---------- Card ---------- */
 .bm-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); color: inherit; text-decoration: none; min-width: 0; }

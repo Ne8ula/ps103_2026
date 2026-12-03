@@ -60,3 +60,5 @@
 .bm-disclosure__chev { width: 18px; height: 18px; color: var(--muted); transition: transform 0.2s var(--ease); flex: none; }
 .bm-disclosure[open] .bm-disclosure__chev { transform: rotate(180deg); }
 .bm-disclosure__body { padding: 0 var(--space-4) var(--space-4); }
+@media (max-width: 420px) { .bm-stepper__name { font-size: 0.6875rem; letter-spacing: -0.01em; } .bm-stepper__item button { padding-inline: 0; } }
+@media (max-width: 360px) { .bm-stepper__name { font-size: 0.625rem; } }

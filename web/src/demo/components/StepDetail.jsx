@@ -1,100 +1,46 @@
-import { Play, Film, ListChecks, Wrench, Eye, UserCheck } from 'lucide-react';
-import { Button, Disclosure } from '../../ui';
+import { RotateCcw } from 'lucide-react';
+import { Button, Badge, Disclosure } from '../../ui';
 import { StepNumber } from './StepNumber.jsx';
-import { SafetyNote } from './SafetyNote.jsx';
-import { TimeList } from './TimeList.jsx';
-import { EditStrip, EditLegend } from './EditStrip.jsx';
-import { Chips } from './Chips.jsx';
-import { fmt, cleanSupplied } from '../lib/format.js';
-import { narrationFor, keptSeconds, safetyFor, srcToTut } from '../lib/steps.js';
+import { SafetyList } from './SafetyList.jsx';
+import { StepOutline } from './StepOutline.jsx';
+import { cleanSupplied } from '../lib/format.js';
+import { safetyFor, srcToTut } from '../lib/steps.js';
 
-function Block({ icon: Icon, title, children }) {
-  return (
-    <section className="dm-block">
-      <h3 className="dm-block__title"><Icon aria-hidden="true" />{title}</h3>
-      {children}
-    </section>
-  );
+/** Outline items for a step: its on-screen moments, or its written sub-steps when it has none. */
+export function outlineFor(D, index, step) {
+  if (step.substeps?.length) return step.substeps.map((x) => ({ key: x.start, label: x.caption, t: srcToTut(D, index, x.start) }));
+  return (step.details || []).map((d) => ({ key: d, label: d, t: null }));
 }
 
-/** Everything a learner needs for one step. playAt(t) seeks the tutorial; openRaw(t) jumps to the raw recording. */
-export function StepDetail({ D, index, step, total, playAt, openRaw }) {
+/**
+ * A trainee's view of one step: title, safety, an outline of moments, what you need. Everything else is folded.
+ * now: current tutorial time (highlights the moment playing).
+ */
+export function StepDetail({ D, index, step, now, playAt }) {
   const o = D.offsets[index];
-  const safety = safetyFor(D, step);
-  const units = D.edl.steps[index] || [];
-  const changes = units.filter((u) => u[2] !== 'keep');
-  const { kept, span } = keptSeconds(D, index, step);
-  const narration = narrationFor(D, index, step);
-  const tut = (t) => srcToTut(D, index, t);
+  const outline = outlineFor(D, index, step);
+  const active = outline.reduce((a, x, i) => (x.t != null && now >= x.t && o && now < o.end ? i : a), -1);
+  const need = [...step.tools, ...step.materials];
+  const added = step.user_supplied.map(cleanSupplied);
 
   return (
     <article className="dm-detail" aria-labelledby="dm-step-title">
       <header className="dm-detail__head">
         <StepNumber n={index + 1} state="current" size="lg" />
-        <div className="dm-detail__heading">
-          <span className="dm-detail__pos">Step {index + 1} of {total}{o ? ` · ${fmt(o.card)}` : ''}</span>
-          <h2 id="dm-step-title">{step.title}</h2>
-        </div>
+        <h2 id="dm-step-title">{step.title}</h2>
+        <Button size="sm" variant="ghost" icon={RotateCcw} disabled={!o} onClick={() => playAt(o.card)} className="dm-detail__replay">Replay</Button>
       </header>
 
-      <p className="dm-detail__instruction">{step.instruction}</p>
+      <SafetyList items={safetyFor(D, step)} />
+      <StepOutline items={outline} active={active} onPlay={playAt} />
+      {need.length > 0 && <p className="dm-need"><span>You'll need:</span> {need.join(', ')}</p>}
 
-      {safety.length > 0 && (
-        <div className="dm-stack">{safety.map((s) => <SafetyNote key={s.id} {...s} />)}</div>
-      )}
-
-      <div className="dm-detail__grid">
-        {step.details?.length > 0 && (
-          <Block icon={ListChecks} title="Do this">
-            <ol className="dm-checklist">{step.details.map((d) => <li key={d}>{d}</li>)}</ol>
-          </Block>
-        )}
-        {(step.tools.length > 0 || step.materials.length > 0) && (
-          <Block icon={Wrench} title="You need">
-            <Chips items={[...step.tools, ...step.materials].map((t) => ({ key: t, text: t }))} />
-          </Block>
-        )}
-        {step.expected_result && (
-          <Block icon={Eye} title="You should see">
-            <p>{step.expected_result}</p>
-          </Block>
-        )}
-        {step.user_supplied.length > 0 && (
-          <Block icon={UserCheck} title="From the expert">
-            <Chips items={step.user_supplied.map((f) => ({ key: f, text: cleanSupplied(f), tone: 'user' }))} />
-          </Block>
-        )}
-      </div>
-
-      {step.substeps?.length > 0 && (
-        <Block icon={Play} title="Moments in this step">
-          <TimeList items={step.substeps.map((x) => ({ key: x.start, t: x.start, text: x.caption, onClick: () => playAt(tut(x.start)) }))} />
-        </Block>
-      )}
-
-      <div className="dm-row">
-        <Button icon={Play} disabled={!o} onClick={() => playAt(o.card)}>Replay step</Button>
-        <Button variant="secondary" icon={Film} onClick={() => openRaw(step.start)}>Original footage</Button>
-      </div>
-
-      <Disclosure summary="Narration and edits" meta={units.length ? `${Math.round(kept)}s of ${Math.round(span)}s kept` : null}>
+      <Disclosure summary="Details">
         <div className="dm-stack">
-          {units.length > 0 && (
-            <>
-              <EditStrip units={units} start={step.start} end={step.end} />
-              <EditLegend />
-            </>
-          )}
-          {changes.length > 0 && (
-            <TimeList items={changes.map(([a, b, action, , reason]) => ({
-              key: `e${a}`, t: a, text: `${action === 'cut' ? 'Cut' : 'Sped up'} ${Math.round(b - a)}s: ${reason}`,
-              onClick: () => (action === 'cut' ? openRaw(a) : playAt(tut(a))),
-            }))} />
-          )}
-          <TimeList empty="No narration in this step." items={narration.map((x) => ({
-            key: x.id, t: x.start, text: x.text, tag: x.cut ? 'cut' : null,
-            onClick: () => (x.cut ? openRaw(x.start) : playAt(tut(Math.max(x.start, step.start)))),
-          }))} />
+          <p>{step.instruction}</p>
+          {step.substeps?.length > 0 && step.details?.length > 0 && <ul className="dm-plainlist">{step.details.map((d) => <li key={d}>{d}</li>)}</ul>}
+          {step.expected_result && <p><b>Done when:</b> {step.expected_result}</p>}
+          {added.length > 0 && <p><b>Added in review:</b> {added.join(' ')} <Badge tone="neutral">Sample data</Badge></p>}
         </div>
       </Disclosure>
     </article>

@@ -1,8 +1,8 @@
-/* BenchMate design tokens (from BenchMate_Brand_Guide.html). Every page and component reads these; never hard-code a colour. */
+/* BenchMate design tokens, from BenchMate_Brand_Guide.html. Two typefaces only: Space Grotesk for all text,
+   Space Mono for times and numbers. Every page and component reads these; never hard-code a colour. */
 @font-face { font-family: 'Space Grotesk'; font-weight: 300 700; font-display: swap; src: url('../../../public/fonts/SpaceGrotesk.ttf') format('truetype'); }
 @font-face { font-family: 'Space Mono'; font-weight: 400; font-display: swap; src: url('../../../public/fonts/SpaceMono-Regular.ttf') format('truetype'); }
 @font-face { font-family: 'Space Mono'; font-weight: 700; font-display: swap; src: url('../../../public/fonts/SpaceMono-Bold.ttf') format('truetype'); }
-@font-face { font-family: 'Silkscreen'; font-weight: 400; font-display: swap; src: url('../../../public/fonts/Silkscreen-Regular.ttf') format('truetype'); }
 
 :root {
   /* Brand */
@@ -33,7 +33,6 @@
   --font-display: 'Space Grotesk', system-ui, sans-serif;
   --font-body: 'Space Grotesk', system-ui, sans-serif;
   --font-mono: 'Space Mono', ui-monospace, Menlo, monospace;
-  --font-pixel: 'Silkscreen', 'Space Mono', monospace;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
