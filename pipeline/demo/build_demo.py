@@ -251,6 +251,7 @@ def main(project_id: str, capture_dir: str, out_dir: str) -> None:
     }
     html = (Path(__file__).with_name("studio_template.html")).read_text()
     (out / "studio.html").write_text(html.replace("__DATA__", json.dumps(data).replace("</", "<\\/")))
+    (out / "data.json").write_text(json.dumps(data))  # read by the web/ demo app (gitignored: embeds the SOP)
     write_local_compare(out)
     sizes = {p.name: round(p.stat().st_size / 1e6, 1) for p in (out / "media").glob("*.mp4")}
     print(f"wrote {out / 'studio.html'} ({(out / 'studio.html').stat().st_size // 1024} KB); media MB: {sizes}; "

@@ -1,0 +1,58 @@
+/* Landing page shared styles (lp- prefix). Section-specific styles live next to each section component. */
+
+.lp { min-height: 100vh; }
+.lp main { display: block; }
+
+/* Skip link: hidden until keyboard focus. */
+.lp-skip { position: absolute; left: var(--space-4); top: -100px; z-index: 100; padding: var(--space-3) var(--space-4); background: var(--ink); color: var(--surface); border-radius: var(--radius-sm); font-weight: 600; text-decoration: none; }
+.lp-skip:focus { top: var(--space-3); }
+
+/* Landing-only tweaks to the shared header/footer: keep every tap target at least 44px. */
+.lp .bm-logo { min-height: 44px; }
+@media (min-width: 761px) {
+  .lp .bm-header__nav a:not(.bm-btn) { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+  .lp .bm-header__cta { min-height: 44px; }
+}
+@media (max-width: 760px) {
+  .lp .bm-header__cta { min-height: 48px; }
+}
+
+/* Section heads read a bit larger on the landing page. */
+.lp .bm-section__head h2 { font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); letter-spacing: -0.03em; }
+
+/* ---------- Icon tile ---------- */
+.lp-icon { display: inline-grid; place-items: center; flex: none; border-radius: 10px; background: var(--sunk); color: var(--ink); }
+.lp-icon svg { width: 52%; height: 52%; }
+.lp-icon--sm { width: 32px; height: 32px; border-radius: 8px; }
+.lp-icon--md { width: 44px; height: 44px; }
+.lp-icon--lg { width: 56px; height: 56px; border-radius: 14px; }
+.lp-icon--lime { background: var(--lime); }
+.lp-icon--ink { background: var(--ink); color: var(--lime); }
+
+/* ---------- Card grids ---------- */
+.lp-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+@media (min-width: 720px) { .lp-cards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 560px) { .lp-cards--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .lp-cards--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.lp-feature { display: flex; flex-direction: column; gap: var(--space-3); height: 100%; }
+.lp-feature__top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: var(--space-3); }
+.lp-feature__index { font-size: var(--text-xs); color: var(--muted); letter-spacing: 0.04em; }
+.lp-feature__label { font-size: var(--text-lg); }
+.lp-feature__text { color: var(--muted); }
+
+/* ---------- Chips ---------- */
+.lp-chip { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface);
+  font: 400 var(--text-xs) / 1 var(--font-mono); letter-spacing: 0.02em; color: var(--ink); white-space: nowrap; }
+
+/* ---------- Brand frame marks ---------- */
+.lp-cross { position: absolute; width: 13px; height: 13px; pointer-events: none;
+  background: linear-gradient(var(--ink), var(--ink)) center / 1px 100% no-repeat, linear-gradient(var(--ink), var(--ink)) center / 100% 1px no-repeat; }
+.lp-cross--tl { top: -7px; left: -7px; }
+.lp-cross--tr { top: -7px; right: -7px; }
+.lp-cross--br { bottom: -7px; right: -7px; }
+
+/* Halftone dot field from the brand guide, faded with a mask. */
+.lp-dither { position: absolute; pointer-events: none;
+  background-image: radial-gradient(circle, var(--blue) 1.1px, transparent 1.5px); background-size: 7px 7px;
+  -webkit-mask-image: radial-gradient(ellipse at 70% 55%, #000 10%, transparent 68%); mask-image: radial-gradient(ellipse at 70% 55%, #000 10%, transparent 68%); opacity: 0.6; }
