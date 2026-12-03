@@ -87,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
     dest = prepare((PIPELINE / args.project).resolve() if not args.project.is_absolute() else args.project, args.tag, args.reuse)
     provider, model = args.llm.split(":", 1)
-    overrides = {"llm": {"provider": provider, "model": model, "fallback_models": [], "timeout_s": 600},
+    overrides = {"llm": {"provider": provider, "model": model, "fallback_models": [], "timeout_s": 600 if provider == "ollama" else 180},
                  "compliance": {k: _value(v) for k, v in (s.split("=", 1) for s in args.set)}}
     project = Project.load(dest)
     config = Config.load(dest / "config.yaml", overrides)

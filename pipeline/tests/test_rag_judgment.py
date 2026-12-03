@@ -136,6 +136,17 @@ def test_a_caution_without_a_hazard_is_a_requirement():
     assert any(x.startswith("m: caution -> requirement") for x in rv.changes)
 
 
+def test_a_safety_precondition_survives_a_silent_step():
+    power = note("p", "s09", quote="Power off the printer before moving the toolhead by hand.")
+    power.text = "Ensure the printer is powered off before guiding the toolhead by hand."
+    seated = note("q", "s09", quote="Check the wiper is seated.")
+    seated.text = "Check that the wiper is properly seated."
+    rv = review_notes([power, seated], STEPS, applies={"s09": "silent"})
+    assert [(n.id, n.kind) for n in rv.notes] == [("p", "caution")]
+    assert any(x.startswith("p: requirement -> caution (a safety precondition") for x in rv.changes)
+    assert any(x.startswith("q: dropped (requirement on a step the documents cover not at all)") for x in rv.changes)
+
+
 class _Scripted:
     """Answers compliance_support calls from a dict: note text -> SupportOutput."""
 

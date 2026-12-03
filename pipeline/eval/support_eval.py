@@ -65,7 +65,7 @@ def items() -> list[dict]:
 
 def run_model(llm_spec: str) -> dict:
     provider, model = llm_spec.split(":", 1)
-    config = Config.load(None, {"llm": {"provider": provider, "model": model, "fallback_models": [], "timeout_s": 600}})
+    config = Config.load(None, {"llm": {"provider": provider, "model": model, "fallback_models": [], "timeout_s": 600 if provider == "ollama" else 180}})
     llm = CachedLLM(make_provider(config), CACHE / "llm_cache_support")
     rows, ctx = [], {}
     for it in items():
@@ -118,6 +118,10 @@ def write(results: list[dict]) -> None:
              "\"at least 15 seconds\" citing a 10-15 second scrub. Several revisions add a new false claim about the video "
              "(\"the video does not mention drying\" on a step that says to dry). `support_check` is off by default; try "
              "it with a stronger model as the checker, and check numbers in code (an obligation table).", "",
+             "With gemini-3-flash-preview as the checker (3 Dec 2026): 23/27 right actions (14B: 20/27). It keeps every "
+             "correct note and handles all 3 partly supported ones, \"at least 15 seconds\" among them; of the 5 unsupported "
+             "notes it drops 1 and rewrites 4, some of them into a correct note (\"power off first\" without the made-up "
+             "reason). Not yet tried inside the full stage (`support_check` is still off).", "",
              "| " + " | ".join(head) + " |", "|" + " --- |" * len(head),
              *("| " + " | ".join(summary(r)) + " |" for r in results), ""]
     for r in results:

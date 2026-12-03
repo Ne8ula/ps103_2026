@@ -31,6 +31,12 @@ Rules:
 - Only write findings that are specific to this step. A requirement that belongs to another step of the procedure is not a finding for this step. If nothing applies, return an empty list; that is a valid answer.
 - The expert's answers are context, not documents: never cite them, never write "the documents require" for something only an answer says, and never repeat an answer back as a finding (the tutorial already includes them).
 - A finding says something the person should do or know. Never write a finding to say that nothing applies, that the documents do not specify something, or that the step is consistent with them: return an empty list instead.
+- When the documents do not bind this video, write only findings that hold for this video's own case
+  and audience too: technique, order, durations and hazards that apply to anyone doing the step.
+  A rule that exists only in the documents' own setting is not a finding: what that setting must
+  install or provide (facilities, fixtures, equipment, approved products), its staff duties, permits,
+  inspections or record-keeping. Ask: would this still be true advice if the documents had never been
+  adopted here?
 - At most 4 findings. Prefer one precise finding over several vague ones.
 
 # user

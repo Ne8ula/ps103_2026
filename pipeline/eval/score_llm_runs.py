@@ -79,7 +79,7 @@ def _finished(run: Path) -> bool:
 
 
 def main() -> int:
-    runs = sorted(p for p in (CACHE / "llm-runs").iterdir() if p.is_dir() and ".qwen" in p.name and _finished(p))
+    runs = sorted(p for p in (CACHE / "llm-runs").iterdir() if p.is_dir() and not p.name.rsplit(".", 1)[1].startswith("dry") and _finished(p))
     recorded = [PIPELINE / x for p in sorted(DATASETS.glob("*.compliance.yaml"))
                 for x in [load_yaml(p)["project"], *(load_yaml(p).get("held_out_runs") or [])][:1]]
     rows = [r for r in [*(score_run(p, "gemini (recorded, no review)") for p in recorded), *(score_run(p) for p in runs)] if r]
@@ -96,7 +96,13 @@ def main() -> int:
              "- `after3`: + coverage judged by the action, not the audience (audience is `binding`); a caution must "
              "name a hazard, otherwise it is a requirement.",
              "- `after4`: + the entailment check (`rag/support.py`, one call per note that survives the review); "
-             "the other calls are replayed from `after3` (`rerun_compliance.py --reuse after3`). This is the current code.", "", *table(rows), ""]
+             "the other calls are replayed from `after3` (`rerun_compliance.py --reuse after3`). Off by default (see SUPPORT.md).",
+             "- `gemini-after`: the current code (as `after3`) with Gemini (gemini-3-flash-preview, the model that "
+             "served the recorded runs) in place of Qwen.",
+             "- `gemini-after2`: + when the documents do not bind the video, the step prompt names what they cover and "
+             "rules out findings that exist only in their own setting; a requirement naming a hazard on an uncovered "
+             "step becomes a caution instead of being dropped. Gemini as `gemini-after`; the step prompt change is not "
+             "yet re-run with Qwen.", "", *table(rows), ""]
     for r in rows:
         extra = []
         if r["expected_notes_missing"]:

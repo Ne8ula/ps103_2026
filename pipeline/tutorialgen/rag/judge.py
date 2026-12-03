@@ -13,7 +13,9 @@ and logs every change:
    this video's audience or case, nothing is critical and nothing is a conflict (both become advice).
    On a step the document covers only for another case (``other_case``: the same action on other
    hardware, parts or materials; a different audience is ``binding``, not this) and on a step it says nothing about (``silent``), requirements and conflicts are
-   dropped; cautions stay, at most a warning.
+   dropped; cautions stay, at most a warning. A requirement there that names a hazard in its text and
+   in its cited sentences ("power off the printer before moving the toolhead by hand") is a safety
+   precondition that carries over to any case: it becomes a caution instead of being dropped.
 2. Conflict: needs the SOP value and the video value; for durations, temperatures and quantities both
    must hold a number, and the video value must come from the step. Otherwise it is a requirement.
 3. Critical: only a conflict or a missing step whose cited sentences require it (shall, must, do not,
@@ -110,6 +112,10 @@ def review_notes(notes: list[ComplianceNote], step_texts: dict[str, str], applie
             n.severity = "warning" if n.severity == "critical" else n.severity
             out.changes.append(f"{n.id}: {was} -> {n.kind}/{n.severity} (the documents do not bind this video's case)")
         if where in ("other_case", "silent"):
+            if n.kind in ("requirement", "conflict") and _HAZARD.search(n.text) and _HAZARD.search(_cited(n)):
+                out.changes.append(f"{n.id}: {n.kind} -> caution (a safety precondition on a step the documents cover "
+                                   f"{'for another case' if where == 'other_case' else 'not at all'})")
+                n.kind, n.video_value = "caution", None
             if n.kind in ("requirement", "conflict"):
                 out.changes.append(f"{n.id}: dropped ({n.kind} on a step the documents cover {'for another case' if where == 'other_case' else 'not at all'})")
                 continue

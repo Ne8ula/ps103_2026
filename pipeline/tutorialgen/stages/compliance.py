@@ -422,7 +422,8 @@ def applies_line(a: StepApplicability | None, scope: DocumentScope | None) -> st
         return "not checked"
     line = f"{a.applies} ({a.reason})"
     if scope is not None and not scope.binding:
-        line += "; the documents do not bind this video's audience or case, so nothing here is a conflict or critical"
+        line += ("; the documents do not bind this video's audience or case, so nothing here is a conflict or critical. "
+                 f"The documents cover: {scope.document_scope} This video: {scope.video_case}")
     return line
 
 
