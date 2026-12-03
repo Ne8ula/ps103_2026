@@ -1,0 +1,7 @@
+.lp-cta { padding-block: clamp(var(--space-7), 8vw, var(--space-9)); }
+.lp-cta__box { position: relative; display: grid; justify-items: start; gap: var(--space-6); padding: clamp(var(--space-7), 7vw, var(--space-9)) clamp(var(--space-5), 5vw, var(--space-8));
+  background: var(--surface); border: 1px solid var(--line); }
+.lp-cta__box h2 { position: relative; max-width: 16ch; font-size: clamp(2rem, 1.3rem + 3vw, 3.5rem); letter-spacing: -0.035em; }
+.lp-cta__box .bm-btn { position: relative; }
+.lp-dither--cta { inset: 0 0 0 40%; opacity: 0.5; }
+@media (max-width: 559px) { .lp-cta__box .bm-btn { width: 100%; } .lp-dither--cta { inset: 30% 0 0 20%; opacity: 0.3; } }

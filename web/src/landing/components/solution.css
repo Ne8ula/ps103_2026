@@ -1,0 +1,7 @@
+.lp-motto { display: grid; margin: 0; border-top: 1px solid var(--line); }
+.lp-motto__row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-4) clamp(var(--space-4), 3vw, var(--space-6));
+  padding-block: clamp(var(--space-4), 3vw, var(--space-6)); border-bottom: 1px solid var(--line); }
+.lp-motto__index { font-size: var(--text-xs); color: var(--muted); letter-spacing: 0.04em; align-self: start; padding-top: 0.9em; }
+.lp-motto__text { font: 600 clamp(2rem, 1rem + 4.4vw, 5rem) / 1.02 var(--font-display); letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.lp-motto__verb { background: linear-gradient(transparent 58%, var(--lime) 58%, var(--lime) 92%, transparent 92%); color: inherit; padding-inline: 0.04em; }
+@media (max-width: 559px) { .lp-motto__row .lp-icon { display: none; } .lp-motto__row { grid-template-columns: auto minmax(0, 1fr); } }
