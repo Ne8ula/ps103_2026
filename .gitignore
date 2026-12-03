@@ -35,3 +35,9 @@ pipeline/eval/.cache/
 # Phone originals keep GPS/device metadata: never commit them (the pipeline uses metadata-stripped copies)
 soldering_raw.mov
 *.MOV
+
+# Learner camera sessions (hand landmarks of real people): never commit them
+pipeline/projects/*/learner/
+pipeline/demo/capture/home/*/learner/
+# MediaPipe web assets copied into the web app by web/scripts/setup-mediapipe.mjs
+web/public/mediapipe/

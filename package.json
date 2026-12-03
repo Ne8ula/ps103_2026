@@ -11,11 +11,14 @@
     "test:browser": "node scripts/verify-r9.mjs",
     "evidence:gallery": "node scripts/evidence-gallery.mjs",
     "test:brand": "node scripts/verify-brand.mjs",
+    "preweb": "node web/scripts/setup-mediapipe.mjs",
     "web": "vite --config web/vite.config.js",
+    "preweb:build": "node web/scripts/setup-mediapipe.mjs",
     "web:build": "vite build --config web/vite.config.js",
     "web:preview": "vite preview --config web/vite.config.js"
   },
   "dependencies": {
+    "@mediapipe/tasks-vision": "1.2.0",
     "lucide-react": "0.468.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",

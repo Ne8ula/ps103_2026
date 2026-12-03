@@ -1,0 +1,17 @@
+/* Learner camera. Classes prefixed vx-. Tokens from styles/tokens.css. */
+.vx { display: grid; gap: var(--space-3); align-content: start; min-width: 0; padding: var(--space-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); }
+.vx__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; }
+.vx__title { font-size: var(--text-lg); }
+.vx__sub { font-size: var(--text-sm); color: var(--muted); }
+.vx__error { padding: var(--space-3); border-radius: var(--radius-sm); background: var(--crit-soft); color: var(--crit); font-size: var(--text-sm); }
+.vx__stage { position: relative; border-radius: var(--radius-sm); overflow: hidden; background: var(--ink); }
+.vx__video { display: block; width: 100%; height: auto; transform: scaleX(-1); }   /* mirrored, like a mirror */
+.vx__overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.vx__loading { position: absolute; inset: 0; display: grid; place-content: center; padding: var(--space-4); text-align: center; color: #fff; font-size: var(--text-sm); }
+.vx__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.vx__spacer { flex: 1; }
+.vx__check { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-sm); }
+.vx__check input { accent-color: var(--blue); width: 18px; height: 18px; }
+.vx__privacy { font-size: var(--text-xs); color: var(--muted); }
+.vx__context { max-height: 320px; overflow: auto; margin-top: var(--space-3); padding: var(--space-3); background: var(--sunk); border-radius: var(--radius-sm);
+  font: 400 var(--text-xs) / 1.5 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }

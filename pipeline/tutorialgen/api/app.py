@@ -29,6 +29,7 @@ from ..llm.base import LLMError
 from ..project import DocumentInput, Project, projects_home
 from ..schemas import (Answer, AnswerSet, Candidates, ComplianceReport, EditDecisionList, GestureTrack, QuestionSet, Segmentation, StepList,
                        Transcript, Tutorial, VideoMeta)
+from .learner import learner_router
 from .jobs import JobManager, ProjectBusy, RunRecord, RunRequest
 from .models import AnswerRequest, CreateProject, Health, ProjectDetail, ProjectSummary, StageInfo, VideoUrl
 
@@ -193,6 +194,8 @@ def create_app(settings: ApiSettings | None = None, jobs: JobManager | None = No
                   description="Data endpoints for the demo-video -> stepwise-tutorial pipeline. No UI.")
     app.state.settings = settings
     app.state.jobs = jobs or JobManager(max_workers=settings.workers)
+
+    app.include_router(learner_router(get_project))
 
     # ---- service ---------------------------------------------------------------------------
 

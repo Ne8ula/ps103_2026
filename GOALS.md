@@ -35,7 +35,7 @@ A tutorial package containing:
 
 ## Functionality 2
 
-_Learner assistant: on-request Q&A over the tutorial, SOP, transcript and expert answers, plus proactive checks (safety-critical, easy to mess up, comprehension) that the tutorial maker can tune. Designed, not built: see [pipeline/LEARNER_ASSISTANT.md](pipeline/LEARNER_ASSISTANT.md)._
+_Learner assistant: on-request Q&A over the tutorial, SOP, transcript and expert answers, plus proactive checks (safety-critical, easy to mess up, comprehension) that the tutorial maker can tune. Design: [pipeline/LEARNER_ASSISTANT.md](pipeline/LEARNER_ASSISTANT.md). Split of work (3 Dec 2026): the chatbot is built by Yuchen (branch `rag/scope-review-local-llm`); the learner-side vision (camera, live hand overlay, per-step hand data for the chat) is on branch `learner-vision`: [pipeline/LEARNER_VISION.md](pipeline/LEARNER_VISION.md)._
 
 ## Decisions (29 Oct 2026)
 
