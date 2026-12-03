@@ -92,6 +92,51 @@ class ProcedureCoverageOutput(_Strict):
     coverage: list[SopStepCoverage]
 
 
+class StepApplicability(_Strict):
+    step_id: str
+    applies: Literal["full", "partial", "other_case", "silent"] = Field(
+        description="full: the documents cover this step for this video's case; partial: some of it; other_case: they "
+                    "describe this action for other hardware, parts or materials, so their values (counts, tools, settings) "
+                    "do not carry over; silent: they say nothing about it. Judge the action, not the audience: a "
+                    "different audience is binding=false, not other_case")
+    reason: str = Field(description="one short clause; name the expert answer (e.g. q001) when it decides")
+
+
+class ScopeOutput(_Strict):
+    """Task 'compliance_scope'."""
+
+    document_scope: str = Field(description="who and what the documents are written for, in their own terms")
+    citations: list[SentenceRef] = Field(description="the sentences that state the documents' scope or purpose")
+    video_case: str = Field(description="what the video does, and for whom")
+    relation: Literal["same", "partly", "different"] = Field(
+        description="same: the documents describe this job; partly: an overlapping job; different: another job")
+    binding: bool = Field(description="true if the documents' requirements bind this video's audience and case")
+    expert_answers_used: list[str] = Field(description="ids of the expert answers your decision rests on, e.g. q001")
+    steps: list[StepApplicability] = Field(description="one entry per video step")
+    learner_note: str | None = Field(description="relation partly/different only: one or two sentences telling the "
+                                                 "learner what the documents cover and what does not carry over; null "
+                                                 "when the relation is same")
+
+
+class ClaimCheck(_Strict):
+    claim: str = Field(description="one factual claim of the note, in a few words")
+    about: Literal["documents", "video"]
+    holds: bool = Field(description="documents: a sentence shown states it; video: the step text says it")
+    sentence_ids: list[int] = Field(description="documents only: numbers of the sentences that state it, in the "
+                                                "chunk named by chunk_id; empty for the video or when it does not hold")
+    chunk_id: str | None = Field(description="documents only: the chunk those sentences are in; null otherwise")
+
+
+class SupportOutput(_Strict):
+    """Task 'compliance_support': is a note true according to its cited chunks and the step."""
+
+    claims: list[ClaimCheck]
+    verdict: Literal["supported", "partial", "unsupported"]
+    revised_text: str | None = Field(description="partial only: the note saying only what holds; null otherwise, "
+                                                 "or if what holds gives the learner nothing")
+    support: list[SentenceRef] = Field(description="the sentences that state what the note (or revised_text) says")
+
+
 # ---- structured context ------------------------------------------------------------------------
 
 

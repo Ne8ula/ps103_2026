@@ -80,8 +80,24 @@ def build_index(docs: list[DocSource], embedder: Embedder, max_words: int = 300,
     return DocIndex(embedding_model=embedder.name, documents=infos, chunks=chunks), vectors
 
 
-def embed_text(chunk: DocChunk) -> str:
-    """What gets embedded: the section label adds context to chunks that start mid-section."""
+HEADERS = ("section", "path", "none")
+
+
+def embed_text(chunk: DocChunk, headers: str = "section") -> str:
+    """What gets embedded (and re-ranked).
+
+    ``section``: the section label, for chunks that start mid-section. ``path``: the document name and
+    the whole heading path ("FDA Food Code 2022 > 2-3 Personal Cleanliness > 2-301 Hands and Arms >
+    2-301.12 Cleaning Procedure"), so a "Step 2" section of one manual page is told apart from another
+    page's. ``none``: the text alone.
+    """
+    if headers == "none":
+        return chunk.text
+    if headers == "path":
+        path = [chunk.doc_name] if chunk.doc_name else []
+        path += [chunk.context] if chunk.context else []
+        path += [chunk.section] if chunk.section else []
+        return " > ".join(path) + "\n" + chunk.text if path else chunk.text
     if chunk.section and not chunk.text.startswith(chunk.section.split(" ", 1)[0]):
         return f"{chunk.section}\n{chunk.text}"
     return chunk.text

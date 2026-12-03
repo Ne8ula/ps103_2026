@@ -1,0 +1,227 @@
+# Notes of the local-LLM re-runs (eval/.cache/llm-runs/, qwen2.5 14B, after3), labelled for support:
+# is what the note says true according to the documents and the video step? Verdicts as in the
+# compliance labels (correct, partially_supported, unsupported, not_applicable, wrong_step); the note
+# is stored whole because the runs are not committed. The set's project gives the steps and the index.
+# Scored with the recorded runs' labelled notes by eval/support_eval.py. Draft labels, 3 Dec 2026.
+items:
+- run: x1c-wiper-mod-livestream-a21371.qwen14b-after3
+  verdict: correct
+  reason: the SOP says power off and remove the glass cover; s01 does not mention power off
+  note:
+    id: c-s01-1
+    step_id: s01
+    kind: requirement
+    severity: warning
+    text: The documents require powering off the printer before removing the top glass cover, but the video does
+      not mention this.
+    sop_value: Power off the printer and remove the top glass cover.
+    video_value: null
+    citations:
+    - chunk_id: d01:1
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 7
+      quote: Power off the printer and remove the top glass cover.
+- run: x1c-wiper-mod-livestream-a21371.qwen14b-after3
+  verdict: correct
+  reason: power off before moving the toolhead; redundant with the step's own caution
+  note:
+    id: c-s02-1
+    step_id: s02
+    kind: caution
+    severity: warning
+    text: Ensure the printer is powered off before manually moving the toolhead.
+    sop_value: Power off the printer and remove the top glass cover.
+    video_value: null
+    citations:
+    - chunk_id: d01:1
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 7
+      quote: Power off the printer and remove the top glass cover.
+- run: x1c-wiper-mod-livestream-a21371.qwen14b-after3
+  verdict: wrong_step
+  reason: the seated check is in the cited chunk (S8 of the install chunk), but not this step's; the note says so
+    itself
+  note:
+    id: c-s06-2
+    step_id: s06
+    kind: caution
+    severity: warning
+    text: The documents also advise to check that the Nozzle Wiper and screws are properly seated after installation,
+      though this is unrelated to the current step.
+    sop_value: Check that the Nozzle Wiper and screws are properly seated.
+    video_value: null
+    citations:
+    - chunk_id: d01:1
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 7
+      quote: Power off the printer and remove the top glass cover.
+    - chunk_id: d01:2
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 6
+      quote: Screw in 1 screw and put back the glass cover.
+- run: x1c-wiper-mod-livestream-a21371.qwen14b-after3
+  verdict: unsupported
+  reason: the SOP says to install the wiper, not 'with care', and says nothing about contamination
+  note:
+    id: c-s09-1
+    step_id: s09
+    kind: caution
+    severity: warning
+    text: The step should include a caution about avoiding contamination or damage to the printer by carefully handling
+      and positioning the assembly. The documents require installing the new wiper with care.
+    sop_value: Install the new Nozzle Wiper in its place.
+    video_value: null
+    citations:
+    - chunk_id: d01:2
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 4
+      quote: Install the new Nozzle Wiper in its place.
+- run: x1c-wiper-mod-livestream-a21371.qwen14b-after3
+  verdict: correct
+  reason: 'true (the SOP does not mention the center screw) but empty: it tells the learner nothing'
+  note:
+    id: c-s11-1
+    step_id: s11
+    kind: requirement
+    severity: warning
+    text: The document's procedure only mentions installing the new Nozzle Wiper without specifying tightening a
+      center screw. Ensure that the step focuses on the proper installation and tightening of the center screw as
+      described in the video.
+    sop_value: Install the new Nozzle Wiper in its place.
+    video_value: null
+    citations:
+    - chunk_id: d01:2
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 4
+      quote: Install the new Nozzle Wiper in its place.
+- run: x1c-wiper-mod-livestream-a21371.qwen14b-after3
+  verdict: correct
+  reason: the SOP's check-seated sentence; the step does check the backing plate
+  note:
+    id: c-s12-1
+    step_id: s12
+    kind: requirement
+    severity: warning
+    text: The document requires checking that the Nozzle Wiper and screws are properly seated, but the video instruction
+      focuses on confirming the backing plate installation and noting screw sizes. The video should align with the
+      document's requirement to ensure proper seating of the Nozzle Wiper and screws.
+    sop_value: Check that the Nozzle Wiper and screws are properly seated.
+    video_value: null
+    citations:
+    - chunk_id: d01:2
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 8
+      quote: Check that the Nozzle Wiper and screws are properly seated.
+- run: x1c-wiper-mod-livestream-a21371.qwen14b-after3
+  verdict: not_applicable
+  reason: the 1-screw removal is the stock wiper's; the mod removes its own screws in s17
+  note:
+    id: c-global-1
+    step_id: null
+    kind: missing_step
+    severity: warning
+    text: The video does not show removing 1 screw and removing the old Nozzle Wiper, which is a mandatory step.
+    sop_value: null
+    video_value: null
+    citations:
+    - chunk_id: d01:2
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 2
+      quote: Remove 1 screw and remove the Nozzle Wiper.
+- run: hand-washing-gemini-7c839f.qwen14b-after3
+  verdict: correct
+  reason: 'Annex: warm water is important for the surfactant effect; ''require'' overstates an Annex rationale (kind,
+    not support)'
+  note:
+    id: c-s01-1
+    step_id: s01
+    kind: requirement
+    severity: warning
+    text: The documents require using warm water to achieve the maximum surfactant effect of the soap.
+    sop_value: warm water
+    video_value: null
+    citations:
+    - chunk_id: d01:622
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 10
+      quote: Soap is important for the surfactant effect in removing soil from the hands and a warm water temperature
+        is important in achieving the maximum surfactant effect of the soap.
+- run: hand-washing-gemini-7c839f.qwen14b-after3
+  verdict: partially_supported
+  reason: the source says a 10-15 s minimum scrub, 15 s with antimicrobial soap; not 'at least 15 seconds using
+    soap'
+  note:
+    id: c-s02-1
+    step_id: s02
+    kind: requirement
+    severity: warning
+    text: The documents require scrubbing hands and wrists for at least 15 seconds using soap, but the video shows
+      scrubbing for 20 seconds.
+    sop_value: 15 seconds
+    video_value: null
+    citations:
+    - chunk_id: d01:622
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 9
+      quote: Research has shown a minimum 10-15 second scrub is necessary to remove transient pathogens from the
+        hands and when an antimicrobial soap is used, a minimum of 15 seconds is required.
+- run: hand-washing-gemini-7c839f.qwen14b-after3
+  verdict: unsupported
+  reason: the step does say to rinse thoroughly and dry completely; only 'clean, running warm' is missing
+  note:
+    id: c-s03-1
+    step_id: s03
+    kind: requirement
+    severity: warning
+    text: The video does not mention the importance of rinsing under clean, running warm water and immediately following
+      with thorough drying as specified by the documents.
+    sop_value: thoroughly rinse under clean, running warm water and immediately follow with thorough drying using
+      a method as specified under § 6-301.12
+    video_value: null
+    citations:
+    - chunk_id: d01:622
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 12
+      quote: Therefore, effective handwashing must include scrubbing, rinsing, and drying the hands.
+    - chunk_id: d01:78
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 13
+      quote: and (5) Immediately follow the cleaning procedure with thorough drying using a method as specified
+        under § 6-301.12.
+- run: hand-washing-gemini-7c839f.qwen14b-after3
+  verdict: correct
+  reason: the Annex sentence on recontamination via door handles; the step says to use a paper towel
+  note:
+    id: c-s03-2
+    step_id: s03
+    kind: caution
+    severity: warning
+    text: The video suggests using a paper towel to grasp the door handle, but the documents caution against recontaminating
+      hands by touching such handles directly.
+    sop_value: avoid recontaminating hands by avoiding direct hand contact with heavily contaminated environmental
+      sources such as manually operated handwashing sink faucets, paper towel dispensers, and restroom door handles
+      after the handwashing procedure
+    video_value: null
+    citations:
+    - chunk_id: d01:623
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 1
+      - 2
+      quote: It is equally important to avoid recontaminating hands by avoiding direct hand contact with heavily
+        contaminated environmental sources, such as manually operated handwashing sink faucets, paper towel dispensers,
+        and rest room door handles after the handwashing procedure. This can be accomplished by obtaining a paper
+        towel from its dispenser before the handwashing procedure, then, after handwashing, using the paper towel
+        to operate the hand sink faucet handles and restroom door handles.

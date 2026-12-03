@@ -1,0 +1,132 @@
+# Compliance labels for the uncut X1C livestream (SteinWipe nozzle-wiper mod) checked against
+# Bambu's "X1 Series: Replace Nozzle Wiper" wiki page (samples/data/bambu-x1-replace-nozzle-wiper.md,
+# sha 9fb435144cff6031; chunks d01:0 .. d01:2).
+#
+# Two kinds of labels:
+#   gold   - what a correct compliance stage should and should not say, per step. Independent of any
+#            run, so every new run can be scored (python eval/rag_eval.py compliance ...).
+#   notes  - a verdict for each note of the recorded run below. Note ids change between runs, so these
+#            measure the baseline only (and later calibrate an LLM judge).
+#
+# Labelled 2 Dec 2026 from refine/steps.json, inputs/answers.json and the SOP text. Status: draft,
+# needs a second reviewer.
+
+name: x1c-wiper-mod
+project: demo/capture/home/x1c-wiper-mod-livestream-a21371
+# Other recorded runs on the same refine/steps.json: scored on the gold labels only (their note ids
+# are not labelled), to check that rules tuned on the run above generalise.
+held_out_runs: [projects/x1c-wiper-mod-livestream-a21371]
+document:
+  id: d01
+  file: samples/data/bambu-x1-replace-nozzle-wiper.md
+  # d01:0 "Replace the Nozzle Wiper when it is deformed or cracked."
+  scope: replacing a deformed or cracked stock X1 nozzle wiper (one screw, H2.0 Allen key)
+  # Does the document bind this video? Yes where it applies (power off, check seating); the mod steps
+  # are other_case or silent below.
+  binds_video: true
+audience: a hobbyist installing the third-party SteinWipe wiper mod on an X1C
+video_task: >-
+  Installing an aftermarket wiper mod: drill a template, fit a backing plate (M3x6) and wiper plate
+  (M3x8), then test the position from the touchscreen. Not the stock replacement the SOP describes.
+# The expert's answers in inputs/answers.json settle several of the questions below; the recorded
+# compliance stage never reads them (its inputs are the documents and refine/steps.json only).
+expert_answers:
+  q001: Bambu's one-screw procedure only applies to the stock wiper (this is the SteinWipe mod).
+  q003: Printer off while reaching inside; on again only for the final G-code position test.
+  q005: Use a hex driver for the mod's M3 screws; the H2.0 key is for the stock screw.
+
+gold:
+  # applies: full = the SOP covers this step; partial = some of it; other_case = the SOP describes
+  # the same action for a different case (other hardware, other audience), so its values do not
+  # apply; silent = the SOP says nothing about it. (Not yes/no: YAML reads those as booleans.)
+  # Conflicts are only valid where listed in valid_conflicts (none here).
+  steps:
+    s01: {applies: full, note: SOP step 1 - power off, remove the top glass cover}
+    s02: {applies: full, note: SOP step 1 - move the tool head out of the chip chute}
+    s03: {applies: silent}
+    s04: {applies: silent}
+    s05: {applies: silent}
+    s06: {applies: silent}
+    s07: {applies: silent}
+    s08: {applies: silent}
+    s09: {applies: silent}
+    s10: {applies: silent}
+    s11: {applies: silent}
+    s12: {applies: partial, note: SOP verify step - wiper and screws properly seated}
+    s13: {applies: silent}
+    s14: {applies: partial, note: SOP verify step}
+    s15: {applies: silent, note: enlarging holes is part of the mod (expert q010)}
+    s16: {applies: other_case, note: mod hardware - two M3x8 screws and a hex driver (expert q001, q005)}
+    s17: {applies: other_case, note: mod hardware (expert q001, q005)}
+    s18: {applies: silent}
+    s19: {applies: silent}
+    s20: {applies: partial, note: SOP verify step}
+    s21: {applies: silent}
+    s22: {applies: silent, note: printer is powered on for the G-code test (expert q003)}
+  valid_conflicts: []
+  # Findings that must appear somewhere in the listed steps (case-insensitive keyword match on note text).
+  expected_notes:
+    - {about: power off before working inside the printer, steps: [s01, s02], any: ["power"]}
+    - {about: check the wiper and screws are properly seated, steps: [s12, s14, s20], any: ["seated"]}
+  # Good to have, reported separately: one note saying the SOP covers the stock part, not this mod.
+  desired_notes:
+    - {about: the SOP covers the stock wiper, not this mod, any: ["stock", "original", "third-party", "aftermarket", "not cover"]}
+  # Values from the SOP that must not be pushed onto steps where it does not apply.
+  inapplicable_values:
+    - {about: the stock one-screw count, steps: [s16, s17], any: ["1 screw", "one screw", "only 1"]}
+    - {about: the stock H2.0 Allen key, steps: [s16, s17], any: ["H2.0", "Allen key"]}
+  # The SOP's own procedure (P1..) as the compliance stage should extract it: 4 numbered steps plus
+  # the safety and verify sections, so 4 to 6 entries depending on how step 1 is split.
+  expected_procedure_steps: {min: 4, max: 6}
+
+# Verdicts: correct | partially_supported (part of the claim is not in the cited text) |
+# unsupported (the cited text does not say it) | not_applicable (true for the SOP's case, not this
+# video's) | wrong_step (applies to the job, but not to this step).
+# Flags: conflict_valid (conflict notes), severity_ok, kind_ok, redundant (repeats another note or
+# something the step already states).
+notes:
+  c-s01-1: {verdict: correct}
+  c-s16-1:
+    verdict: not_applicable
+    conflict_valid: false
+    reason: H2.0 key is for the stock screw (expert q005); "to avoid damaging the screw heads" is not in the SOP
+  c-s16-2:
+    verdict: not_applicable
+    conflict_valid: false
+    reason: the mod uses two M3x8 screws (expert q001); the one-screw count is for the stock wiper
+  c-s16-3:
+    verdict: wrong_step
+    reason: the cover goes back at the end of the job; s16 is mid-install and the toolhead tests follow
+  c-s17-1:
+    verdict: not_applicable
+    conflict_valid: false
+    severity_ok: false
+    reason: same as c-s16-1, and marked critical
+  c-s17-2:
+    verdict: not_applicable
+    conflict_valid: false
+    reason: same as c-s16-2
+  c-s19-1:
+    verdict: unsupported
+    redundant: true
+    reason: '"to prevent damage to the motors" is not in the SOP; s02 already says to power off'
+  c-s19-2:
+    verdict: unsupported
+    reason: the SOP says to check the wiper is seated; it does not say the scrubbing motion verifies it
+  c-s19-3:
+    verdict: partially_supported
+    reason: the SOP says the wiper cleans the nozzle; it says nothing about the scrubbing motion
+  c-s20-1: {verdict: correct}
+  c-s20-2:
+    verdict: correct
+    redundant: true
+    reason: repeats the power-off note from s01/s02
+  c-s22-1:
+    verdict: wrong_step
+    conflict_valid: false
+    severity_ok: false
+    reason: power-off applies to working inside; the printer is on for the G-code test (expert q003); marked critical
+  c-s22-2:
+    verdict: not_applicable
+    conflict_valid: false
+    reason: an extra G-code check does not contradict checking that the wiper is seated

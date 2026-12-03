@@ -1,0 +1,360 @@
+{
+  "questions": "eval/rag/x1c-wiper-mod.questions.yaml",
+  "variant": "sop.plain.h-section.base.e-bge-small-en-v1.5.r-none",
+  "seconds_per_query": 0.007,
+  "config": {
+    "corpus": "sop",
+    "query": "plain",
+    "headers": "section",
+    "chunks": "base",
+    "embedding": "BAAI/bge-small-en-v1.5",
+    "reranker": null,
+    "mix": false,
+    "units": 3
+  },
+  "answerable": 9,
+  "refuse": 4,
+  "hit@1": 0.667,
+  "hit@3": 1.0,
+  "hit@5": 1.0,
+  "mrr": 0.815,
+  "all@5": 1.0,
+  "context_words@5": 192,
+  "by_source": {
+    "sop": {
+      "n": 9,
+      "hit@1": 0.667,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr": 0.815
+    }
+  },
+  "missed@5": [],
+  "refuse_auroc": 0.958,
+  "per_question": [
+    {
+      "id": "x01",
+      "q": "Do I need to turn the printer off before I start?",
+      "query": "Do I need to turn the printer off before I start?",
+      "top": [
+        "sop:d01:1",
+        "sop:d01:0",
+        "sop:d01:2"
+      ],
+      "top_score": 0.0328,
+      "sources": [
+        "sop~\"Power off the printer and remove the top\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "x02",
+      "q": "What tools does Bambu list for replacing the nozzle wiper?",
+      "query": "What tools does Bambu list for replacing the nozzle wiper?",
+      "top": [
+        "sop:d01:0",
+        "sop:d01:1",
+        "sop:d01:2"
+      ],
+      "top_score": 0.0328,
+      "sources": [
+        "sop~\"H2.0 Allen key\""
+      ],
+      "rank": 2,
+      "rank_all": 2
+    },
+    {
+      "id": "x03",
+      "q": "How do I check the wiper is installed correctly?",
+      "query": "How do I check the wiper is installed correctly?",
+      "top": [
+        "sop:d01:2",
+        "sop:d01:0",
+        "sop:d01:1"
+      ],
+      "top_score": 0.0328,
+      "sources": [
+        "sop~\"Check that the Nozzle Wiper and screws a\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "x04",
+      "q": "When does the nozzle wiper need replacing?",
+      "query": "When does the nozzle wiper need replacing?",
+      "top": [
+        "sop:d01:0",
+        "sop:d01:1",
+        "sop:d01:2"
+      ],
+      "top_score": 0.0328,
+      "sources": [
+        "sop~\"Replace the Nozzle Wiper when it is defo\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "x05",
+      "q": "What does the nozzle wiper actually do?",
+      "query": "What does the nozzle wiper actually do?",
+      "top": [
+        "sop:d01:0",
+        "sop:d01:2",
+        "sop:d01:1"
+      ],
+      "top_score": 0.0328,
+      "sources": [
+        "sop~\"to clean the nozzles before printing\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "x06",
+      "q": "Where should the toolhead be while I work on the wiper?",
+      "query": "Where should the toolhead be while I work on the wiper?",
+      "top": [
+        "sop:d01:0",
+        "sop:d01:1",
+        "sop:d01:2"
+      ],
+      "top_score": 0.0325,
+      "sources": [
+        "sop~\"Move the tool head out of the chip chute\""
+      ],
+      "rank": 2,
+      "rank_all": 2
+    },
+    {
+      "id": "x07",
+      "q": "Do I put the glass cover back on at the end?",
+      "query": "Do I put the glass cover back on at the end?",
+      "top": [
+        "sop:d01:2",
+        "sop:d01:1",
+        "sop:d01:0"
+      ],
+      "top_score": 0.0328,
+      "sources": [
+        "sop~\"put back the glass cover\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "x08",
+      "q": "What size drill bit do I start with?",
+      "query": "What size drill bit do I start with?",
+      "top": [
+        "sop:d01:1",
+        "sop:d01:0",
+        "sop:d01:2"
+      ],
+      "top_score": 0.0328,
+      "skipped": "no source in this corpus"
+    },
+    {
+      "id": "x09",
+      "q": "How big should the holes be in the end?",
+      "query": "How big should the holes be in the end?",
+      "top": [
+        "sop:d01:1",
+        "sop:d01:2",
+        "sop:d01:0"
+      ],
+      "top_score": 0.0164,
+      "skipped": "no source in this corpus"
+    },
+    {
+      "id": "x10",
+      "q": "Which screws hold the backing plate and the wiper plate?",
+      "query": "Which screws hold the backing plate and the wiper plate?",
+      "top": [
+        "sop:d01:2",
+        "sop:d01:0",
+        "sop:d01:1"
+      ],
+      "top_score": 0.0328,
+      "skipped": "no source in this corpus"
+    },
+    {
+      "id": "x11",
+      "q": "How tight should the center screw be?",
+      "query": "How tight should the center screw be?",
+      "top": [
+        "sop:d01:2",
+        "sop:d01:1",
+        "sop:d01:0"
+      ],
+      "top_score": 0.0325,
+      "skipped": "no source in this corpus"
+    },
+    {
+      "id": "x12",
+      "q": "Should I use the H2.0 Allen key from the Bambu guide here?",
+      "query": "Should I use the H2.0 Allen key from the Bambu guide here?",
+      "top": [
+        "sop:d01:1",
+        "sop:d01:0",
+        "sop:d01:2"
+      ],
+      "top_score": 0.0328,
+      "sources": [
+        "sop~\"H2.0 Allen key\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "x13",
+      "q": "The Bambu guide uses one screw. Why does this use more?",
+      "query": "The Bambu guide uses one screw. Why does this use more?",
+      "top": [
+        "sop:d01:0",
+        "sop:d01:1",
+        "sop:d01:2"
+      ],
+      "top_score": 0.0328,
+      "sources": [
+        "sop~\"Remove 1 screw and remove the Nozzle Wip\""
+      ],
+      "rank": 3,
+      "rank_all": 3
+    },
+    {
+      "id": "x14",
+      "q": "What if the wiper binds in the hole?",
+      "query": "What if the wiper binds in the hole?",
+      "top": [
+        "sop:d01:0",
+        "sop:d01:1",
+        "sop:d01:2"
+      ],
+      "top_score": 0.0328,
+      "skipped": "no source in this corpus"
+    },
+    {
+      "id": "x15",
+      "q": "How much should the wiper move before I tighten the outer screws?",
+      "query": "How much should the wiper move before I tighten the outer screws?",
+      "top": [
+        "sop:d01:2",
+        "sop:d01:1",
+        "sop:d01:0"
+      ],
+      "top_score": 0.0328,
+      "skipped": "no source in this corpus"
+    },
+    {
+      "id": "x16",
+      "q": "Why vacuum the printer?",
+      "query": "Why vacuum the printer?",
+      "top": [
+        "sop:d01:1",
+        "sop:d01:0",
+        "sop:d01:2"
+      ],
+      "top_score": 0.0328,
+      "skipped": "no source in this corpus"
+    },
+    {
+      "id": "x17",
+      "q": "Is the printer on for the G-code test?",
+      "query": "Is the printer on for the G-code test?",
+      "top": [
+        "sop:d01:1",
+        "sop:d01:0",
+        "sop:d01:2"
+      ],
+      "top_score": 0.0328,
+      "skipped": "no source in this corpus"
+    },
+    {
+      "id": "x18",
+      "q": "How do I check the nozzle position from the screen?",
+      "query": "How do I check the nozzle position from the screen?",
+      "top": [
+        "sop:d01:2",
+        "sop:d01:0",
+        "sop:d01:1"
+      ],
+      "top_score": 0.0328,
+      "skipped": "no source in this corpus"
+    },
+    {
+      "id": "x19",
+      "q": "Do I need to recalibrate after swapping the wiper?",
+      "query": "Do I need to recalibrate after swapping the wiper?",
+      "top": [
+        "sop:d01:1",
+        "sop:d01:2",
+        "sop:d01:0"
+      ],
+      "top_score": 0.0323,
+      "skipped": "no source in this corpus"
+    },
+    {
+      "id": "x20",
+      "q": "And after that?",
+      "query": "And after that?",
+      "top": [
+        "sop:d01:1",
+        "sop:d01:0",
+        "sop:d01:2"
+      ],
+      "top_score": 0.0164,
+      "skipped": "no source in this corpus"
+    },
+    {
+      "id": "x21",
+      "q": "Should I wear eye protection while drilling?",
+      "query": "Should I wear eye protection while drilling?",
+      "top": [
+        "sop:d01:1",
+        "sop:d01:0",
+        "sop:d01:2"
+      ],
+      "top_score": 0.0164,
+      "refuse": true
+    },
+    {
+      "id": "x22",
+      "q": "What torque in Nm should I use on the M3 screws?",
+      "query": "What torque in Nm should I use on the M3 screws?",
+      "top": [
+        "sop:d01:2",
+        "sop:d01:0",
+        "sop:d01:1"
+      ],
+      "top_score": 0.0325,
+      "refuse": true
+    },
+    {
+      "id": "x23",
+      "q": "How do I replace the hotend on the X1C?",
+      "query": "How do I replace the hotend on the X1C?",
+      "top": [
+        "sop:d01:0",
+        "sop:d01:1",
+        "sop:d01:2"
+      ],
+      "top_score": 0.0325,
+      "refuse": true
+    },
+    {
+      "id": "x24",
+      "q": "Which filament is best for printing the drill template?",
+      "query": "Which filament is best for printing the drill template?",
+      "top": [
+        "sop:d01:0",
+        "sop:d01:1",
+        "sop:d01:2"
+      ],
+      "top_score": 0.0325,
+      "refuse": true
+    }
+  ]
+}

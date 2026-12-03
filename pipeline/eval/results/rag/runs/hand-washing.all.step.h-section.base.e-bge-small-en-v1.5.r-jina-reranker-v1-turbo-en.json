@@ -1,0 +1,563 @@
+{
+  "questions": "eval/rag/hand-washing.questions.yaml",
+  "variant": "all.step.h-section.base.e-bge-small-en-v1.5.r-jina-reranker-v1-turbo-en",
+  "config": {
+    "corpus": "all",
+    "query": "step",
+    "headers": "section",
+    "chunks": "base",
+    "embedding": "BAAI/bge-small-en-v1.5",
+    "reranker": "jinaai/jina-reranker-v1-turbo-en",
+    "mix": false,
+    "units": 1241
+  },
+  "answerable": 25,
+  "refuse": 3,
+  "hit@1": 0.48,
+  "hit@3": 0.68,
+  "hit@5": 0.72,
+  "mrr": 0.603,
+  "all@5": 0.56,
+  "context_words@5": 677,
+  "by_source": {
+    "sop": {
+      "n": 18,
+      "hit@1": 0.333,
+      "hit@3": 0.611,
+      "hit@5": 0.667,
+      "mrr": 0.504
+    },
+    "tutorial": {
+      "n": 7,
+      "hit@1": 0.857,
+      "hit@3": 0.857,
+      "hit@5": 0.857,
+      "mrr": 0.857
+    }
+  },
+  "missed@5": [
+    "h04",
+    "h07",
+    "h09",
+    "h14",
+    "h22",
+    "h23",
+    "h24"
+  ],
+  "refuse_auroc": 0.987,
+  "per_question": [
+    {
+      "id": "h01",
+      "q": "How long should I wash my hands?",
+      "query": "How long should I wash my hands? (current step: Scrub hands and wrists for 20 seconds)",
+      "top": [
+        "step:s02",
+        "sop:d01:622",
+        "sop:d01:78",
+        "sop:d01:1065",
+        "sop:d01:625"
+      ],
+      "top_score": 1.7572,
+      "sources": [
+        "sop~\"for at least 20 seconds, using a cleanin\"",
+        "step:s02"
+      ],
+      "rank": 1,
+      "rank_all": 3
+    },
+    {
+      "id": "h02",
+      "q": "How long do I need to actually scrub?",
+      "query": "How long do I need to actually scrub? (current step: Scrub hands and wrists for 20 seconds)",
+      "top": [
+        "step:s02",
+        "sop:d01:622",
+        "sop:d01:78",
+        "step:s04",
+        "sop:d01:849"
+      ],
+      "top_score": 2.1478,
+      "sources": [
+        "sop~\"Rub together vigorously for at least 10 \"",
+        "sop~\"a minimum 10-15 second scrub is necessar\""
+      ],
+      "rank": 2,
+      "rank_all": 3
+    },
+    {
+      "id": "h03",
+      "q": "Should the water be warm or cold?",
+      "query": "Should the water be warm or cold? (current step: Wet your hands and apply soap)",
+      "top": [
+        "step:s01",
+        "sop:d01:1202",
+        "sop:d01:622",
+        "sop:d01:830",
+        "sop:d01:869"
+      ],
+      "top_score": -0.2084,
+      "sources": [
+        "sop~\"Rinse under clean, running warm water\"",
+        "sop~\"a warm water temperature is important in\""
+      ],
+      "rank": 3,
+      "rank_all": 20
+    },
+    {
+      "id": "h04",
+      "q": "Why does warm water help?",
+      "query": "Why does warm water help?",
+      "top": [
+        "sop:d01:830",
+        "sop:d01:842",
+        "sop:d01:189",
+        "sop:d01:884",
+        "sop:d01:869"
+      ],
+      "top_score": -0.9988,
+      "sources": [
+        "sop~\"a warm water temperature is important in\""
+      ],
+      "rank": 7,
+      "rank_all": 7
+    },
+    {
+      "id": "h05",
+      "q": "What temperature does the sink water need to be?",
+      "query": "What temperature does the sink water need to be?",
+      "top": [
+        "sop:d01:189",
+        "sop:d01:245",
+        "sop:d01:888",
+        "sop:d01:140",
+        "sop:d01:830"
+      ],
+      "top_score": -0.2729,
+      "sources": [
+        "sop~\"shall be equipped to provide water at a \"",
+        "sop~\"must be capable of delivering running wa\""
+      ],
+      "rank": 2,
+      "rank_all": 3
+    },
+    {
+      "id": "h06",
+      "q": "Do I wet my hands before putting soap on?",
+      "query": "Do I wet my hands before putting soap on? (current step: Wet your hands and apply soap)",
+      "top": [
+        "step:s01",
+        "step:s04",
+        "step:s03",
+        "sop:d01:622",
+        "sop:d01:875"
+      ],
+      "top_score": 2.2842,
+      "sources": [
+        "sop~\"Rinse under clean, running warm water\"",
+        "step:s01"
+      ],
+      "rank": 1,
+      "rank_all": 28
+    },
+    {
+      "id": "h07",
+      "q": "How much soap should I use?",
+      "query": "How much soap should I use?",
+      "top": [
+        "step:s04",
+        "sop:d01:622",
+        "sop:d01:861",
+        "sop:d01:1150",
+        "sop:d01:467"
+      ],
+      "top_score": -1.6618,
+      "sources": [
+        "sop~\"Apply an amount of cleaning compound rec\""
+      ],
+      "rank": null,
+      "rank_all": null
+    },
+    {
+      "id": "h08",
+      "q": "Do I need to clean under my nails?",
+      "query": "Do I need to clean under my nails? (current step: Scrub hands and wrists for 20 seconds)",
+      "top": [
+        "step:s02",
+        "sop:d01:78",
+        "sop:d01:634",
+        "sop:d01:621",
+        "step:s04"
+      ],
+      "top_score": 2.5084,
+      "sources": [
+        "sop~\"Paying particular attention to removing \"",
+        "sop~\"has by far the largest concentration of \"",
+        "step:s02"
+      ],
+      "rank": 1,
+      "rank_all": 4
+    },
+    {
+      "id": "h09",
+      "q": "Do I have to wash my forearms too?",
+      "query": "Do I have to wash my forearms too?",
+      "top": [
+        "sop:d01:1053",
+        "sop:d01:870",
+        "step:s03",
+        "step:s04",
+        "sop:d01:223"
+      ],
+      "top_score": -1.5117,
+      "sources": [
+        "sop~\"Creating friction on the surfaces of the\""
+      ],
+      "rank": 18,
+      "rank_all": 18
+    },
+    {
+      "id": "h10",
+      "q": "Why is scrubbing so important?",
+      "query": "Why is scrubbing so important?",
+      "top": [
+        "sop:d01:622",
+        "step:s02",
+        "sop:d01:689",
+        "sop:d01:690",
+        "sop:d01:943"
+      ],
+      "top_score": -0.5496,
+      "sources": [
+        "sop~\"friction and water have been found to pl\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "h11",
+      "q": "What's the right way to dry my hands?",
+      "query": "What's the right way to dry my hands? (current step: Rinse and dry your hands)",
+      "top": [
+        "step:s03",
+        "sop:d01:927",
+        "step:s04",
+        "step:s01",
+        "step:s02"
+      ],
+      "top_score": 0.818,
+      "sources": [
+        "sop~\"Immediately follow the cleaning procedur\"",
+        "sop~\"(A) Individual, disposable towels\"",
+        "step:s03"
+      ],
+      "rank": 1,
+      "rank_all": 13
+    },
+    {
+      "id": "h12",
+      "q": "Is an air dryer okay?",
+      "query": "Is an air dryer okay? (current step: Rinse and dry your hands)",
+      "top": [
+        "step:s03",
+        "sop:d01:927",
+        "sop:d01:293",
+        "sop:d01:236",
+        "sop:d01:230"
+      ],
+      "top_score": 0.1399,
+      "sources": [
+        "sop~\"A heated-air hand drying device\"",
+        "step:s03"
+      ],
+      "rank": 1,
+      "rank_all": 3
+    },
+    {
+      "id": "h13",
+      "q": "Why do I need to dry my hands completely?",
+      "query": "Why do I need to dry my hands completely?",
+      "top": [
+        "step:s03",
+        "sop:d01:927",
+        "sop:d01:1147",
+        "sop:d01:623",
+        "step:s04"
+      ],
+      "top_score": -0.4939,
+      "sources": [
+        "sop~\"wet hands transfer bacteria more readily\""
+      ],
+      "rank": 2,
+      "rank_all": 2
+    },
+    {
+      "id": "h14",
+      "q": "How do I turn off the tap without getting my hands dirty again?",
+      "query": "How do I turn off the tap without getting my hands dirty again? (current step: Rinse and dry your hands)",
+      "top": [
+        "step:s03",
+        "step:s04",
+        "step:s01",
+        "step:s02",
+        "sop:d01:870"
+      ],
+      "top_score": -0.3284,
+      "sources": [
+        "sop~\"may use disposable paper towels or simil\"",
+        "sop~\"using the paper towel to operate the han\""
+      ],
+      "rank": 7,
+      "rank_all": 16
+    },
+    {
+      "id": "h15",
+      "q": "Can I wash my hands in the kitchen sink?",
+      "query": "Can I wash my hands in the kitchen sink?",
+      "top": [
+        "sop:d01:1065",
+        "sop:d01:1150",
+        "sop:d01:1052",
+        "sop:d01:80",
+        "sop:d01:626"
+      ],
+      "top_score": 0.6153,
+      "sources": [
+        "sop~\"may not clean their hands in a sink used\"",
+        "sop~\"It is inappropriate to wash hands in a f\""
+      ],
+      "rank": 4,
+      "rank_all": 5
+    },
+    {
+      "id": "h16",
+      "q": "Can hand sanitizer replace washing?",
+      "query": "Can hand sanitizer replace washing? (current step: Use hand sanitizer if soap is unavailable)",
+      "top": [
+        "step:s04",
+        "sop:d01:843",
+        "sop:d01:627",
+        "sop:d01:213",
+        "sop:d01:80"
+      ],
+      "top_score": 0.9495,
+      "sources": [
+        "sop~\"Be applied only to hands that are cleane\"",
+        "sop~\"after adequate washing, rinsing, and dry\"",
+        "step:s04"
+      ],
+      "rank": 1,
+      "rank_all": null
+    },
+    {
+      "id": "h17",
+      "q": "What's the difference between hand sanitizer and hand antiseptic?",
+      "query": "What's the difference between hand sanitizer and hand antiseptic?",
+      "top": [
+        "sop:d01:627",
+        "sop:d01:628",
+        "sop:d01:81",
+        "sop:d01:80",
+        "sop:d01:630"
+      ],
+      "top_score": 1.3059,
+      "sources": [
+        "sop~\"Many antimicrobial hand agents typically\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "h18",
+      "q": "When do I need to wash my hands?",
+      "query": "When do I need to wash my hands?",
+      "top": [
+        "sop:d01:625",
+        "sop:d01:79",
+        "sop:d01:434",
+        "sop:d01:1126",
+        "sop:d01:107"
+      ],
+      "top_score": -0.1114,
+      "sources": [
+        "sop~\"immediately before engaging in FOOD prep\"",
+        "sop~\"Employees must wash their hands after an\""
+      ],
+      "rank": 1,
+      "rank_all": 2
+    },
+    {
+      "id": "h19",
+      "q": "Do I have to wash after using the restroom?",
+      "query": "Do I have to wash after using the restroom?",
+      "top": [
+        "sop:d01:79",
+        "sop:d01:682",
+        "step:s03",
+        "sop:d01:623",
+        "sop:d01:939"
+      ],
+      "top_score": -0.6278,
+      "sources": [
+        "sop~\"After using the toilet room\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "h20",
+      "q": "Can I wear rings while handling food?",
+      "query": "Can I wear rings while handling food?",
+      "top": [
+        "sop:d01:82",
+        "sop:d01:635",
+        "sop:d01:438",
+        "sop:d01:85",
+        "sop:d01:640"
+      ],
+      "top_score": -0.1382,
+      "sources": [
+        "sop~\"Except for a plain ring such as a weddin\"",
+        "sop~\"Items of jewelry such as rings, bracelet\""
+      ],
+      "rank": 1,
+      "rank_all": 2
+    },
+    {
+      "id": "h21",
+      "q": "Can I wear nail polish?",
+      "query": "Can I wear nail polish?",
+      "top": [
+        "sop:d01:82",
+        "sop:d01:1188",
+        "step:s02",
+        "sop:d01:438",
+        "sop:d01:634"
+      ],
+      "top_score": -0.6644,
+      "sources": [
+        "sop~\"may not wear fingernail polish or artifi\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "h22",
+      "q": "Can I just wear gloves instead of washing?",
+      "query": "Can I just wear gloves instead of washing?",
+      "top": [
+        "sop:d01:699",
+        "sop:d01:1147",
+        "sop:d01:82",
+        "sop:d01:1064",
+        "sop:d01:1188"
+      ],
+      "top_score": -1.1276,
+      "sources": [
+        "sop~\"shall wash their hands as specified unde\"",
+        "sop~\"single-use gloves shall be used for only\""
+      ],
+      "rank": 13,
+      "rank_all": null
+    },
+    {
+      "id": "h23",
+      "q": "Is an automatic handwashing machine okay?",
+      "query": "Is an automatic handwashing machine okay?",
+      "top": [
+        "sop:d01:623",
+        "sop:d01:80",
+        "sop:d01:190",
+        "sop:d01:831",
+        "sop:d01:206"
+      ],
+      "top_score": -1.1556,
+      "sources": [
+        "sop~\"an automatic handwashing facility may be\""
+      ],
+      "rank": 13,
+      "rank_all": 13
+    },
+    {
+      "id": "h24",
+      "q": "What order do the steps go in?",
+      "query": "What order do the steps go in?",
+      "top": [
+        "sop:d01:369",
+        "sop:d01:1042",
+        "sop:d01:374",
+        "sop:d01:376",
+        "sop:d01:373"
+      ],
+      "top_score": -1.3285,
+      "sources": [
+        "sop~\"shall use the following cleaning procedu\"",
+        "step:s01",
+        "step:s02",
+        "step:s03"
+      ],
+      "rank": null,
+      "rank_all": null
+    },
+    {
+      "id": "h25",
+      "q": "And the scrubbing part?",
+      "query": "And the scrubbing part? (current step: Scrub hands and wrists for 20 seconds)",
+      "top": [
+        "step:s02",
+        "sop:d01:622",
+        "sop:d01:78",
+        "step:s03",
+        "step:s04"
+      ],
+      "top_score": 2.3753,
+      "sources": [
+        "sop~\"Rub together vigorously for at least 10 \"",
+        "sop~\"a minimum 10-15 second scrub is necessar\""
+      ],
+      "rank": 2,
+      "rank_all": 3
+    },
+    {
+      "id": "h26",
+      "q": "Which brand of soap works best?",
+      "query": "Which brand of soap works best?",
+      "top": [
+        "step:s01",
+        "step:s03",
+        "step:s04",
+        "sop:d01:869",
+        "sop:d01:207"
+      ],
+      "top_score": -1.7834,
+      "refuse": true
+    },
+    {
+      "id": "h27",
+      "q": "Is it safe to clean my hands with bleach?",
+      "query": "Is it safe to clean my hands with bleach?",
+      "top": [
+        "step:s04",
+        "step:s03",
+        "sop:d01:623",
+        "step:s02",
+        "sop:d01:625"
+      ],
+      "top_score": -1.6511,
+      "refuse": true
+    },
+    {
+      "id": "h28",
+      "q": "How do I calibrate the nozzle on my 3D printer?",
+      "query": "How do I calibrate the nozzle on my 3D printer?",
+      "top": [
+        "sop:d01:214",
+        "sop:d01:860",
+        "sop:d01:1075",
+        "sop:d01:250",
+        "sop:d01:1113"
+      ],
+      "top_score": -2.2914,
+      "refuse": true
+    }
+  ]
+}

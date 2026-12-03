@@ -1,0 +1,153 @@
+[
+  {
+    "labels": "eval/rag/x1c-wiper-mod.compliance.yaml",
+    "report": "recorded run",
+    "notes": 13,
+    "conflicts": 6,
+    "false_conflicts": 6,
+    "false_conflict_rate": 1.0,
+    "critical": 2,
+    "critical_false": 2,
+    "notes_on_other_case_steps": 5,
+    "notes_on_silent_steps": 4,
+    "inapplicable_value_hits": [
+      {
+        "about": "the stock one-screw count",
+        "note": "c-s16-2"
+      },
+      {
+        "about": "the stock one-screw count",
+        "note": "c-s17-2"
+      },
+      {
+        "about": "the stock H2.0 Allen key",
+        "note": "c-s16-1"
+      },
+      {
+        "about": "the stock H2.0 Allen key",
+        "note": "c-s17-1"
+      }
+    ],
+    "expected_notes_found": "2/2",
+    "expected_notes_missing": [],
+    "desired_notes_found": "0/1",
+    "procedure_steps_extracted": 6,
+    "procedure_ok": true,
+    "labelled": {
+      "notes": 13,
+      "unlabelled": [],
+      "verdicts": {
+        "correct": 3,
+        "partially_supported": 1,
+        "unsupported": 2,
+        "not_applicable": 5,
+        "wrong_step": 2
+      },
+      "correct_rate": 0.231,
+      "redundant": 2,
+      "severity_wrong": 2,
+      "kind_wrong": 0
+    },
+    "changes": []
+  },
+  {
+    "labels": "eval/rag/x1c-wiper-mod.compliance.yaml",
+    "report": "+ review rules",
+    "notes": 9,
+    "conflicts": 2,
+    "false_conflicts": 2,
+    "false_conflict_rate": 1.0,
+    "critical": 0,
+    "critical_false": 0,
+    "notes_on_other_case_steps": 4,
+    "notes_on_silent_steps": 1,
+    "inapplicable_value_hits": [
+      {
+        "about": "the stock one-screw count",
+        "note": "c-s16-2"
+      },
+      {
+        "about": "the stock one-screw count",
+        "note": "c-s17-2"
+      },
+      {
+        "about": "the stock H2.0 Allen key",
+        "note": "c-s16-1"
+      }
+    ],
+    "expected_notes_found": "2/2",
+    "expected_notes_missing": [],
+    "desired_notes_found": "0/1",
+    "procedure_steps_extracted": 6,
+    "procedure_ok": true,
+    "labelled": {
+      "notes": 9,
+      "unlabelled": [],
+      "verdicts": {
+        "correct": 3,
+        "partially_supported": 1,
+        "unsupported": 0,
+        "not_applicable": 3,
+        "wrong_step": 2
+      },
+      "correct_rate": 0.333,
+      "redundant": 1,
+      "severity_wrong": 1,
+      "kind_wrong": 0
+    },
+    "changes": [
+      "c-s16-2: conflict -> requirement (a quantity conflict without a number on both sides)",
+      "c-s17-1: critical -> warning (not a conflict or missing step with a cited requirement)",
+      "c-s17-1: dropped (repeats an earlier conflict on the same sentences)",
+      "c-s17-2: conflict -> requirement (a quantity conflict without a number on both sides)",
+      "c-s19-1: dropped (repeats an earlier requirement on the same sentences)",
+      "c-s19-2: dropped (its sentences belong to step(s) s12, s14, s20)",
+      "c-s22-1: critical -> warning (not a conflict or missing step with a cited requirement)",
+      "c-s22-2: dropped (its sentences belong to step(s) s12, s14, s20)"
+    ]
+  },
+  {
+    "labels": "eval/rag/x1c-wiper-mod.compliance.yaml",
+    "report": "+ review rules + gold scope",
+    "notes": 4,
+    "conflicts": 0,
+    "false_conflicts": 0,
+    "false_conflict_rate": null,
+    "critical": 0,
+    "critical_false": 0,
+    "notes_on_other_case_steps": 0,
+    "notes_on_silent_steps": 0,
+    "inapplicable_value_hits": [],
+    "expected_notes_found": "2/2",
+    "expected_notes_missing": [],
+    "desired_notes_found": "0/1",
+    "procedure_steps_extracted": 6,
+    "procedure_ok": true,
+    "labelled": {
+      "notes": 4,
+      "unlabelled": [],
+      "verdicts": {
+        "correct": 3,
+        "partially_supported": 1,
+        "unsupported": 0,
+        "not_applicable": 0,
+        "wrong_step": 0
+      },
+      "correct_rate": 0.75,
+      "redundant": 1,
+      "severity_wrong": 0,
+      "kind_wrong": 0
+    },
+    "changes": [
+      "c-s16-1: dropped (conflict on a step the documents cover for another case)",
+      "c-s16-2: dropped (conflict on a step the documents cover for another case)",
+      "c-s16-3: dropped (requirement on a step the documents cover for another case)",
+      "c-s17-1: dropped (conflict on a step the documents cover for another case)",
+      "c-s17-2: dropped (conflict on a step the documents cover for another case)",
+      "c-s19-1: dropped (requirement on a step the documents cover not at all)",
+      "c-s19-2: dropped (requirement on a step the documents cover not at all)",
+      "c-s22-1: dropped (conflict on a step the documents cover not at all)",
+      "c-s22-2: dropped (conflict on a step the documents cover not at all)"
+    ]
+  }
+]

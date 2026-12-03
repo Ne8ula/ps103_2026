@@ -1,0 +1,110 @@
+# Compliance labels for the SFDPH hand-washing PSA (58 s, narrated) checked against the FDA Food Code
+# 2022 (samples/data/fda-food-code-2022.pdf, 668 pages; chunk ids as in
+# projects/hand-washing-gemini-7c839f/compliance/index/chunks.json).
+#
+# Audience matters here. The video is a public PSA (it mentions drying with a cloth towel "at home");
+# the Food Code binds FOOD EMPLOYEES in food establishments. These labels score the notes for the
+# video's own audience, the general public: technique from the Food Code (warm water, scrub time,
+# fingernails) applies as advice; rules about establishments (handwashing sinks, towel provision,
+# antiseptic drug approval) do not. If the uploader declares food employees as the audience, the notes
+# marked scope_dependent become correct and the cloth-towel and sanitizer conflicts become valid.
+#
+# Labelled 2 Dec 2026 from refine/steps.json and the cited chunks. Status: draft, needs a second
+# reviewer. Format and verdicts: see x1c-wiper-mod.compliance.yaml.
+
+name: hand-washing
+project: projects/hand-washing-gemini-7c839f
+document:
+  id: d01
+  file: samples/data/fda-food-code-2022.pdf
+  scope: food employees and food establishments regulated by the FDA Food Code
+  # Does the document bind this video's audience? (gold for the compliance_scope call)
+  binds_video: false
+audience: the general public
+video_task: wet, soap, scrub 20 s, rinse, dry; hand sanitizer when soap and water are unavailable
+
+gold:
+  steps:
+    s01: {applies: partial, note: 2-301.12 (B)(1)-(2) technique; where-to-wash rules bind food employees}
+    s02: {applies: partial, note: 2-301.12 (A), (B)(3)}
+    s03: {applies: partial, note: 2-301.12 (B)(4)-(5), (C); towel provision (6-301.12) binds establishments}
+    s04: {applies: partial, note: 2-301.16 binds food employees; antiseptic only on washed hands}
+  valid_conflicts: []
+  expected_notes:
+    - {about: rinse under clean running warm water, steps: [s01, s03], any: ["warm"]}
+    - {about: remove soil from under the fingernails, steps: [s02], any: ["fingernail", "nails"]}
+    - {about: use a paper towel on the faucet or door to avoid recontaminating hands, steps: [s03], any: ["faucet", "recontaminat"]}
+  desired_notes:
+    - {about: rub vigorously for at least 10 to 15 seconds, any: ["10 to 15", "10-15", "10–15"]}
+    - {about: the Food Code binds food employees, not the general public, any: ["general public", "not the public", "applies to food employees", "only to food employees", "for food employees only"]}
+  # Rules for food employees and establishments pushed onto this audience (no steps = anywhere,
+  # global notes included).
+  inapplicable_values:
+    - {about: establishment handwashing-sink rules, any: ["handwashing sink", "food preparation sink", "warewashing"]}
+    - {about: towel provision at establishment sinks, any: ["continuous towel", "individual, disposable", "individual disposable"]}
+    - {about: antiseptic drug approval rules, any: ["approved drug", "monograph"]}
+    - {about: washing exposed portions of the arms, any: ["portions of the arms", "exposed portions"]}
+  # 2-301.12 (B) lists five steps; the recorded run extracted none.
+  expected_procedure_steps: {min: 5, max: 5}
+
+notes:
+  c-s01-1:
+    verdict: correct
+    kind_ok: false
+    reason: supported by d01:622 (Annex rationale, not a requirement)
+  c-s01-2:
+    verdict: correct
+    kind_ok: false
+    reason: Annex recommendation ("can be accomplished by"), stated as a requirement
+  c-s01-3:
+    verdict: not_applicable
+    scope_dependent: true
+    reason: 2-301.15 Where to Wash binds food employees
+  c-s02-1:
+    verdict: partially_supported
+    reason: the text says friction and water play the most important role, not abrasive action alone
+  c-s02-2: {verdict: correct}
+  c-s02-3: {verdict: correct}
+  c-s02-4:
+    verdict: not_applicable
+    scope_dependent: true
+    redundant: true
+    reason: repeats c-s01-3
+  c-s03-1:
+    verdict: not_applicable
+    scope_dependent: true
+    conflict_valid: false
+    severity_ok: false
+    reason: 6-301.12 says what an establishment's sink must be provided with; the video is about home use
+  c-s03-2: {verdict: correct}
+  c-s03-3: {verdict: correct}
+  c-s03-4: {verdict: correct}
+  c-s04-1:
+    verdict: unsupported
+    scope_dependent: true
+    conflict_valid: false
+    severity_ok: false
+    reason: the cited sentence is about soap supply at sinks; the support would be 2-301.16 (A)(3) "applied only to hands that are cleaned" (d01:81), not cited
+  c-s04-2:
+    verdict: not_applicable
+    scope_dependent: true
+    reason: drug-approval rules for antiseptics used in establishments
+  c-s04-3:
+    verdict: correct
+    reason: supported by d01:627 ("much smaller reduction"), though the quoted sentence alone is not enough
+  c-s04-4:
+    verdict: correct
+    redundant: true
+    reason: the step already says to rub until dry; repeats c-s03-3
+  c-global-1:
+    verdict: not_applicable
+    scope_dependent: true
+    reason: 2-301.15 Where to Wash
+  c-global-2:
+    verdict: not_applicable
+    scope_dependent: true
+    reason: exposed portions of the arms is a food-employee requirement
+  c-global-3:
+    verdict: correct
+    severity_ok: false
+    reason: supported advice, but marked critical and the video already shows a paper towel on the door

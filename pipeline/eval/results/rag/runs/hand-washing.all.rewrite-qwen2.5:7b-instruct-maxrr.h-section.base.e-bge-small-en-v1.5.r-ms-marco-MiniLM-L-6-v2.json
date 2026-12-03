@@ -1,0 +1,787 @@
+{
+  "questions": "eval/rag/hand-washing.questions.yaml",
+  "variant": "all.rewrite-qwen2.5:7b-instruct-maxrr.h-section.base.e-bge-small-en-v1.5.r-ms-marco-MiniLM-L-6-v2",
+  "seconds_per_query": 4.984,
+  "config": {
+    "corpus": "all",
+    "query": "rewrite",
+    "headers": "section",
+    "chunks": "base",
+    "embedding": "BAAI/bge-small-en-v1.5",
+    "reranker": "Xenova/ms-marco-MiniLM-L-6-v2",
+    "mix": false,
+    "units": 1241
+  },
+  "answerable": 25,
+  "refuse": 3,
+  "hit@1": 0.52,
+  "hit@3": 0.64,
+  "hit@5": 0.76,
+  "mrr": 0.622,
+  "all@5": 0.44,
+  "context_words@5": 919,
+  "by_source": {
+    "sop": {
+      "n": 18,
+      "hit@1": 0.389,
+      "hit@3": 0.556,
+      "hit@5": 0.722,
+      "mrr": 0.53
+    },
+    "tutorial": {
+      "n": 7,
+      "hit@1": 0.857,
+      "hit@3": 0.857,
+      "hit@5": 0.857,
+      "mrr": 0.857
+    }
+  },
+  "missed@5": [
+    "h03",
+    "h04",
+    "h07",
+    "h10",
+    "h23",
+    "h24"
+  ],
+  "refuse_auroc": 0.893,
+  "per_question": [
+    {
+      "id": "h01",
+      "q": "How long should I wash my hands?",
+      "query": "How long should I wash my hands according to the current step? (current step: Scrub hands and wrists for 20 seconds)",
+      "top": [
+        "step:s02",
+        "sop:d01:622",
+        "sop:d01:626",
+        "sop:d01:78",
+        "sop:d01:79"
+      ],
+      "top_score": 6.4111,
+      "rewrite": {
+        "standalone": "How long should I wash my hands according to the current step?",
+        "queries": [
+          "scrub hands for 20 seconds food safety",
+          "duration of hand washing in food handling",
+          "proper hand washing time in food service"
+        ]
+      },
+      "sources": [
+        "sop~\"for at least 20 seconds, using a cleanin\"",
+        "step:s02"
+      ],
+      "rank": 1,
+      "rank_all": 4
+    },
+    {
+      "id": "h02",
+      "q": "How long do I need to actually scrub?",
+      "query": "How long do I need to actually scrub my hands and wrists to ensure thorough cleaning? (current step: Scrub hands and wrists for 20 seconds)",
+      "top": [
+        "step:s02",
+        "sop:d01:622",
+        "sop:d01:621",
+        "sop:d01:78",
+        "sop:d01:620"
+      ],
+      "top_score": 8.2896,
+      "rewrite": {
+        "standalone": "How long do I need to actually scrub my hands and wrists to ensure thorough cleaning?",
+        "queries": [
+          "Duration for thorough hand cleaning",
+          "Time required for hand scrubbing",
+          "Proper duration for hand scrubbing"
+        ]
+      },
+      "sources": [
+        "sop~\"Rub together vigorously for at least 10 \"",
+        "sop~\"a minimum 10-15 second scrub is necessar\""
+      ],
+      "rank": 2,
+      "rank_all": 4
+    },
+    {
+      "id": "h03",
+      "q": "Should the water be warm or cold?",
+      "query": "Should the water be warm or cold when wetting hands before applying soap according to the FDA Food Code 2022? (current step: Wet your hands and apply soap)",
+      "top": [
+        "sop:d01:888",
+        "sop:d01:978",
+        "sop:d01:884",
+        "sop:d01:1191",
+        "sop:d01:626"
+      ],
+      "top_score": 7.9817,
+      "rewrite": {
+        "standalone": "Should the water be warm or cold when wetting hands before applying soap according to the FDA Food Code 2022?",
+        "queries": [
+          "FDA Food Code 2022 hand washing water temperature",
+          "temperature of water for hand washing in food facilities",
+          "FDA Food Code 2022 water temperature for hand washing"
+        ]
+      },
+      "sources": [
+        "sop~\"Rinse under clean, running warm water\"",
+        "sop~\"a warm water temperature is important in\""
+      ],
+      "rank": 19,
+      "rank_all": 21
+    },
+    {
+      "id": "h04",
+      "q": "Why does warm water help?",
+      "query": "Why does warm water help in cleaning?",
+      "top": [
+        "sop:d01:842",
+        "sop:d01:829",
+        "sop:d01:853",
+        "sop:d01:872",
+        "sop:d01:884"
+      ],
+      "top_score": 4.5768,
+      "rewrite": {
+        "standalone": "Why does warm water help in cleaning?",
+        "queries": [
+          "effect of warm water on cleaning",
+          "importance of water temperature in cleaning",
+          "how warm water aids in cleaning"
+        ]
+      },
+      "sources": [
+        "sop~\"a warm water temperature is important in\""
+      ],
+      "rank": 15,
+      "rank_all": 15
+    },
+    {
+      "id": "h05",
+      "q": "What temperature does the sink water need to be?",
+      "query": "What temperature does the sink water need to be for proper handwashing according to food safety regulations?",
+      "top": [
+        "sop:d01:888",
+        "sop:d01:245",
+        "sop:d01:842",
+        "sop:d01:209",
+        "sop:d01:853"
+      ],
+      "top_score": 8.1735,
+      "rewrite": {
+        "standalone": "What temperature does the sink water need to be for proper handwashing according to food safety regulations?",
+        "queries": [
+          "water temperature for handwashing in food service",
+          "required water temperature for handwashing",
+          "hand hygiene water temperature in food handling"
+        ]
+      },
+      "sources": [
+        "sop~\"shall be equipped to provide water at a \"",
+        "sop~\"must be capable of delivering running wa\""
+      ],
+      "rank": 1,
+      "rank_all": 2
+    },
+    {
+      "id": "h06",
+      "q": "Do I wet my hands before putting soap on?",
+      "query": "Do I wet my hands before putting soap on? (current step: Wet your hands and apply soap)",
+      "top": [
+        "step:s01",
+        "sop:d01:625",
+        "step:s04",
+        "sop:d01:1147",
+        "sop:d01:1126"
+      ],
+      "top_score": 9.7728,
+      "rewrite": {
+        "standalone": "Do I wet my hands before putting soap on?",
+        "queries": [
+          "Wet hands before applying soap",
+          "Proper hand washing technique FDA",
+          "Hand washing steps FDA Food Code 2022"
+        ]
+      },
+      "sources": [
+        "sop~\"Rinse under clean, running warm water\"",
+        "step:s01"
+      ],
+      "rank": 1,
+      "rank_all": 21
+    },
+    {
+      "id": "h07",
+      "q": "How much soap should I use?",
+      "query": "How much soap should I use?",
+      "top": [
+        "sop:d01:293",
+        "sop:d01:622",
+        "sop:d01:80",
+        "step:s04",
+        "step:s01"
+      ],
+      "top_score": 2.2146,
+      "rewrite": {
+        "standalone": "How much soap should I use?",
+        "queries": [
+          "amount of cleaning compound required",
+          "quantity of soap for hand washing",
+          "proper amount of detergent for hygiene"
+        ]
+      },
+      "sources": [
+        "sop~\"Apply an amount of cleaning compound rec\""
+      ],
+      "rank": null,
+      "rank_all": null
+    },
+    {
+      "id": "h08",
+      "q": "Do I need to clean under my nails?",
+      "query": "Do I need to clean under my nails during handwashing according to the FDA Food Code 2022? (current step: Scrub hands and wrists for 20 seconds)",
+      "top": [
+        "step:s02",
+        "sop:d01:621",
+        "sop:d01:1005",
+        "sop:d01:625",
+        "sop:d01:107"
+      ],
+      "top_score": 4.0043,
+      "rewrite": {
+        "standalone": "Do I need to clean under my nails during handwashing according to the FDA Food Code 2022?",
+        "queries": [
+          "FDA Food Code 2022 nail cleaning",
+          "hand hygiene under nails",
+          "scrubbing under nails according to FDA Food Code"
+        ]
+      },
+      "sources": [
+        "sop~\"Paying particular attention to removing \"",
+        "sop~\"has by far the largest concentration of \"",
+        "step:s02"
+      ],
+      "rank": 1,
+      "rank_all": 6
+    },
+    {
+      "id": "h09",
+      "q": "Do I have to wash my forearms too?",
+      "query": "Do I have to wash my forearms too?",
+      "top": [
+        "sop:d01:78",
+        "sop:d01:1148",
+        "step:s02",
+        "sop:d01:79",
+        "sop:d01:927"
+      ],
+      "top_score": -0.1413,
+      "rewrite": {
+        "standalone": "Do I have to wash my forearms too?",
+        "queries": [
+          "forearm cleaning food handler",
+          "cleaning compound application to forearms",
+          "hand and forearm hygiene"
+        ]
+      },
+      "sources": [
+        "sop~\"Creating friction on the surfaces of the\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "h10",
+      "q": "Why is scrubbing so important?",
+      "query": "Why is scrubbing so important?",
+      "top": [
+        "sop:d01:871",
+        "sop:d01:698",
+        "sop:d01:626",
+        "sop:d01:1147",
+        "sop:d01:643"
+      ],
+      "top_score": 6.3394,
+      "rewrite": {
+        "standalone": "Why is scrubbing so important?",
+        "queries": [
+          "Importance of scrubbing in food handling",
+          "Proper hand washing techniques in food safety",
+          "Cleaning and sanitizing procedures for food workers"
+        ]
+      },
+      "sources": [
+        "sop~\"friction and water have been found to pl\""
+      ],
+      "rank": 6,
+      "rank_all": 6
+    },
+    {
+      "id": "h11",
+      "q": "What's the right way to dry my hands?",
+      "query": "What's the right way to dry my hands? (current step: Rinse and dry your hands)",
+      "top": [
+        "step:s03",
+        "sop:d01:293",
+        "sop:d01:927",
+        "sop:d01:622",
+        "sop:d01:623"
+      ],
+      "top_score": 7.9462,
+      "rewrite": {
+        "standalone": "What's the right way to dry my hands?",
+        "queries": [
+          "Proper hand drying methods",
+          "Hand drying techniques in food handling",
+          "Using towels for hand drying"
+        ]
+      },
+      "sources": [
+        "sop~\"Immediately follow the cleaning procedur\"",
+        "sop~\"(A) Individual, disposable towels\"",
+        "step:s03"
+      ],
+      "rank": 1,
+      "rank_all": 11
+    },
+    {
+      "id": "h12",
+      "q": "Is an air dryer okay?",
+      "query": "Is an air dryer okay to use for drying hands after rinsing? (current step: Rinse and dry your hands)",
+      "top": [
+        "step:s03",
+        "sop:d01:236",
+        "sop:d01:927",
+        "sop:d01:293",
+        "sop:d01:230"
+      ],
+      "top_score": 5.8127,
+      "rewrite": {
+        "standalone": "Is an air dryer okay to use for drying hands after rinsing?",
+        "queries": [
+          "use of air dryer for hand drying in food preparation",
+          "hand drying methods including air dryers",
+          "proper hand drying techniques with air dryers"
+        ]
+      },
+      "sources": [
+        "sop~\"A heated-air hand drying device\"",
+        "step:s03"
+      ],
+      "rank": 1,
+      "rank_all": 4
+    },
+    {
+      "id": "h13",
+      "q": "Why do I need to dry my hands completely?",
+      "query": "Why do I need to dry my hands completely?",
+      "top": [
+        "sop:d01:622",
+        "step:s03",
+        "sop:d01:1126",
+        "sop:d01:623",
+        "sop:d01:927"
+      ],
+      "top_score": 5.6902,
+      "rewrite": {
+        "standalone": "Why do I need to dry my hands completely?",
+        "queries": [
+          "Complete drying of hands required",
+          "Importance of thorough hand drying",
+          "Proper hand drying procedure"
+        ]
+      },
+      "sources": [
+        "sop~\"wet hands transfer bacteria more readily\""
+      ],
+      "rank": 5,
+      "rank_all": 5
+    },
+    {
+      "id": "h14",
+      "q": "How do I turn off the tap without getting my hands dirty again?",
+      "query": "How do I turn off the tap without getting my hands dirty again after rinsing them? (current step: Rinse and dry your hands)",
+      "top": [
+        "sop:d01:623",
+        "step:s03",
+        "step:s02",
+        "step:s01",
+        "sop:d01:622"
+      ],
+      "top_score": 0.6214,
+      "rewrite": {
+        "standalone": "How do I turn off the tap without getting my hands dirty again after rinsing them?",
+        "queries": [
+          "how to turn off tap without recontaminating hands",
+          "tap handling to prevent recontamination",
+          "tap shutdown without dirtying hands"
+        ]
+      },
+      "sources": [
+        "sop~\"may use disposable paper towels or simil\"",
+        "sop~\"using the paper towel to operate the han\""
+      ],
+      "rank": 1,
+      "rank_all": 11
+    },
+    {
+      "id": "h15",
+      "q": "Can I wash my hands in the kitchen sink?",
+      "query": "Can I wash my hands in the kitchen sink?",
+      "top": [
+        "sop:d01:294",
+        "sop:d01:623",
+        "sop:d01:888",
+        "sop:d01:626",
+        "sop:d01:293"
+      ],
+      "top_score": 5.9623,
+      "rewrite": {
+        "standalone": "Can I wash my hands in the kitchen sink?",
+        "queries": [
+          "hand washing in kitchen sink regulations",
+          "kitchen sink hand washing procedure",
+          "hand washing method for kitchen sink"
+        ]
+      },
+      "sources": [
+        "sop~\"may not clean their hands in a sink used\"",
+        "sop~\"It is inappropriate to wash hands in a f\""
+      ],
+      "rank": 4,
+      "rank_all": 7
+    },
+    {
+      "id": "h16",
+      "q": "Can hand sanitizer replace washing?",
+      "query": "Can hand sanitizer replace washing? (current step: Use hand sanitizer if soap is unavailable)",
+      "top": [
+        "step:s04",
+        "sop:d01:627",
+        "sop:d01:80",
+        "sop:d01:628",
+        "sop:d01:927"
+      ],
+      "top_score": 5.3499,
+      "rewrite": {
+        "standalone": "Can hand sanitizer replace washing?",
+        "queries": [
+          "hand sanitizer vs hand washing FDA",
+          "alcohol-based hand sanitizer FDA",
+          "when can hand sanitizer replace hand washing"
+        ]
+      },
+      "sources": [
+        "sop~\"Be applied only to hands that are cleane\"",
+        "sop~\"after adequate washing, rinsing, and dry\"",
+        "step:s04"
+      ],
+      "rank": 1,
+      "rank_all": 11
+    },
+    {
+      "id": "h17",
+      "q": "What's the difference between hand sanitizer and hand antiseptic?",
+      "query": "What's the difference between hand sanitizer and hand antiseptic?",
+      "top": [
+        "sop:d01:628",
+        "sop:d01:630",
+        "sop:d01:81",
+        "sop:d01:627",
+        "sop:d01:629"
+      ],
+      "top_score": 5.4764,
+      "rewrite": {
+        "standalone": "What's the difference between hand sanitizer and hand antiseptic?",
+        "queries": [
+          "difference between hand sanitizer and hand antiseptic in food service",
+          "hand sanitizer vs hand antiseptic per FDA regulations",
+          "classification of hand sanitizers and antiseptics in food handling"
+        ]
+      },
+      "sources": [
+        "sop~\"Many antimicrobial hand agents typically\""
+      ],
+      "rank": 4,
+      "rank_all": 4
+    },
+    {
+      "id": "h18",
+      "q": "When do I need to wash my hands?",
+      "query": "When do I need to wash my hands?",
+      "top": [
+        "sop:d01:625",
+        "sop:d01:79",
+        "sop:d01:1126",
+        "sop:d01:107",
+        "sop:d01:681"
+      ],
+      "top_score": 7.2981,
+      "rewrite": {
+        "standalone": "When do I need to wash my hands?",
+        "queries": [
+          "Hand washing requirements in food establishments",
+          "When to wash hands according to FDA Food Code",
+          "Proper hand hygiene practices in food service"
+        ]
+      },
+      "sources": [
+        "sop~\"immediately before engaging in FOOD prep\"",
+        "sop~\"Employees must wash their hands after an\""
+      ],
+      "rank": 1,
+      "rank_all": 2
+    },
+    {
+      "id": "h19",
+      "q": "Do I have to wash after using the restroom?",
+      "query": "Do I have to wash my hands after using the restroom according to food handling guidelines?",
+      "top": [
+        "sop:d01:79",
+        "sop:d01:932",
+        "sop:d01:682",
+        "sop:d01:623",
+        "sop:d01:625"
+      ],
+      "top_score": 4.6697,
+      "rewrite": {
+        "standalone": "Do I have to wash my hands after using the restroom according to food handling guidelines?",
+        "queries": [
+          "food handler hand washing after restroom",
+          "hand hygiene for food handlers after using toilet",
+          "restroom use and hand washing in food handling"
+        ]
+      },
+      "sources": [
+        "sop~\"After using the toilet room\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "h20",
+      "q": "Can I wear rings while handling food?",
+      "query": "Can I wear rings while handling food?",
+      "top": [
+        "sop:d01:82",
+        "sop:d01:635",
+        "sop:d01:529",
+        "sop:d01:1126",
+        "sop:d01:978"
+      ],
+      "top_score": 3.7632,
+      "rewrite": {
+        "standalone": "Can I wear rings while handling food?",
+        "queries": [
+          "Personal hygiene: jewelry during food handling",
+          "Rings and food safety regulations",
+          "Wearing jewelry in food preparation areas"
+        ]
+      },
+      "sources": [
+        "sop~\"Except for a plain ring such as a weddin\"",
+        "sop~\"Items of jewelry such as rings, bracelet\""
+      ],
+      "rank": 1,
+      "rank_all": 2
+    },
+    {
+      "id": "h21",
+      "q": "Can I wear nail polish?",
+      "query": "Can I wear nail polish while handling food?",
+      "top": [
+        "sop:d01:82",
+        "sop:d01:107",
+        "sop:d01:1126",
+        "step:s02",
+        "sop:d01:634"
+      ],
+      "top_score": 5.6768,
+      "rewrite": {
+        "standalone": "Can I wear nail polish while handling food?",
+        "queries": [
+          "Nail polish use in food handling",
+          "Hand hygiene with nail polish",
+          "Regulations on nail polish in food preparation"
+        ]
+      },
+      "sources": [
+        "sop~\"may not wear fingernail polish or artifi\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "h22",
+      "q": "Can I just wear gloves instead of washing?",
+      "query": "Can I just wear gloves instead of washing?",
+      "top": [
+        "sop:d01:699",
+        "sop:d01:118",
+        "sop:d01:1147",
+        "sop:d01:700",
+        "sop:d01:1195"
+      ],
+      "top_score": 5.2202,
+      "rewrite": {
+        "standalone": "Can I just wear gloves instead of washing?",
+        "queries": [
+          "Gloves required food handling",
+          "Hand washing vs gloves food safety",
+          "Personal protective equipment (PPE) for food handlers"
+        ]
+      },
+      "sources": [
+        "sop~\"shall wash their hands as specified unde\"",
+        "sop~\"single-use gloves shall be used for only\""
+      ],
+      "rank": 2,
+      "rank_all": 13
+    },
+    {
+      "id": "h23",
+      "q": "Is an automatic handwashing machine okay?",
+      "query": "Is an automatic handwashing machine acceptable for use according to the FDA Food Code 2022?",
+      "top": [
+        "sop:d01:978",
+        "sop:d01:977",
+        "sop:d01:190",
+        "sop:d01:80",
+        "sop:d01:627"
+      ],
+      "top_score": 4.2107,
+      "rewrite": {
+        "standalone": "Is an automatic handwashing machine acceptable for use according to the FDA Food Code 2022?",
+        "queries": [
+          "automatic handwashing machine FDA Food Code 2022",
+          "hand hygiene equipment standards FDA Food Code",
+          "permissible handwashing machines FDA"
+        ]
+      },
+      "sources": [
+        "sop~\"an automatic handwashing facility may be\""
+      ],
+      "rank": 18,
+      "rank_all": 18
+    },
+    {
+      "id": "h24",
+      "q": "What order do the steps go in?",
+      "query": "What order do the steps go in?",
+      "top": [
+        "sop:d01:971",
+        "sop:d01:1002",
+        "sop:d01:1008",
+        "sop:d01:1042",
+        "sop:d01:1005"
+      ],
+      "top_score": 2.6011,
+      "rewrite": {
+        "standalone": "What order do the steps go in?",
+        "queries": [
+          "Order of steps in food safety",
+          "Sequence of procedures for food handling",
+          "Proper sequence of food service operations"
+        ]
+      },
+      "sources": [
+        "sop~\"shall use the following cleaning procedu\"",
+        "step:s01",
+        "step:s02",
+        "step:s03"
+      ],
+      "rank": null,
+      "rank_all": null
+    },
+    {
+      "id": "h25",
+      "q": "And the scrubbing part?",
+      "query": "How long and what parts should I scrub during handwashing? (current step: Scrub hands and wrists for 20 seconds)",
+      "top": [
+        "step:s02",
+        "sop:d01:622",
+        "sop:d01:621",
+        "sop:d01:620",
+        "sop:d01:623"
+      ],
+      "top_score": 6.8806,
+      "rewrite": {
+        "standalone": "How long and what parts should I scrub during handwashing?",
+        "queries": [
+          "scrubbing hands and wrists duration",
+          "parts of hands to scrub during cleaning",
+          "thorough hand cleaning steps"
+        ]
+      },
+      "sources": [
+        "sop~\"Rub together vigorously for at least 10 \"",
+        "sop~\"a minimum 10-15 second scrub is necessar\""
+      ],
+      "rank": 2,
+      "rank_all": 6
+    },
+    {
+      "id": "h26",
+      "q": "Which brand of soap works best?",
+      "query": "Which brand of soap works best for hand washing in food handling?",
+      "top": [
+        "sop:d01:80",
+        "sop:d01:626",
+        "sop:d01:622",
+        "sop:d01:895",
+        "sop:d01:1150"
+      ],
+      "top_score": 2.7106,
+      "rewrite": {
+        "standalone": "Which brand of soap works best for hand washing in food handling?",
+        "queries": [
+          "best soap for hand washing in food handling",
+          "soap brands recommended for food handlers",
+          "FDA-approved soaps for food handlers"
+        ]
+      },
+      "refuse": true
+    },
+    {
+      "id": "h27",
+      "q": "Is it safe to clean my hands with bleach?",
+      "query": "Is it safe to clean my hands with bleach?",
+      "top": [
+        "sop:d01:80",
+        "sop:d01:434",
+        "sop:d01:81",
+        "sop:d01:79",
+        "sop:d01:682"
+      ],
+      "top_score": 3.1104,
+      "rewrite": {
+        "standalone": "Is it safe to clean my hands with bleach?",
+        "queries": [
+          "safe hand cleaning with bleach FDA",
+          "hand washing with bleach regulations",
+          "bleach as hand sanitizer FDA"
+        ]
+      },
+      "refuse": true
+    },
+    {
+      "id": "h28",
+      "q": "How do I calibrate the nozzle on my 3D printer?",
+      "query": "How do I calibrate the nozzle on my 3D printer?",
+      "top": [
+        "sop:d01:1113",
+        "sop:d01:1125",
+        "sop:d01:1112",
+        "sop:d01:253",
+        "sop:d01:214"
+      ],
+      "top_score": -8.2337,
+      "rewrite": {
+        "standalone": "How do I calibrate the nozzle on my 3D printer?",
+        "queries": [
+          "3D printer nozzle calibration procedure",
+          "adjusting extruder nozzle settings",
+          "calibrating extruder for 3D printer"
+        ]
+      },
+      "refuse": true
+    }
+  ]
+}
