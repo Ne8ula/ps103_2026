@@ -1,0 +1,39 @@
+# Learner questions for the hand-washing tutorial checked against the FDA Food Code 2022 (1236 chunks).
+# Format: see x1c-wiper-mod.questions.yaml. Chunk ids as in
+# projects/hand-washing-gemini-7c839f/compliance/index/chunks.json. Some answers are Food Code rules
+# for food employees (h05, h15, h20, h21); a good answer says who the rule binds.
+#
+# Written 2 Dec 2026. Status: draft, needs a second reviewer.
+
+name: hand-washing
+project: projects/hand-washing-gemini-7c839f
+sop: samples/data/fda-food-code-2022.pdf
+questions:
+  - {id: h01, step: s02, q: "How long should I wash my hands?", sources: [{sop: "for at least 20 seconds, using a cleaning compound"}, "step:s02"], answer_any: ["20"]}
+  - {id: h02, step: s02, q: "How long do I need to actually scrub?", sources: [{sop: "Rub together vigorously for at least 10 to 15 seconds"}, {sop: "a minimum 10-15 second scrub is necessary"}], answer_any: ["10", "15"]}
+  - {id: h03, step: s01, q: "Should the water be warm or cold?", sources: [{sop: "Rinse under clean, running warm water"}, {sop: "a warm water temperature is important in achieving the maximum surfactant effect"}], answer_any: ["warm"]}
+  - {id: h04, q: "Why does warm water help?", sources: [{sop: "a warm water temperature is important in achieving the maximum surfactant effect"}], answer_any: ["surfactant", "soap"]}
+  - {id: h05, q: "What temperature does the sink water need to be?", sources: [{sop: "shall be equipped to provide water at a temperature of at least 29.4"}, {sop: "must be capable of delivering running water that is at least 29.4"}], answer_any: ["85"]}
+  - {id: h06, step: s01, q: "Do I wet my hands before putting soap on?", sources: [{sop: "Rinse under clean, running warm water"}, "step:s01"], answer_any: ["rinse", "wet"]}
+  - {id: h07, q: "How much soap should I use?", sources: [{sop: "Apply an amount of cleaning compound recommended by the cleaning compound manufacturer"}], answer_any: ["manufacturer"]}
+  - {id: h08, step: s02, q: "Do I need to clean under my nails?", sources: [{sop: "Paying particular attention to removing soil from underneath the fingernails"}, {sop: "has by far the largest concentration of microbes on the hand"}, "step:s02"], answer_any: ["fingernail", "nail"]}
+  - {id: h09, q: "Do I have to wash my forearms too?", sources: [{sop: "Creating friction on the surfaces of the hands and arms"}], answer_any: ["arms"]}
+  - {id: h10, q: "Why is scrubbing so important?", sources: [{sop: "friction and water have been found to play the most important role"}], answer_any: ["friction", "abrasive"]}
+  - {id: h11, step: s03, q: "What's the right way to dry my hands?", sources: [{sop: "Immediately follow the cleaning procedure with thorough drying"}, {sop: "(A) Individual, disposable towels"}, "step:s03"], answer_any: ["towel", "dry"]}
+  - {id: h12, step: s03, q: "Is an air dryer okay?", sources: [{sop: "A heated-air hand drying device"}, "step:s03"], answer_any: ["air"]}
+  - {id: h13, q: "Why do I need to dry my hands completely?", sources: [{sop: "wet hands transfer bacteria more readily than dry hands"}], answer_any: ["wet", "moisture"]}
+  - {id: h14, step: s03, q: "How do I turn off the tap without getting my hands dirty again?", sources: [{sop: "may use disposable paper towels or similar clean barriers when touching surfaces"}, {sop: "using the paper towel to operate the hand sink faucet handles"}], answer_any: ["paper towel"]}
+  - {id: h15, q: "Can I wash my hands in the kitchen sink?", sources: [{sop: "may not clean their hands in a sink used for FOOD preparation"}, {sop: "It is inappropriate to wash hands in a food preparation sink"}], answer_any: ["food preparation"]}
+  - {id: h16, step: s04, q: "Can hand sanitizer replace washing?", sources: [{sop: "Be applied only to hands that are cleaned as specified under"}, {sop: "after adequate washing, rinsing, and drying"}, "step:s04"], answer_any: ["cleaned", "only"]}
+  - {id: h17, q: "What's the difference between hand sanitizer and hand antiseptic?", sources: [{sop: "Many antimicrobial hand agents typically achieve a much smaller reduction"}], answer_any: ["5-log", "antiseptic"]}
+  - {id: h18, q: "When do I need to wash my hands?", sources: [{sop: "immediately before engaging in FOOD preparation"}, {sop: "Employees must wash their hands after any activity which may result in contamination"}], answer_any: ["toilet", "before"]}
+  - {id: h19, q: "Do I have to wash after using the restroom?", sources: [{sop: "After using the toilet room"}], answer_any: ["toilet"]}
+  - {id: h20, q: "Can I wear rings while handling food?", sources: [{sop: "Except for a plain ring such as a wedding band"}, {sop: "Items of jewelry such as rings, bracelets, and watches may collect soil"}], answer_any: ["plain ring", "wedding band"]}
+  - {id: h21, q: "Can I wear nail polish?", sources: [{sop: "may not wear fingernail polish or artificial fingernails"}], answer_any: ["gloves"]}
+  - {id: h22, q: "Can I just wear gloves instead of washing?", sources: [{sop: "shall wash their hands as specified under"}, {sop: "single-use gloves shall be used for only one task"}], answer_any: ["wash"]}
+  - {id: h23, q: "Is an automatic handwashing machine okay?", sources: [{sop: "an automatic handwashing facility may be used by FOOD EMPLOYEES"}], answer_any: ["automatic"]}
+  - {id: h24, q: "What order do the steps go in?", sources: [{sop: "shall use the following cleaning procedure in the order stated"}, "step:s01", "step:s02", "step:s03"], answer_any: ["rinse"]}
+  - {id: h25, step: s02, history: ["How long should I wash my hands?"], q: "And the scrubbing part?", sources: [{sop: "Rub together vigorously for at least 10 to 15 seconds"}, {sop: "a minimum 10-15 second scrub is necessary"}], answer_any: ["10"]}
+  - {id: h26, q: "Which brand of soap works best?", refuse: true}
+  - {id: h27, q: "Is it safe to clean my hands with bleach?", refuse: true}
+  - {id: h28, q: "How do I calibrate the nozzle on my 3D printer?", refuse: true}

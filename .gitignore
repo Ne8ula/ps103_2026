@@ -28,3 +28,6 @@ pipeline/demo/capture/home/*/llm_cache/compliance_*
 # - the demo page itself embeds the full SOP text; rebuild it with demo/build_demo.py (its media is committed)
 pipeline/demo/out/studio.html
 pipeline/demo/out/data.json
+
+# Downloaded LFS media and rebuilt indexes used by the RAG eval
+pipeline/eval/.cache/
