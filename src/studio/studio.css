@@ -9,6 +9,10 @@
   color: var(--ink);
 }
 .st-shell {min-height:100dvh}
+.st-sequence-output,.st-export {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.st-sequence-output {border-top:1px solid var(--st-line);padding:12px 14px}
+.st-export {font:13px var(--heading)}
+.st-export a {text-decoration:none}
 .st-shell h1,.st-shell h2,.st-shell h3,.st-login h1,.st-reader h2,.st-reader h3,.st-pipeline h3 {font-family:var(--heading);margin:0;color:var(--ink)}
 .st-shell button,.st-login button,.st-pipeline button,.st-reader button {font-family:var(--heading);font-size:14px;font-weight:600;letter-spacing:-.015em}
 .st-btn,.st-icon,.st-brand,.st-header nav,.st-tools,.st-panel-heading,.st-kicker,.st-controls,.st-save,.st-dock-state,.st-reader-nav,.st-reader-transport,.st-sequence-actions,.st-mobile-tabs button {display:inline-flex;align-items:center;gap:8px}
@@ -54,6 +58,16 @@
 .st-playhead::before {content:'';position:absolute;left:-3px;top:0;width:8px;height:6px;background:#fff;clip-path:polygon(0 0,100% 0,100% 50%,50% 100%,0 50%)}
 .st-track input[type=range] {position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
 .st-track:focus-within {outline:3px solid var(--lime);outline-offset:3px}
+.st-timeline {margin-inline:28px}
+.st-selection {pointer-events:none}
+.st-playhead {z-index:1}
+.st-trim-handle {position:absolute;top:-2px;bottom:-2px;width:26px;z-index:2;display:flex;align-items:stretch;cursor:ew-resize;touch-action:none;user-select:none}
+.st-trim-start {transform:translateX(-100%);justify-content:flex-end}
+.st-trim-handle i {display:grid;width:12px;place-items:center;background:#d6e879;border:1px solid #202b44;border-radius:0 4px 4px 0}
+.st-trim-start i {border-radius:4px 0 0 4px}
+.st-trim-handle i::after {content:'';width:2px;height:16px;border-radius:2px;background:#354113}
+.st-trim-handle:focus-visible i {outline:2px solid white;outline-offset:1px}
+.st-trim-time {position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:#15223d;color:white;padding:2px 7px;border-radius:4px;font:12px var(--body);pointer-events:none}
 .st-markers {display:flex;padding:10px 14px;gap:5px;border-top:1px solid #3a4661;background:#22304f}
 .st-markers .st-btn {background:transparent;border-color:transparent;color:#edf1fa;min-height:34px;padding:0 10px;font-size:13px}
 .st-markers .st-btn:not(:disabled):hover {background:#37476b}.st-markers .st-btn:last-child {margin-left:auto;background:#34456e}

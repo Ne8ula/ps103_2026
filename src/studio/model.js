@@ -28,11 +28,14 @@ export function projectFromArtifacts({id, title, meta, steps, edl, compliance, q
 export function playbackRanges(step) {
   const ranges = [];
   let cursor = step.start;
-  for (const unit of step.units) {
+  for (const unit of [...(step.units || [])].sort((a,b)=>a.start-b.start)) {
     const start = Math.max(cursor, unit.start), end = Math.min(step.end, unit.end);
     if (end <= start) continue;
     if (start > cursor) ranges.push({start: cursor, end: start, speed: 1});
-    if (unit.action !== 'cut') ranges.push({start, end, speed: unit.action === 'speed' ? Math.max(1,unit.speed) : 1});
+    if (unit.action !== 'cut') {
+      const speed = Number.isFinite(unit.speed) ? Math.max(1, unit.speed) : 2;
+      ranges.push({start, end, speed: unit.action === 'speed' ? speed : 1});
+    }
     cursor = end;
   }
   if (cursor < step.end) ranges.push({start:cursor, end:step.end, speed:1});

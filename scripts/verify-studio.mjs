@@ -54,8 +54,8 @@ try {
     await click('Add step');await expect(button('Private preview')).toBeDisabled();
     await page.getByLabel('Step title',{exact:true}).fill('Check the frame');
     await page.getByLabel('Instruction',{exact:true}).fill('Check the frame alignment.');
-    await page.getByLabel('In (seconds)',{exact:true}).fill('21');await page.getByLabel('In (seconds)',{exact:true}).press('Enter');
-    await page.getByLabel('Out (seconds)',{exact:true}).fill('22');await page.getByLabel('Out (seconds)',{exact:true}).press('Enter');
+    await page.getByLabel('Start time (seconds)',{exact:true}).fill('21');await page.getByLabel('Start time (seconds)',{exact:true}).press('Enter');
+    await page.getByLabel('End time (seconds)',{exact:true}).fill('22');await page.getByLabel('End time (seconds)',{exact:true}).press('Enter');
     await click('Private preview');await expect(button('Publish')).toBeEnabled();
     await click('Back to edit');
     if(width<761)await click('Step details');

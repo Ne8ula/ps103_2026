@@ -1,5 +1,5 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {ArrowDown,ArrowLeft,ArrowUp,BookOpen,Check,CheckCheck,Clapperboard,Crosshair,Eye,Film,Flag,FolderOpen,GripVertical,Layers,LogOut,Pause,Play,Plus,Scissors,Send,SlidersHorizontal,Trash2,Undo2} from 'lucide-react';
+import {ArrowDown,ArrowLeft,ArrowUp,BookOpen,Check,CheckCheck,Clapperboard,Crosshair,Eye,Film,FolderOpen,GripVertical,Layers,LogOut,Pause,Play,Plus,Scissors,Send,SlidersHorizontal,Trash2,Undo2} from 'lucide-react';
 import sample from 'virtual:studio-sample';
 import {canPreview,newStep,reorder,SAMPLE,splitStep,timecode} from './model.js';
 import {captionsUrl,mediaUrl,thumb} from './media.js';
@@ -7,6 +7,8 @@ import {draftKey,publicationKey,read,saveDraft,publish} from './library.js';
 import {post,projectPath,request} from './api.js';
 import {GuidePlayer} from './GuidePlayer.jsx';
 import {Inspector} from './Inspector.jsx';
+import {VideoExport} from './VideoExport.jsx';
+import {TrimRange} from './TrimRange.jsx';
 import {PipelinePanel} from './PipelinePanel.jsx';
 import {EditorTour,tourStops,needsEditorTour,dismissEditorTour} from './EditorTour.jsx';
 
@@ -48,7 +50,7 @@ export default function Studio({onExit, project, renderPreview, onReviewed, onCo
       return true;
     }catch(e){setError(e.message);return false;}
   }
-  function patchStep(change) {return commit({steps:draft.steps.map(s=>s.id===selected?{...s,...change}:s)});}
+  function patchStep(change) {return commit({steps:draft.steps.map(s=>s.id===selected?{...s,...change}:s)},'units' in change||'start' in change||'end' in change);}
   function seek(t) {
     const value=Math.min(draft.duration,Math.max(0,t));
     pendingSeek.current=value;setClock(value);
@@ -60,7 +62,7 @@ export default function Studio({onExit, project, renderPreview, onReviewed, onCo
   }
   function mark(field,value) {
     if(!step||value<0||value>draft.duration||(field==='start'?value>=step.end:value<=step.start)){
-      setError('Keep the in point before the out point and both within the source footage.');return false;
+      setError('Start time must come before end time, within the source footage.');return false;
     }
     if(step[field]===value)return true;
     return patchStep({[field]:value});
@@ -154,12 +156,11 @@ export default function Studio({onExit, project, renderPreview, onReviewed, onCo
         <div className="st-controls"><button className="st-icon play" aria-label={playing?'Pause source':'Play source'} onClick={togglePlay}>{playing?<Pause size={17}/>:<Play size={17}/>}</button>
           <strong>{timecode(clock)}</strong><span>/ {timecode(draft.duration)}</span><span className="st-monitor-name"><Film size={14}/>Source footage</span></div>
         <div className="st-timeline" data-tour="timeline"><div className="st-scale">{[0,.25,.5,.75,1].map(n=><span key={n}>{timecode(draft.duration*n)}</span>)}</div>
-          <div className="st-track"><div className="st-frames" aria-hidden="true">{Array.from({length:12},(_,i)=>{const s=filmstrip[Math.floor(i*filmstrip.length/12)];return s?<img key={i} src={thumb(draft,s)} alt=""/>:<i key={i}/>;})}</div>
-          {step&&<div className="st-selection" key={step.id} style={{left:(step.start/draft.duration*100)+'%',width:((step.end-step.start)/draft.duration*100)+'%'}}/>}
+          <div className="st-track" data-tour="markers"><div className="st-frames" aria-hidden="true">{Array.from({length:12},(_,i)=>{const s=filmstrip[Math.floor(i*filmstrip.length/12)];return s?<img key={i} src={thumb(draft,s)} alt=""/>:<i key={i}/>;})}</div>
           <div className="st-playhead" style={{left:(clock/draft.duration*100)+'%'}}/>
-          <input aria-label="Scrub source footage" aria-valuetext={timecode(clock)} type="range" min="0" max={draft.duration} step="0.05" value={clock} onChange={e=>seek(Number(e.target.value))}/></div></div>
-        <div className="st-tools st-markers" data-tour="markers"><Tool icon={Flag} disabled={!step} onClick={()=>mark('start',Number(clock.toFixed(3)))}>Mark in</Tool>
-          <Tool icon={Flag} disabled={!step} onClick={()=>mark('end',Number(clock.toFixed(3)))}>Mark out</Tool>
+          <input aria-label="Scrub source footage" aria-valuetext={timecode(clock)} type="range" min="0" max={draft.duration} step="0.05" value={clock} onChange={e=>seek(Number(e.target.value))}/>
+          {step&&<TrimRange key={step.id} step={step} duration={draft.duration} onSeek={t=>{video.current?.pause();seek(t);}} onTrim={mark}/>}</div></div>
+        <div className="st-tools st-markers">
           <Tool icon={Scissors} disabled={!step||clock<=step.start||clock>=step.end} onClick={split}>Split</Tool>
           <Tool icon={Plus} onClick={add}>Add step</Tool></div>
       </section>
@@ -175,6 +176,8 @@ export default function Studio({onExit, project, renderPreview, onReviewed, onCo
         <div className="st-sequence-actions" data-tour="order"><button className="st-icon" disabled={index<=0} aria-label="Move step up" title="Move step up" onClick={()=>move(index,index-1)}><ArrowUp size={16}/></button>
         <button className="st-icon" disabled={index<0||index>=draft.steps.length-1} aria-label="Move step down" title="Move step down" onClick={()=>move(index,index+1)}><ArrowDown size={16}/></button>
         <Tool icon={Trash2} disabled={!step} onClick={remove}>Delete</Tool><Tool icon={Undo2} disabled={!undo} onClick={undoEdit}>Undo</Tool></div>
+        <div className="st-sequence-output">{onContinue&&<Tool icon={Eye} disabled={!valid} onClick={openPreview}>Private preview</Tool>}
+          <VideoExport key={draft.id+'-'+draft.revision} project={draft}/></div>
       </section>
       <section className={'st-edit-card st-card '+(visibleTab==='details'?'mobile-visible':'')}>{step?
         <Inspector onTipChange={(id,change)=>commit({tips:(draft.tips||[]).map(t=>t.id===id?{...t,...change}:t)})} key={step.id} {...{step,index,project:draft,onChange:patchStep,onTrim:mark,onAnswer:answer,onSeek:seek}}/>:<p>Add a step to begin editing.</p>}</section>
@@ -183,7 +186,7 @@ export default function Studio({onExit, project, renderPreview, onReviewed, onCo
     <footer className="st-dock"><div className="st-dock-inner"><div className="st-dock-state">
       {published?<Check size={20}/>:<Clapperboard size={21}/>}<div><strong>{published?'Published tutorial':preview?'Private preview':'Expert draft'}</strong>
       <small>{onContinue?'Review the clips, then answer the project questions.':published?'Available on learner Home':!valid?'Each step needs a title, instruction and footage.':approved?'Ready to publish to this browser':'Preview the guide to unlock publishing'}</small></div></div>
-      <div className="st-tools">{onContinue?<button className="st-btn filled" onClick={onContinue}>Continue to questions</button>:preview?<Tool icon={ArrowLeft} onClick={()=>{setPreview(false);setPlaying(false);}}>Back to edit</Tool>:<Tool data-tour="preview" icon={Eye} disabled={!valid} onClick={openPreview}>Private preview</Tool>}
+      <div className="st-tools">{preview?<Tool icon={ArrowLeft} onClick={()=>{setPreview(false);setPlaying(false);}}>Back to edit</Tool>:onContinue?<button className="st-btn filled" onClick={onContinue}>Continue to questions</button>:<Tool data-tour="preview" icon={Eye} disabled={!valid} onClick={openPreview}>Private preview</Tool>}
       {project?(preview&&<Tool icon={ArrowLeft} onClick={onExit}>Return to workflow</Tool>):<button data-tour="publish" className="st-btn publish" disabled={!approved||!valid||published} onClick={publishDraft}>{published?<Check size={16}/>:<Send size={15}/>} {published?'Published':'Publish'}</button>}</div></div></footer>
     {notice&&<div className="st-toast" role="status"><Check size={15}/>{notice}</div>}
     {projects&&<PipelinePanel onOpen={openProject} onClose={()=>setProjects(false)}/>}

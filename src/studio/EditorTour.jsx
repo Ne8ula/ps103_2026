@@ -16,7 +16,7 @@ export function dismissEditorTour() {
 export const tourStops = [
   {target:'projects', title:'Start with a recording', text:'Open Projects to choose a recording or upload your own. Once the footage is processed, choose Open in editor to review the generated steps.'},
   {target:'timeline', title:'Find the action', text:'Drag along the filmstrip to scrub the original footage. The white line is the playhead. The outlined range shows the selected step.'},
-  {target:'markers', title:'Set the boundaries', text:'Move the playhead to the beginning or end of an action, then choose Mark in or Mark out. Split divides a step at the playhead. Add step starts a new one there.'},
+  {target:'markers', title:'Trim a clip', text:'Drag either highlighted edge to choose where the clip starts or ends. For a precise cut, enter the start and end times in Step details.'},
   {target:'selected', panel:'sequence', needsStep:true, title:'Select a step', text:'Choose a row to jump to its footage. The highlighted row is the step you’re editing. Its timestamps refer to the original recording.'},
   {target:'order', panel:'sequence', needsStep:true, title:'Arrange the sequence', text:'Use the arrows to move the selected step earlier or later in the learner guide. Delete removes it from the sequence. Undo brings it back.'},
   {target:'title', panel:'details', needsStep:true, title:'Name the action', text:'Give the step a short title learners can scan, such as “Remove the top cover.” This title also appears in the sequence.'},

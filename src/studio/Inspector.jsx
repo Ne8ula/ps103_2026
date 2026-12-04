@@ -23,11 +23,11 @@ export function Inspector({step,index,project,onChange,onTrim,onAnswer,onSeek,on
     <label className="st-field" data-tour="instruction">Instruction<textarea rows={3} aria-label="Instruction" value={step.instruction} onChange={e=>onChange({instruction:e.target.value})}/></label>
     {step.motion&&<details><summary>Motion diagram</summary><label className="st-field">Focal detail<input value={step.focus||''} onChange={e=>onChange({focus:e.target.value})}/></label>
       <label><input type="checkbox" checked={!step.hideDiagram} onChange={e=>onChange({hideDiagram:!e.target.checked})}/> Include diagram in learner guide</label></details>}
-    <div className="st-times"><TrimField key={'in'+step.start} label="In (seconds)" value={step.start} onApply={v=>onTrim('start',v)}/>
-    <TrimField key={'out'+step.end} label="Out (seconds)" value={step.end} onApply={v=>onTrim('end',v)}/></div>
+    <div className="st-times"><TrimField key={'in'+step.start} label="Start time (seconds)" value={step.start} onApply={v=>onTrim('start',v)}/>
+    <TrimField key={'out'+step.end} label="End time (seconds)" value={step.end} onApply={v=>onTrim('end',v)}/></div>
     <details><summary data-tour="decisions"><ListChecks size={16}/>Clip decisions <b>{step.units.filter(u=>u.end>step.start&&u.start<step.end).length}</b></summary>
       <div>{step.units.map((u,i)=>u.end>step.start&&u.start<step.end&&<label className="st-unit" key={u.id}><span><strong>{timecode(Math.max(u.start,step.start))} – {timecode(Math.min(u.end,step.end))}</strong><small>{u.text||u.reason}</small></span>
-      <select aria-label={'Clip decision '+(i+1)} value={u.action} onChange={e=>onChange({units:step.units.map((item,j)=>j===i?{...item,action:e.target.value,speed:e.target.value==='speed'?Math.max(2,item.speed):1}:item)})}><option value="keep">Keep</option><option value="cut">Cut</option><option value="speed">Speed up</option></select></label>)}{!step.units.length&&<p>Original footage.</p>}</div></details>
+      <select aria-label={'Clip decision '+(i+1)} value={u.action} onChange={e=>onChange({units:step.units.map((item,j)=>j===i?{...item,action:e.target.value,speed:e.target.value==='speed'?Math.max(2,item.speed||2):1}:item)})}><option value="keep">Keep</option><option value="cut">Cut</option><option value="speed">Speed up</option></select></label>)}{!step.units.length&&<p>Original footage.</p>}</div></details>
     <details><summary><Captions size={16}/>Transcript <b>{lines.length}</b></summary>
     {lines.map(line=><button className="st-transcript-line" key={line.start} onClick={()=>onSeek(Math.max(step.start,line.start))}><time>{timecode(line.start)}</time>{line.text}</button>)}
     {!lines.length&&<p>No speech transcribed in this segment.</p>}</details>
