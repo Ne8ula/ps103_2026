@@ -17,7 +17,7 @@ export function EditedVideo({course,data,command,onClock,active,onChat,practice=
   function report(t,i){setTime(t);clock.current(t,i,video.current?.currentTime);}
   function finishClip(i,j){
     const next=data.kept[i][j+1];
-    if(!next && hold.current && i+1<data.offsets.length){
+    if(!next && hold.current){
       seek(data.offsets[i].end-.001,false);
       onBoundary(course.steps[i].id);
       return;
@@ -47,7 +47,8 @@ export function EditedVideo({course,data,command,onClock,active,onChat,practice=
     const [a,,out,speed]=clips[clipIndex];
     pos.current={i,j:clipIndex};
     v.currentTime=a+Math.max(0,rel-out)*speed;v.playbackRate=speed;v.muted=speed>1;report(t,i);
-    if(play)v.play().catch(()=>setError('Could not play this recording.'));else v.pause();
+    if(play)v.play().catch(e=>{if(e.name!=='AbortError')setError('Could not play this recording.');});
+    else v.pause();
   }
   useEffect(()=>{if(command){if(command.play)setDismissed(false);seek(command.time,command.play);}},[command]);
   useEffect(()=>{
@@ -90,7 +91,7 @@ export function EditedVideo({course,data,command,onClock,active,onChat,practice=
     <div className={'dm-guide-view'+(floating?' is-floating':'')}>
     <div className="bm-video dm-edited-video guide-cue-frame"><video ref={video} playsInline preload="metadata" src={mediaUrl(course)} poster={thumb(course,course.steps[0])}
     onLoadedMetadata={()=>{const next=pending.current||{t:0};pending.current=null;seek(next.t,next.play);}}
-    onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
+    onPlay={()=>{setPlaying(true);setError('');}} onPause={()=>setPlaying(false)}
     onEnded={()=>{const {i,j}=pos.current;finishClip(i,j);}}
     onError={()=>setError('Footage unavailable. For an uploaded project, check the local Python service.')}>
     {captionsUrl(course)&&<track kind="captions" srcLang="en" label="Original speech" src={captionsUrl(course)}/>}

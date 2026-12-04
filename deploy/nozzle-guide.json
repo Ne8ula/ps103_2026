@@ -1,0 +1,100 @@
+[
+  [
+    3,
+    10,
+    "Turn on the printer",
+    "Switch on the printer and show its touchscreen as it starts.",
+    "The printer touchscreen lights up."
+  ],
+  [
+    10,
+    30,
+    "Home all axes",
+    "Select Home on the touchscreen and let the printer finish moving.",
+    "The toolhead and bed move through the homing sequence."
+  ],
+  [
+    30,
+    37,
+    "Remove the top cover",
+    "Lift the top cover clear and set it aside.",
+    "The top opening is uncovered."
+  ],
+  [
+    37,
+    48,
+    "Expose the toolhead",
+    "Lower the bed using the Z control, then remove the toolhead front cover.",
+    "The bed is lowered and the front of the toolhead is exposed."
+  ],
+  [
+    48,
+    66,
+    "Set the first heating target",
+    "The demonstration sets the nozzle target to 260 °C. Show the target on the touchscreen.",
+    "The screen shows a 260 °C nozzle target."
+  ],
+  [
+    66,
+    78,
+    "Remove the old filament",
+    "Disconnect the feed tube, use retract, then withdraw the old filament.",
+    "The old filament is withdrawn from the exposed feed path."
+  ],
+  [
+    78,
+    104,
+    "Feed clean filament",
+    "Insert clean filament and extrude until a strand is visible below the nozzle.",
+    "Fresh filament emerges from the nozzle."
+  ],
+  [
+    104,
+    123,
+    "Set the first pull temperature",
+    "Set the nozzle target to 190 °C as shown.",
+    "The touchscreen shows a 190 °C nozzle target."
+  ],
+  [
+    123,
+    134,
+    "Make the first pull",
+    "Once at the demonstrated pull temperature, withdraw the filament and show its tip.",
+    "The filament is withdrawn and its tip is visible."
+  ],
+  [
+    134,
+    149,
+    "Reheat for the second pass",
+    "Set the nozzle target to 220 °C for the second pass shown.",
+    "The touchscreen shows a 220 °C nozzle target."
+  ],
+  [
+    149,
+    174,
+    "Extrude again",
+    "Feed the filament back in and extrude a second strand.",
+    "A new strand emerges below the nozzle."
+  ],
+  [
+    174,
+    199,
+    "Cool and make the second pull",
+    "Set the target back to 190 °C. At the demonstrated pull temperature, withdraw the filament again.",
+    "The filament is pulled free a second time."
+  ],
+  [
+    199,
+    204,
+    "Turn off nozzle heating",
+    "Use the touchscreen to turn off nozzle heating.",
+    "The nozzle target is off on the touchscreen."
+  ],
+  [
+    204,
+    215,
+    "Reassemble the printer",
+    "After cooldown, refit the feed tube, toolhead cover and top cover as shown.",
+    "The feed tube and covers are back in place."
+  ]
+]

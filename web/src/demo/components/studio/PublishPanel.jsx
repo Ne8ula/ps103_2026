@@ -14,5 +14,6 @@ export function PublishPanel({ D, project, items, decisions, published, onPublis
       </div>
     );
   }
+  if(project.share)return <Button variant="secondary" onClick={onEdit}>Edit footage</Button>;
   return <div className="dm-stack"><div className="dm-row"><Button variant="secondary" onClick={onEdit}>Edit footage</Button></div><ProjectOverview D={D} project={project} items={items} decisions={decisions} openRaw={openRaw} /></div>;
 }

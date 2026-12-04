@@ -38,13 +38,14 @@ export function useActionCheck({on, paused, waiting, projectId, step, source, cl
         return;
       }
       setResult({message:'Comparing with the expert…', busy:true});
-      timeout = setTimeout(() => { controller.abort(); finished.current=true; setResult({message:'Camera check timed out.'}); }, 85000);
+      timeout = setTimeout(() => { controller.abort(); finished.current=true; setResult({message:'Camera check timed out.'}); }, 105000);
       try {
+        const started=performance.now();
         const verdict = await comparePractice({projectId, step, source, clips, frames:frames.current, signal:controller.signal});
         if (controller.signal.aborted) return;
         finished.current=true;
-        if (verdict.status === 'matched') onMatch(step.id);
-        else setResult({message:verdict.observation || 'Action unclear. Show the part and retry.'});
+        if (verdict.status === 'matched') onMatch(step.id,verdict.observation,Math.round(performance.now()-started));
+        else setResult({kind:'unconfirmed',message:verdict.observation || 'Action unclear. Show the part and retry.'});
       } catch {
         if (!controller.signal.aborted) { finished.current=true; setResult({message:'Camera check unavailable.'}); }
       } finally { clearTimeout(timeout); }

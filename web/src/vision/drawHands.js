@@ -7,15 +7,15 @@ const TIPS = new Set([4, 8, 12, 16, 20]);
 const COLORS = { Right: '#d6e879', Left: '#5c96ff' };
 const OUTLINE = '#292733';
 
-/** Draw on a canvas laid over the mirrored preview: x is flipped here, so labels stay readable. */
-export function drawHands(canvas, hands) {
+/** Mirror only the selfie view, keeping the labels readable. */
+export function drawHands(canvas, hands, mirrored = true) {
   const ctx = canvas.getContext('2d');
   const { width: w, height: h } = canvas;
   ctx.clearRect(0, 0, w, h);
   const line = Math.max(2, w / 220);
   ctx.lineCap = 'round';
   for (const hand of hands) {
-    const pts = hand.landmarks.map(([x, y]) => [(1 - x) * w, y * h]);
+    const pts = hand.landmarks.map(([x, y]) => [(mirrored ? 1 - x : x) * w, y * h]);
     for (const [color, width] of [[OUTLINE, line * 2.2], [COLORS[hand.handedness], line]]) {
       ctx.strokeStyle = color;
       ctx.lineWidth = width;

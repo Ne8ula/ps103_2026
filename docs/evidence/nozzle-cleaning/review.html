@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bench · Camera decisions</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.5 system-ui,sans-serif;color:#232332;background:#f5f5f8;margin:0}
+main{max-width:1450px;margin:auto;padding:clamp(16px,3vw,44px)}h1{font-size:clamp(24px,4vw,42px);line-height:1.1;margin:.3em 0}
+p{margin:.5em 0 1em}fieldset{display:flex;gap:1em;flex-wrap:wrap;border:0;padding:0;margin:0 0 1em}
+legend{position:absolute;clip-path:inset(50%)}label{padding:.4em .8em;border:1px solid #b6bccd;border-radius:6px;cursor:pointer}
+label:has(:checked){background:#e4eafa;border-color:#2745a1}figure{margin:0}img{width:100%;height:auto;border:1px solid #c1c7d5;border-radius:8px;display:block}figcaption{margin-bottom:.7em}
+</style>
+<main><h1>Camera check on the top cover</h1>
+<p>Bench compared recorded camera input with step 3 of the nozzle-cleaning guide.</p>
+<fieldset><legend>Camera outcome</legend><label><input type="radio" name="view" value="approved" checked> Approved</label>
+<label><input type="radio" name="view" value="unconfirmed"> Unconfirmed</label></fieldset>
+<figure id="approved"><figcaption>The cover lifts clear. Bench opens step 4 and keeps the observation under step 3.</figcaption>
+<a href="approved.png"><img src="approved.png" alt="Green approval for removing the top cover with step four selected."></a></figure>
+<figure id="unconfirmed" hidden><figcaption>A hand wipes a different object. Step 3 stays paused with Retry check and Override available.</figcaption>
+<a href="unconfirmed.png"><img src="unconfirmed.png" alt="Amber action not confirmed message, paused expert footage, Retry check and Override."></a></figure></main>
+<script>document.querySelector('fieldset').addEventListener('change',event=>{for(const figure of document.querySelectorAll('figure'))figure.hidden=figure.id!==event.target.value;});</script></html>

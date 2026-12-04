@@ -2,6 +2,10 @@
 
 Open the local [role picker](http://127.0.0.1:5180/demo/) and choose **Studio** for expert work or **Bench** for the learner workspace. These cards act as the demo sign-in. **Switch role** returns to the picker. Both workspaces support desktop and mobile.
 
+## Nozzle-cleaning phone demo
+
+Use the supplied Bambu nozzle-cleaning recording for a 14-step guide with camera checks, a confirmed manual override, and feedback from a learner phone to Studio. [Local HTTPS setup and physical rehearsal](docs/evidence/nozzle-cleaning/README.md) · [Approved and unconfirmed screens](docs/evidence/nozzle-cleaning/review.html)
+
 ## Expert Studio
 
 The first expert visit opens a guided tour of the editor. Follow the highlighted controls with **Next**, or choose **Skip tour** to start editing. Reopen **Editor tour** from the Studio header at any time.

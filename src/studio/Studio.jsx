@@ -143,7 +143,7 @@ export default function Studio({onExit, project, renderPreview, onReviewed, onCo
       <button data-tour="projects" className="st-btn quiet" onClick={()=>{video.current?.pause();if(project)onExit();else setProjects(true);}}><FolderOpen size={17}/>{project?'Back to project':'Projects'}</button>
       {!project&&<button className="st-icon" aria-label="Switch account" title="Switch account" onClick={onExit}><LogOut size={18}/></button>}</nav></div></header>
     <main className="st-main"><div className="st-titlebar"><div><span className="st-kicker"><i className="st-pip"/>{preview?'Private learner preview':'Footage editor'}</span>
-      <h1>{draft.title}<span>.</span></h1></div><span className="st-save"><CheckCheck size={15}/>{published?'Published locally':draft.revision?'Draft saved':'Sample draft'}</span></div>
+      <h1>{draft.title}<span>.</span></h1></div><span className="st-save"><CheckCheck size={15}/>{published?'Published locally':draft.revision?'Draft saved':draft.video==='sample'?'Sample draft':'Draft'}</span></div>
     {error&&<div className="st-error" role="alert">{error}</div>}
     {preview?<div className={project?'dm-course-preview':'st-preview-wrap'}>{renderPreview?renderPreview(draft):<GuidePlayer key={draft.id} project={draft}/>}</div>:<div className="st-workspace">
       <section className="st-monitor">
@@ -185,7 +185,7 @@ export default function Studio({onExit, project, renderPreview, onReviewed, onCo
     </main>
     <footer className="st-dock"><div className="st-dock-inner"><div className="st-dock-state">
       {published?<Check size={20}/>:<Clapperboard size={21}/>}<div><strong>{published?'Published tutorial':preview?'Private preview':'Expert draft'}</strong>
-      <small>{onContinue?'Review the clips, then answer the project questions.':published?'Available on learner Home':!valid?'Each step needs a title, instruction and footage.':approved?'Ready to publish to this browser':'Preview the guide to unlock publishing'}</small></div></div>
+      <small>{onContinue?'Review the clips, then answer the project questions.':published?'Available on learner Home':!valid?'Each step needs a title, instruction and footage.':approved?(project?'Ready to publish':'Ready to publish to this browser'):'Preview the guide to unlock publishing'}</small></div></div>
       <div className="st-tools">{preview?<Tool icon={ArrowLeft} onClick={()=>{setPreview(false);setPlaying(false);}}>Back to edit</Tool>:onContinue?<button className="st-btn filled" onClick={onContinue}>Continue to questions</button>:<Tool data-tour="preview" icon={Eye} disabled={!valid} onClick={openPreview}>Private preview</Tool>}
       {project?(preview&&<Tool icon={ArrowLeft} onClick={onExit}>Return to workflow</Tool>):<button data-tour="publish" className="st-btn publish" disabled={!approved||!valid||published} onClick={publishDraft}>{published?<Check size={16}/>:<Send size={15}/>} {published?'Published':'Publish'}</button>}</div></div></footer>
     {notice&&<div className="st-toast" role="status"><Check size={15}/>{notice}</div>}

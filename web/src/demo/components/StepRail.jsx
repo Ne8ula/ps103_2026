@@ -20,8 +20,8 @@ export function StepRail({ items, current, onSelect, label = 'Steps', showProgre
     <div className="dm-rail" ref={box} role="listbox" aria-label={label}>
       {items.map((s, i) => (
         <button key={s.id} type="button" role="option" aria-selected={i === current} className="dm-rail__item" onClick={() => onSelect(i)}>
-          <StepNumber n={i + 1} state={i === current ? 'current' : showProgress && i < current ? 'done' : 'upcoming'} />
-          <span className="dm-rail__title">{s.title}</span>
+          <StepNumber n={i + 1} state={i === current ? 'current' : s.receipt || (showProgress && i < current) ? 'done' : 'upcoming'} />
+          <span className="dm-rail__title">{s.title}{s.receipt&&<small className="vx-rail-receipt">{s.receipt}</small>}</span>
           {(s.photos > 0 || s.notes > 0) && (
             <span className="dm-rail__badges" aria-label={`${s.photos || 0} photos, ${s.notes || 0} feedback`}>
               {s.photos > 0 && <span><Camera aria-hidden="true" />{s.photos}</span>}

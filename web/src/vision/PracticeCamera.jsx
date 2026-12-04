@@ -2,11 +2,12 @@ import {useEffect, useState} from 'react';
 import {Camera, CameraOff, SkipForward, Trash2} from 'lucide-react';
 import {Button, Disclosure} from '../ui';
 import {useHandCamera} from './useHandCamera.js';
+import {Verdict} from './Verdict.jsx';
 import {useActionCheck} from './useActionCheck.js';
 import {publicDemo} from '../../../src/studio/api.js';
 import './vision.css';
 
-export function PracticeCamera({projectId, step, clips, source, active, paused, waiting, hasNext,
+export function PracticeCamera({projectId, step, clips, source, active, paused, waiting, canOverride, receipt,
   onStateChange, onMatch, onOverride}) {
   const stepId = step.sourceId || step.id;
   const cam = useHandCamera(projectId, {step_id:stepId, task_id:step.id, members:step.members || [], title:step.title}, paused);
@@ -44,8 +45,11 @@ export function PracticeCamera({projectId, step, clips, source, active, paused, 
     {cam.error && <p className="vx__error" role="alert">{cam.error}</p>}
     {cam.phase==='off' && <p className="vx__privacy">{publicDemo ? 'Camera preview stays on this device.' :
       'Camera checks send practice stills to the Studio host. Chat uses saved hand positions.'}</p>}
-    {waiting && check.result && <p className="vx__status" role="status">{check.result.message}</p>}
-    {on && hasNext && <div className="vx__row">
+    {waiting && check.result ? check.result.kind==='unconfirmed'
+      ? <Verdict kind="unconfirmed" title="Action not confirmed" message={check.result.message}/>
+      : <p className="vx__status" role="status">{check.result.message}</p>
+      : receipt&&<Verdict kind={receipt.kind} title={receipt.title} message={receipt.message}/>}
+    {on && canOverride && <div className="vx__row">
       {waiting && check.result && !check.result.busy && !publicDemo &&
         <Button size="sm" onClick={()=>{cam.restartStep();check.retry();}}>Retry check</Button>}
       <Button size="sm" variant="secondary" icon={SkipForward} onClick={onOverride}>Override</Button>

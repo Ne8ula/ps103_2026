@@ -240,9 +240,9 @@ export function useStudio(D, items) {
   };
 
   /** Publish the open project; returns its id. */
-  const publish = (snapshot) => {
+  const publish = (snapshot,share=null) => {
     log({ method: 'GET', path: `/projects/${PID}/tutorial.mp4`, status: 206, headers: { 'content-type': 'video/mp4' }, response: '(video stream)' }, 'emulated');
-    projects.save(activeId, { status: 'published', publishedAt: Date.now(),course:snapshot||currentCourse(D,rec) });
+    projects.save(activeId, { status: 'published', share, publishedAt: Date.now(),course:snapshot||currentCourse(D,rec) });
     return activeId;
   };
 

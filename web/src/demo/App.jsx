@@ -6,13 +6,14 @@ import {usePublishedCourses, SAMPLE_PROJECT_ID} from './lib/useProjects.js';
 import { HomeView } from './views/HomeView.jsx';
 import { StudioView } from './views/StudioView.jsx';
 import { BenchView } from './views/BenchView.jsx';
+import {SharedBench} from './components/Handoff.jsx';
 import { CompareView } from './views/CompareView.jsx';
 
 const TABS = [
   { id: 'studio', href: '#studio', label: 'Studio', icon: Factory },
   { id: 'bench', href: '#bench', label: 'Bench', icon: HardHat },
 ];
-const ROUTES = ['home', 'studio', 'bench', 'compare'];
+const ROUTES = ['home', 'studio', 'bench', 'compare','session'];
 // Earlier demo links still land somewhere sensible.
 const ALIASES = { '': 'home', learn: 'bench', ours: 'bench', create: 'studio', studio: 'studio', raw: 'compare', curated: 'compare', comparison: 'compare' };
 
@@ -44,7 +45,8 @@ export function App() {
   const { status, data: D, error } = useDemoData();
   const {view:route, id} = useHashRoute();
   const published = usePublishedCourses();
-  const selected = published.find(p=>p.id===(id||SAMPLE_PROJECT_ID));
+  const defaultCourse=published.find(p=>p.pipelineId==='nozzle-cleaning')?.id||SAMPLE_PROJECT_ID;
+  const selected = published.find(p=>p.id===(id||defaultCourse));
   useEffect(()=>{
     if(route==='studio'||route==='bench') sessionStorage.setItem('benchmate.demo.role',route==='studio'?'expert':'learner');
     if(route==='home')sessionStorage.removeItem('benchmate.demo.role');
@@ -53,6 +55,7 @@ export function App() {
   const [from, setFrom] = useState('bench');
   const openRaw = useCallback((t, origin = 'bench') => { setFrom(origin); setRawSeek({ t, at: Date.now() }); location.hash = '#compare'; }, []);
 
+  if(route==='session')return <SharedBench key={id} token={id||''}/>;
   return (
     <>
       <SiteHeader homeHref="../" equipment={['studio','bench'].includes(route) ? 'Bambu Lab X1C' : undefined} links={[...(route==='home'?[]:[{href:'#home',label:'Switch role'}]),{ href: '../', label: 'About BenchMate' }]} />

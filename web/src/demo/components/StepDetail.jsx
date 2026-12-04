@@ -25,7 +25,8 @@ export function StepDetail({ D, index, step, now, playAt, children }) {
   const active = outline.findIndex(x=>x.t!=null&&now>=x.t&&now<x.end);
   const added = step.user_supplied.map(cleanSupplied);
   const method=[...new Set([step.instruction,...step.details])].filter(line=>line&&!added.includes(line));
-  const groups=[['Tools',step.tools],['Materials',step.materials],['Instructions',method],
+  const directInstruction=!outline.length&&step.instruction;
+  const groups=[['Tools',step.tools],['Materials',step.materials],['Instructions',directInstruction?method.filter(line=>line!==directInstruction):method],
     ['Completion check',[step.expected_result].filter(Boolean)],['Expert notes',added]].filter(([,rows])=>rows.length);
 
   return (
@@ -36,6 +37,7 @@ export function StepDetail({ D, index, step, now, playAt, children }) {
         <Button size="sm" variant="ghost" icon={RotateCcw} disabled={!o} onClick={() => playAt(o.card)} className="dm-detail__replay">Replay</Button>
       </header>
 
+      {directInstruction&&<p>{directInstruction}</p>}
       <SafetyList items={safetyFor(D, step)} />
       <div className="dm-study-sheet">
         {children}

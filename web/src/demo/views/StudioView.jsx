@@ -10,6 +10,8 @@ import { ReviewPanel } from '../components/studio/ReviewPanel.jsx';
 import { PublishPanel } from '../components/studio/PublishPanel.jsx';
 import { useStudio, useReviewItems, STUDIO_STEPS } from '../lib/useStudio.js';
 
+import {importProject,post,publicDemo,request} from '../../../../src/studio/api.js';
+import {PublishedHandoff} from '../components/Handoff.jsx';
 import Studio from '../../../../src/studio/Studio.jsx';
 import {PipelinePanel} from '../../../../src/studio/PipelinePanel.jsx';
 import {canPreview} from '../../../../src/studio/model.js';
@@ -28,6 +30,22 @@ export function StudioView({ D, openRaw, active }) {
   const [library,setLibrary]=useState(false);
   const [review,setReview]=useState(null);
   const [chatDraft,setChatDraft]=useState(null);
+  const [handoff,setHandoff]=useState(null);
+  const [publishing,setPublishing]=useState(false);
+  useEffect(()=>{if(!publicDemo&&location.protocol==='https:')request('/handoff').then(setHandoff).catch(()=>{});},[]);
+  async function openNozzle(){
+    try{
+      const g=await importProject(handoff.project), id='python-'+g.id;
+      if(!st.projects.get(id)){
+        const {latest}=await request('/handoff');
+        if(latest&&!read(draftKey(id)))localStorage.setItem(draftKey(id),JSON.stringify(latest.course));
+        st.projects.save(id,{name:g.title,pipelineId:g.id,generated:{...g,id,pipelineId:g.id},
+          ...(latest?{...latest,status:'published'}:{status:'draft'}),materials:[],step:4,reached:4,
+          applied:'done',annotated:true,decisions:{},createdAt:Date.now()});
+      }
+      openProject(id);
+    }catch(e){st.setError(e.message);}
+  }
   const live=!!st.rec?.pipelineId;
   const packet=useMemo(()=>{
     const g=st.rec?.generated;
@@ -71,6 +89,8 @@ export function StudioView({ D, openRaw, active }) {
     return (
       <div className="dm-studio" ref={top}>
         <section className="dm-create__panel">
+          {handoff&&<div className="handoff-entry"><Button onClick={openNozzle}>Open nozzle-cleaning task</Button></div>}
+          {st.error&&<p role="alert">{st.error}</p>}
           <ProjectsScreen projects={st.projects} total={items.all.length} highlight={highlight} onOpen={openProject} onNew={newProject} onDelete={remove} onImport={()=>setLibrary(true)} />
           {[['qwen-sequence','Review experimental X1C chapters'],['corrected','Review corrected X1C guide']].map(([detector,label])=><Button key={detector} variant="secondary" onClick={()=>{
             const id='experimental-x1c-'+detector;
@@ -89,12 +109,19 @@ export function StudioView({ D, openRaw, active }) {
   const isRevision=screen==='revision';
   const showPublished=st.published&&!isRevision;
   const reviewed=review?.id===course?.id&&review?.revision===course?.revision;
-  function publishCourse(){
+  async function publishCourse(){
+    if(publishing)return;
     const latest=currentCourse(D,st.projects.get(st.rec.id));
     if(!reviewed||latest.revision!==review.revision||latest.id!==review.id){
       setReview(null);st.setError('The draft has changed. Preview the latest edits to publish.');return;
     }
-    try{toProjects(st.publish(latest));}catch{st.setError('Could not save the publication in this browser. Your draft is still available.');}
+    setPublishing(true);
+    try{
+      if(st.rec.pipelineId==='nozzle-cleaning' && location.protocol==='https:'){
+        const share=await request('/publications',post(latest));
+        st.publish(latest,share);setScreen('flow');
+      }else toProjects(st.publish(latest));
+    }catch(e){st.setError(e.message);}finally{setPublishing(false);}
   }
   function openPreview(){setReview({id:course.id,revision:course.revision});setScreen('preview');}
   if(screen==='preview'&&course)return <section className="dm-stack-lg"><h2>Private learner preview</h2>
@@ -107,7 +134,7 @@ export function StudioView({ D, openRaw, active }) {
     <AnnotatePanel course={course} onApprove={()=>st.go(3)} key="a" live={live} D={packet} stages={st.genStages} done={st.annotated} items={items} onSkip={st.skipGen} onNext={() => setScreen('editor')} />,
     <ReviewPanel key="r" live={live} source={st.rec?.generated?.video} D={packet} items={items} decisions={st.decisions} onDecide={st.decide} applied={st.applied} rerunStages={st.rerunStages}
       onApply={st.apply} onSkip={st.skipRerun} />,
-    <PublishPanel key="u" D={D} project={st.rec} items={items} decisions={st.decisions} published={showPublished} course={course} valid={valid} reviewed={reviewed} onEdit={()=>setScreen('editor')} onPreview={openPreview}
+    <PublishPanel key="u" D={D} project={st.rec} items={items} decisions={st.decisions} published={showPublished} course={course} valid={valid} reviewed={reviewed&&!publishing} onEdit={()=>setScreen('editor')} onPreview={openPreview}
       onPublish={publishCourse} openRaw={openRaw} />,
   ][st.published ? 4 : st.step];
 
@@ -123,6 +150,7 @@ export function StudioView({ D, openRaw, active }) {
           <h2 id="dm-panel-title" className="dm-create__title">{showPublished ? st.rec.name : TITLES[st.published?4:st.step]}</h2>
           {st.rec && !st.published && st.step > 0 && st.step < 4 && <span className="dm-small muted">{st.rec.name}</span>}
         </div>
+        {showPublished&&st.rec?.share&&<PublishedHandoff key={st.rec.share.token} share={st.rec.share} course={st.rec.course}/>}
         {panel}
         {valid&&(st.step===4||st.published)&&<>
           <Button variant="secondary" onClick={()=>setChatDraft(course)}>Tune and test chat</Button>

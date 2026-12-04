@@ -16,16 +16,18 @@ def sample_check():
 
 
 @pytest.mark.parametrize("missing", [None, "same_component", "demonstrated_action_visible", "visible_result_matches"])
-def test_only_a_full_visual_match_advances(monkeypatch, missing):
+@pytest.mark.parametrize("contradiction", [False, True])
+def test_only_a_full_visual_match_advances(monkeypatch, missing, contradiction):
     import json
     fields = {k: k != missing for k in ("same_component", "demonstrated_action_visible", "visible_result_matches")}
     content = json.dumps({**fields, "observation": "One working hand is visible."})
     def compare(url, **kwargs):
         assert url.startswith("http://127.0.0.1:")
-        assert kwargs["json"]["messages"][0]["images"]
-        return httpx.Response(200, request=httpx.Request("POST", url), json={"message": {"content": content}})
+        reply = content if "images" in kwargs["json"]["messages"][0] else json.dumps({
+            "observation_supports_action": True, "observation_supports_result": True, "contradicts_completion": contradiction})
+        return httpx.Response(200, request=httpx.Request("POST", url), json={"message": {"content": reply}})
     monkeypatch.setattr(httpx, "post", compare)
-    assert check_action(sample_check()).status == ("unconfirmed" if missing else "matched")
+    assert check_action(sample_check()).status == ("unconfirmed" if missing or contradiction else "matched")
 
 
 def test_invalid_image_and_unavailable_model_cannot_approve(monkeypatch):

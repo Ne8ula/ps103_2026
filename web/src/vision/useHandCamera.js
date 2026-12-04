@@ -56,6 +56,8 @@ export function useHandCamera(projectId, task, paused = false) {
       if (attempt !== generation.current) { media.getTracks().forEach(t => t.stop()); return; }
       log.stream = stream.current = media;
       const v = video.current;
+      const mirror=(media.getVideoTracks()[0].getSettings().facingMode||facingMode)==='user';
+      v.classList.toggle('is-mirrored',mirror);
       v.srcObject = stream.current;
       await v.play();
       if (attempt !== generation.current) return;
@@ -64,7 +66,7 @@ export function useHandCamera(projectId, task, paused = false) {
           canvas.current.width = v.videoWidth;
           canvas.current.height = v.videoHeight;
         }
-        drawHands(canvas.current, hands);
+        drawHands(canvas.current, hands, mirror);
         if (!hold.current) log.add(hands, capturedAt);
         log.publish({ time: capturedAt, stepId: step.current.step_id, recording: !hold.current, hands });
         setHandCount(hands.length);

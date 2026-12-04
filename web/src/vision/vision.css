@@ -5,7 +5,25 @@
 .vx__stage { position:relative; aspect-ratio:16/9; overflow:hidden; background:#000; border-radius:var(--radius-md); }
 .vx__stage[hidden] { display:none; }
 .vx__stage video,.vx__stage canvas { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
-.vx__video { transform:scaleX(-1); }
+.vx__video.is-mirrored { transform:scaleX(-1); }
+.vx-verdict { display:flex; gap:.65rem; align-items:flex-start; padding:.85rem 1rem; border:1px solid; border-radius:var(--radius-md); font-size:var(--text-sm); }
+.vx-verdict svg { flex:none; }
+.vx-verdict p { margin:.25rem 0 0; line-height:1.4; }
+.vx-verdict--matched { color:#185539; background:#edf6ee; border-color:#a8cbb4; }
+.vx-verdict--unconfirmed { color:#714013; background:#fff4e4; border-color:#e6c598; }
+.vx-verdict--manual { color:var(--ink); background:var(--surface); border-color:var(--line); }
+.vx-rail-receipt,.handoff-summary small { display:block; color:var(--muted); font-weight:400; line-height:1.35; }
+.handoff-entry,.handoff-title { margin-bottom:1rem; }
+.handoff-title h1,.handoff-card h3 { margin:.2em 0; }
+.handoff-title h1 { font-size:clamp(1.5rem,3vw,2.2rem); }
+.handoff-title small,.handoff-card small { color:var(--muted); }
+.handoff-card,.handoff-note,.handoff-summary { padding:1rem; border:1px solid var(--line); border-radius:var(--radius-md); background:var(--surface); }
+.handoff-card { display:grid; grid-template-columns:auto minmax(0,1fr); gap:1rem; align-items:center; margin-bottom:1rem; }
+.handoff-card a { overflow-wrap:anywhere; }
+.handoff-card section { grid-column:1/-1; border-top:1px solid var(--line); padding-top:.6rem; }
+.handoff-note label,.handoff-note textarea { display:block; width:100%; }
+.handoff-note textarea { min-height:4rem; margin:.5rem 0; padding:.5rem; font:inherit; }
+.handoff-summary li { padding:.35rem 0; }
 .vx__overlay { pointer-events:none; }
 .vx__tracking { position:absolute; bottom:8px; left:8px; padding:3px 8px; background:#161a24dc; border-radius:4px; color:white; font:500 var(--text-xs) var(--font-body); }
 .vx__loading { position:absolute; inset:0; display:grid; place-content:center; color:white; }
