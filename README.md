@@ -1,6 +1,52 @@
 ﻿# Benchmate
 
-A polished, runnable **iPhone browser mockup** implementing the approved R9 journey in the existing React 19, Vite and Three.js app. Electric Blue and Acid Lime accents, Cloud and White glass, controlled matrix textures and a reusable cloud-blue 3D cat connect discovery, preparation, recovery and completion.
+Open the local [role picker](http://127.0.0.1:5180/demo/) and choose **Studio** for expert work or **Bench** for the learner workspace. These cards act as the demo sign-in. **Switch role** returns to the picker. Both workspaces support desktop and mobile.
+
+## Expert Studio
+
+The first expert visit opens a guided tour of the editor. Follow the highlighted controls with **Next**, or choose **Skip tour** to start editing. Reopen **Editor tour** from the Studio header at any time.
+
+Run `npm run dev` after `npm ci` and fetching Git LFS media. Studio opens Eva's project list. Open the published **X1C nozzle wiper install** sample and choose **Edit footage**, or create a project and follow **Project / Materials / Annotate / Questions / Publish**. In Annotate, choose **Review footage** to open the editor and its tour. **Continue to questions** carries the edited clips into review. The sample includes the 13:30 source excerpt, 22 generated steps, transcript, expert questions, and SOP notes.
+
+- Scrub the source monitor and drag either highlighted edge of the clip to trim it. **Start time** and **End time** in Step details accept seconds. With a trim handle focused, the arrow keys adjust it by 0.05 seconds, or one second with Shift. **Split** divides a step at the playhead. **Add step** creates a segment there.
+- Choose **Export video** below the sequence, then **Download** to save the edited footage. Studio renders the clips in sequence with their trims, cuts, and speed changes. The file includes the recording’s audio at normal speed and silence in sped-up sections. Encoding runs in the browser and produces MP4 or WebM according to the available codecs.
+- Drag steps or use the up/down buttons to change learner playback order. Delete and undo are available below the sequence. On mobile, switch between **Sequence** and **Step details** below the monitor.
+- Review the transcript, change individual **Keep**, **Cut**, or **Speed up** decisions, and answer expert questions. Edits preserve the source footage.
+- Open **Private preview** to see the edited sequence in Bench. Return to Finalize and choose **Publish to Bench**. After an edit, preview that revision again. Learners can select the published course in Bench, add feedback, and share work photos. Reopening the published project in Studio shows that activity.
+
+With the demo running and FFmpeg and ffprobe on your PATH, `npm run test:video-export` checks mouse and touch trimming, undo, and an exported cut against the original frames and audio. Set `BENCHMATE_FULL_EXPORT=1` to check the full seven-task export too.
+
+### Learner tasks and motion studies
+
+The X1C guide groups the 22 captured actions into seven main tasks. Each has a replayable, scrubbable motion study. Five also have an illustrated movement diagram, with the recorded motion available for comparison. The learner video uses the original camera image. Spoken tips appear below the player at their source times and can be replayed from the glossary. The sample outline and excerpts are reviewed examples. Rebuild its visuals with `python pipeline/demo/build_learner_sample.py` from a pipeline environment.
+
+New recordings use the configured text model to group actions, select a phase and supported movement illustration, and identify spoken remarks by transcript segment. The offline provider uses deterministic grouping and cue matching. The renderer supplies recorded motion for other actions. The generated guide lives in `render/tutorial.json` and its image sequences in `render/visuals/`. An expert can approve the outline at once, or review footage to rename tasks, adjust a focal label, or hide a diagram or glossary entry before private preview.
+
+### Process another recording
+
+With uv, Python 3.12+, FFmpeg/ffprobe, and Node installed, run the following in PowerShell from the repo root. The first two lines are one-time setup.
+
+```powershell
+uv venv --python 3.12 .venv
+uv pip install --python .venv/Scripts/python.exe -e "./pipeline[dev]"
+npm run studio
+```
+
+With the service running, open **Studio / New project** and add one X1C hardware recording. Manuals (PDF, DOCX, MD or TXT), part photos (JPEG, PNG or WebP) and named CAD meshes (STL or OBJ) are optional. Each upload uses the same Bench layout. Studio checks the Bambu Lab wiki and community repair posts for relevant components, shows their sources separately and flags gaps during expert review. An unavailable lookup appears in the course references.
+
+Name CAD files after the depicted part. Matched uploads take priority over public models. The motion study offers an animated CAD orientation, the repair movement and the recorded excerpt. Studio can retrieve the build plate from Bambu Lab’s X1 Carbon profile and search licensed GitHub models for other parts. Without a suitable mesh, the footage-based study remains available. **Use sample materials** replays the captured project. **Python projects** also opens existing projects and accepts a source URL. Preview the course privately before publishing to Bench.
+
+The launcher serves the UI on loopback port 5174 and the Python API on 8000. The pipeline can download models on first use and uses a deterministic text provider when no live provider is configured. See the [pipeline README](pipeline/README.md) for provider setup. Desktop and mobile browser profiles have separate drafts and libraries.
+
+Run `npm test` and `npm run build`. With `npm run dev` running on 5180, `npm run test:browser` exercises course creation, the editor tour, revision-gated publishing, learner playback, feedback and Little Cat at desktop and mobile widths. Use `BENCHMATE_URL` for another origin and `BENCHMATE_BROWSER` for another Chromium channel. Set `BENCHMATE_TEST_VIDEO` to a small local video to exercise the Python upload, or `BENCHMATE_TEST_API` with that video to use an isolated test service.
+
+## Learner prototype
+
+Bench opens **Ask about this task** beside the video. Type `@1:30` or select `@Chapter 2` to reference the edited guide. A cited video action seeks the existing player. With the Python service running, the client posts the question, conversation history, recording position and referenced moments to `/projects/{id}/chat`. Without the service or the sample project’s Gemini credential, **Offline examples** offers the four recorded exchanges from [PR #2](https://github.com/Ne8ula/ps103_2026/pull/2).
+
+In Studio, open **Finalize and publish → Tune and test chat → Expert guidance** to add, edit or remove reviewed answers. Saving creates a version of the course’s chat evidence. Test it in the same workbench, then preview and publish the revision to share it through Bench. Exact reviewed questions can be answered by the running API without a model credential. Other live questions use the project’s configured model and retrieval index.
+
+In Bench, **Little Cat guided project** opens the R9 journey in React, Vite and Three.js. The guided project takes a maker from preparation through troubleshooting and completion.
 
 ![Implemented Benchmate Home](docs/evidence/brand-refresh/01-home-393.png)
 
@@ -52,7 +98,7 @@ To repeat the browser checks, install Playwright's Chromium once, build and star
 
 ```powershell
 npx playwright install chromium
-npm run test:browser
+npm run test:guided
 node scripts/verify-brand.mjs
 npm run evidence:gallery
 ```
