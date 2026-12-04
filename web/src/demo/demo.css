@@ -65,6 +65,7 @@
 /* Tutorial and the learner's camera: side by side once the camera is on and there is room. */
 .dm-practice { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; min-width: 0; }
 @media (min-width: 1280px) { .dm-practice.is-live { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.dm-practice.is-live .dm-learn__player { margin-inline:0; }
 .dm-learn__side { position: sticky; top: calc(var(--header-h) + 64px); max-height: calc(100vh - var(--header-h) - 88px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
 .dm-side__head { display: flex; align-items: baseline; justify-content: space-between; padding: var(--space-4) var(--space-4) var(--space-2); }

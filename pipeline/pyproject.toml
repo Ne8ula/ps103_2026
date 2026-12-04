@@ -20,6 +20,7 @@ dependencies = [
   "rank-bm25",
   "fastembed",
   "fastapi",
+  "httpx",
   "uvicorn[standard]",
   "python-multipart",
 ]

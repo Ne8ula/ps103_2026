@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
 from ..learner import SessionStore, UnknownSession, hand_context
+from ..learner.action_check import ActionCheck, ActionResult, check_action
 from ..learner.context import load_steps
 from ..learner.store import SessionFull, UnknownSegment
 from ..project import Project
@@ -44,6 +45,15 @@ def learner_router(get_project) -> APIRouter:
     @router.post("", response_model=Session, status_code=201, summary="Start a camera session")
     def create(body: SessionCreate, s: SessionStore = Depends(store)):
         return s.create(body.aspect)
+
+    @router.post("/check-action", response_model=ActionResult, summary="Compare practice with the expert demonstration")
+    def compare(body: ActionCheck, project: Project = Depends(get_project)):
+        try:
+            return check_action(body)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        except RuntimeError as exc:
+            raise HTTPException(503, str(exc)) from exc
 
     @router.get("/{session_id}", response_model=Session)
     def get(session_id: str, s: SessionStore = Depends(store)):

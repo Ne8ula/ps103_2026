@@ -44,7 +44,7 @@ Run `npm test` and `npm run build`. With `npm run dev` running on 5180, `npm run
 
 ## Learner prototype
 
-In Bench, choose **Your hands → Turn camera on** to practice alongside the tutorial. The mirrored preview draws your hand movements and can pause playback at the end of each task. In the public demo, tracking stays in the browser. With the Python service and a live chat model, **Ask about this task** can use a description of the hand positions captured during practice. Open **What the assistant sees about your hands** to inspect or delete the session. [Learner camera setup and API](pipeline/LEARNER_VISION.md)
+In Bench, choose **Your camera → Turn camera on** to practice alongside the expert. The guide pauses before the next step. Connected Studio compares four practice stills with four frames of the edited demonstration using Ollama on the Studio host. One visible working hand is sufficient when the action and result are clear. A match resumes the guide. Use **Retry check** for another attempt, or **Override → Move to next step** to continue manually. The public demo supports the overlay and manual advance. Open **Hand data** to inspect or delete the landmark session. [Learner camera setup and API](pipeline/LEARNER_VISION.md)
 
 In Bench, select a task and open **Ask about this task**. The video pauses where you opened the chat. The public demo uses the selected task’s instructions, completion check, expert answers, and relevant recorded questions. For example, the drilling task covers bit sizes, and the cleanup task explains why to vacuum. **Watch at** replays a cited action in that task. [Chatbot evaluation and API](https://github.com/Ne8ula/ps103_2026/pull/2)
 

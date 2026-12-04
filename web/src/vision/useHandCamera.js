@@ -21,7 +21,7 @@ export function useHandCamera(projectId, task, paused = false) {
   hold.current = paused;
   const [phase, setPhase] = useState('off');           // off | starting | on
   const [error, setError] = useState(null);
-  const [live, setLive] = useState({ hands: 0, seconds: 0, fps: 0 });
+  const [handCount, setHandCount] = useState(0);
   const [server, setServer] = useState({ online: true, sent: 0 });
   const log = poseLog(projectId);
   log.onStatus = setServer;
@@ -41,6 +41,7 @@ export function useHandCamera(projectId, task, paused = false) {
     if (video.current) video.current.srcObject = null;
     canvas.current?.getContext('2d').clearRect(0, 0, canvas.current.width, canvas.current.height);
     setPhase('off');
+    setHandCount(0);
     log.flush();
   }, [log]);
 
@@ -50,23 +51,23 @@ export function useHandCamera(projectId, task, paused = false) {
     setPhase('starting');
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser cannot open the camera here. Use localhost or https.');
-      const media = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false });
+      const facingMode = window.matchMedia('(pointer: coarse)').matches ? 'environment' : 'user';
+      const media = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: {ideal:facingMode} }, audio: false });
       if (attempt !== generation.current) { media.getTracks().forEach(t => t.stop()); return; }
       log.stream = stream.current = media;
       const v = video.current;
       v.srcObject = stream.current;
       await v.play();
       if (attempt !== generation.current) return;
-      const times = [];                                   // of recent results, for the frame rate shown
       const onHands = (hands, capturedAt) => {
+        if (canvas.current.width !== v.videoWidth || canvas.current.height !== v.videoHeight) {
+          canvas.current.width = v.videoWidth;
+          canvas.current.height = v.videoHeight;
+        }
         drawHands(canvas.current, hands);
         if (!hold.current) log.add(hands, capturedAt);
         log.publish({ time: capturedAt, stepId: step.current.step_id, recording: !hold.current, hands });
-        times.push(capturedAt);
-        while (times.length > 1 && capturedAt - times[0] > 2000) times.shift();
-        const attempt = log.current();
-        setLive({ hands: hands.length, seconds: attempt ? (performance.now() - attempt.startedAt) / 1000 : 0,
-          fps: times.length > 1 ? ((times.length - 1) * 1000) / (capturedAt - times[0]) : 0 });
+        setHandCount(hands.length);
       };
       const created = await createHandTracker({ onHands, onError: (message) => {
         if (attempt !== generation.current) return;
@@ -107,5 +108,5 @@ export function useHandCamera(projectId, task, paused = false) {
 
   useEffect(() => stop, [stop]);
 
-  return { video, canvas, phase, error, live, server, start, stop, restartStep, log };
+  return { video, canvas, phase, error, handCount, server, start, stop, restartStep, log };
 }

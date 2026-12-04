@@ -8,7 +8,13 @@ The learner side has two parts. This one is **vision**: the learner practises in
 2. Each time the learner starts a step, forward or back, a new **attempt** begins. In the sample course a Bench step is a *main task* made of several tutorial steps: the attempt records the task and its member steps, so asking about any of them returns it. Hand landmarks (15 per second) are sent to the API about once a second. Earlier attempts are kept, so going back to a step does not lose anything. Steps merely clicked through (under 1.5 s) are not recorded.
 3. When the learner asks a question in the Bench chat panel, the question carries the camera session and the server builds the **hand context** for the step they are on. Recording pauses while the chat is open, so typing is not described as practice. The server turns the landmarks into text with our GestLLM-style features (`tutorialgen/gesture`).
 
-**Video never leaves the browser.** Only landmarks are stored, under `<project>/learner/` (gitignored), and the learner can delete them from the panel.
+The browser keeps the continuous camera stream on device. The API stores hand landmarks under `<project>/learner/` (gitignored). Learners can delete them in **Hand data**.
+
+### Checking the repair action
+
+At the end of a task, the guide pauses. Connected Studio sends a JPEG with four chronological expert frames and four recent learner frames to `POST /projects/{id}/learner/sessions/check-action`. The expert frames follow the chapter's retained clips, cuts and speeds. The service compares the component, action and visible result with the host's Ollama vision model. A clear match starts the next task. An unclear view leaves the guide paused for **Retry check** or **Override**. One working hand can be enough. The check cannot establish hidden conditions such as screw torque.
+
+Run Ollama on the Studio host with `qwen3-vl:8b-instruct` installed, then run `npm run studio`. Set `BENCHMATE_VISION_MODEL` to use another installed vision model. This model is independent of the chat model. BenchMate processes comparison stills in memory. In the static public demo, **Override → Move to next step** works without the service.
 
 ## Asking With Hand Data
 
@@ -55,7 +61,7 @@ GET /api/tutorialgen/projects/{id}/learner/sessions/{session_id}/live?seconds=2
 
 `seconds` is 0 to 30. `session_id` comes from `learnerHands.sessionId(projectId)` in the learner's browser. (Without the web app's proxy the path starts at `/projects`.)
 
-In both, `landmarks` are MediaPipe's, normalized to the **unmirrored** camera image: draw at `1 - x` over a mirrored preview. Video is never sent; only the page that owns the camera can show it. The API has no accounts of its own, so anyone who has the session id and can reach the server can read the session.
+In both, `landmarks` are MediaPipe's, normalized to the **unmirrored** camera image: draw at `1 - x` over a mirrored preview. The live endpoint serves landmarks. The API has no accounts of its own, so anyone who has the session id and can reach the server can read the session.
 
 ## What Changes In `chat.py` With A Hand Session
 

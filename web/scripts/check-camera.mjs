@@ -43,7 +43,7 @@ await page.evaluate(async (pid) => {                       // what another front
 }, PID);
 const t0 = Date.now();
 await page.getByRole('button', { name: 'Turn camera on' }).click();
-await page.getByText(/hands? in view|Bring your hands into view/).waitFor({ timeout: 90000 });
+await page.locator('.vx__tracking').waitFor({ timeout: 90000 });
 const trackerLoadMs = Date.now() - t0;
 await page.getByText(/\d hands? in view/).waitFor({ timeout: 30000 });
 await page.waitForTimeout(7000);
@@ -59,22 +59,48 @@ const sessionId = await page.evaluate((p) => sessionStorage.getItem(`benchmate-h
 const live = (await get(`/learner/sessions/${sessionId}/live?seconds=2`)).body;
 const subscriber = await page.evaluate(() => ({ ...window.seen, stream: window.hasStream() }));
 
-const goTo = async (n) => { await page.locator('.dm-strip__seg').nth(n - 1).click(); await page.waitForTimeout(5000); };
+async function equalFrames(width) {
+  await page.setViewportSize({width,height:900});
+  const expert=await page.locator('.dm-edited-video video').boundingBox();
+  const camera=await page.locator('.vx__stage').boundingBox();
+  return Math.abs(expert.width-camera.width)<1 && Math.abs(expert.height-camera.height)<1
+    && Math.abs(camera.width/camera.height-16/9)<.01 && (width<1280 || Math.abs(expert.y-camera.y)<1);
+}
+const mobileFrames=await equalFrames(390), desktopFrames=await equalFrames(1440);
+const confirm=page.getByRole('dialog',{name:'Confirm step override'});
+const goTo = async (n) => {
+  await page.locator('.dm-strip__seg').nth(n-1).click();
+  if(await confirm.isVisible()) await confirm.getByRole('button',{name:/Move to/}).click();
+  await page.waitForTimeout(5000);
+};
 const slider = page.getByRole('slider', { name: 'Guide playback position' });
 await goTo(2);
 const end = Number(await slider.inputValue());             // task 2 starts where task 1 ends (guide time)
 await goTo(3);
 await goTo(1);                                             // the learner goes back to task 1
 
-// With the camera on, playback stops once at the end of a task; pressing play again carries on.
+// Drive the two model verdicts deterministically. The real media and frame extraction still run.
+const sheets=[];
+await page.route('**/learner/sessions/check-action',async route=>{
+  sheets.push(route.request().postDataJSON());
+  await route.fulfill({json:sheets.length===1
+    ? {status:'unconfirmed',observation:'The part is obscured.'}
+    : {status:'matched',observation:'The cover was lifted.'}});
+});
 const player = '.dm-learn__player video';
 const state = () => page.evaluate((sel) => ({ paused: document.querySelector(sel).paused, guide: +document.querySelector('.dm-edited-seek').value, task: document.querySelector('.dm-learn__player ~ * .bm-badge')?.textContent }), player);
 await page.evaluate((sel) => { document.querySelector(sel).muted = true; }, player);
 await slider.fill(String(Math.round((end - 1.5) * 20) / 20));
 await page.getByRole('button', { name: 'Play guide' }).click();
 await page.waitForTimeout(4000);
+await page.getByText('The part is obscured.').waitFor();
 const atEnd = await state();
-await page.getByRole('button', { name: 'Play guide' }).click();
+await page.getByRole('button',{name:'Override',exact:true}).click();
+await confirm.getByRole('button',{name:'Stay on this step'}).click();
+const stayed=(await state()).paused && await page.locator('.dm-strip__seg').first().getAttribute('aria-pressed')==='true';
+// Cancellation leaves the failed result visible. A fresh retry can advance.
+await page.getByRole('button',{name:'Retry check'}).click();
+await page.waitForFunction(()=>document.querySelectorAll('.dm-strip__seg')[1].getAttribute('aria-pressed')==='true');
 await page.waitForTimeout(2500);
 const resumed = await state();
 await page.getByRole('button', { name: 'Pause', exact: true }).click();
@@ -130,6 +156,9 @@ const checks = {
   'a front end can pull the newest poses over HTTP': live?.frames?.length > 5 && live.frames.some((f) => f.hands[0]?.landmarks.length === 21),
   'hand poses reach the server, per task attempt': attempts('s01') >= 2 && tasks.length >= 2 && session.segments[0].members.length > 1,
   'the tutorial pauses at the end of a task, then carries on': atEnd.paused && Math.abs(atEnd.guide - end) < 0.2 && !resumed.paused && resumed.guide > end,
+  'cancelled override stays on task': stayed,
+  'checks include both image sequences and the current task': sheets.length===2 && sheets.every(s=>s.sheet.length>5000 && s.task && s.expected_result),
+  'camera and guide have equal desktop and mobile frames': mobileFrames && desktopFrames,
   'the panel shows what the assistant sees': contextText.includes('LEARNER HAND DATA') && contextText.includes('Task: '),
   'the chat panel sends the hand data and says so': asked.hand_session === sessionId && ['good', 'partial'].includes(reply.hand_data) && reply.from_hands === true && answerShown.includes('From your camera'),
   'recording pauses while the learner asks': whileAsking === false && afterAsking === true,
