@@ -1,5 +1,5 @@
 import { RotateCcw } from 'lucide-react';
-import { Button, Badge, Disclosure } from '../../ui';
+import { Button, Disclosure } from '../../ui';
 import { StepNumber } from './StepNumber.jsx';
 import { SafetyList } from './SafetyList.jsx';
 import { StepOutline } from './StepOutline.jsx';
@@ -8,7 +8,10 @@ import { safetyFor, srcToTut } from '../lib/steps.js';
 
 /** Outline items for a step: its on-screen moments, or its written sub-steps when it has none. */
 export function outlineFor(D, index, step) {
-  if (step.substeps?.length) return step.substeps.map((x) => ({ key: x.start, label: x.caption, t: srcToTut(D, index, x.start) }));
+  if (step.substeps?.length) return step.substeps.map((x,i) => {
+    const visible=D.kept[index]?.some(([a,b])=>a<x.end&&b>x.start);
+    return {key:i,label:x.caption,t:visible?srcToTut(D,index,x.start):null,end:visible?srcToTut(D,index,x.end):null};
+  });
   return (step.details || []).map((d) => ({ key: d, label: d, t: null }));
 }
 
@@ -16,12 +19,14 @@ export function outlineFor(D, index, step) {
  * A trainee's view of one step: title, safety, an outline of moments, what you need. Everything else is folded.
  * now: current tutorial time (highlights the moment playing).
  */
-export function StepDetail({ D, index, step, now, playAt }) {
+export function StepDetail({ D, index, step, now, playAt, children }) {
   const o = D.offsets[index];
   const outline = outlineFor(D, index, step);
-  const active = outline.reduce((a, x, i) => (x.t != null && now >= x.t && o && now < o.end ? i : a), -1);
-  const need = [...step.tools, ...step.materials];
+  const active = outline.findIndex(x=>x.t!=null&&now>=x.t&&now<x.end);
   const added = step.user_supplied.map(cleanSupplied);
+  const method=[...new Set([step.instruction,...step.details])].filter(line=>line&&!added.includes(line));
+  const groups=[['Tools',step.tools],['Materials',step.materials],['Instructions',method],
+    ['Completion check',[step.expected_result].filter(Boolean)],['Expert notes',added]].filter(([,rows])=>rows.length);
 
   return (
     <article className="dm-detail" aria-labelledby="dm-step-title">
@@ -32,17 +37,18 @@ export function StepDetail({ D, index, step, now, playAt }) {
       </header>
 
       <SafetyList items={safetyFor(D, step)} />
-      <StepOutline items={outline} active={active} onPlay={playAt} />
-      {need.length > 0 && <p className="dm-need"><span>You'll need:</span> {need.join(', ')}</p>}
+      <div className="dm-study-sheet">
+        {children}
+        {outline.length>0&&<section className="dm-task-actions" aria-label="Actions in this task">
+        <h3>Actions in this task</h3><StepOutline items={outline} active={active} onPlay={playAt} />
+        </section>}
+      </div>
 
-      <Disclosure summary="Details">
-        <div className="dm-stack">
-          <p>{step.instruction}</p>
-          {step.substeps?.length > 0 && step.details?.length > 0 && <ul className="dm-plainlist">{step.details.map((d) => <li key={d}>{d}</li>)}</ul>}
-          {step.expected_result && <p><b>Done when:</b> {step.expected_result}</p>}
-          {added.length > 0 && <p><b>Added in review:</b> {added.join(' ')} <Badge tone="neutral">Sample data</Badge></p>}
-        </div>
-      </Disclosure>
+      {groups.length>0&&<Disclosure summary="Details">
+        <dl className="dm-task-facts">{groups.map(([label,rows])=><div key={label}>
+          <dt>{label}</dt><dd>{rows.length===1?rows[0]:<ul>{rows.map((r,i)=><li key={i}>{r}</li>)}</ul>}</dd>
+        </div>)}</dl>
+      </Disclosure>}
     </article>
   );
 }

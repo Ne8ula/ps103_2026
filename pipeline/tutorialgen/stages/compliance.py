@@ -16,6 +16,17 @@ refine/steps.json + inputs/documents -> compliance/index/ (chunks.json, embeddin
    sentences. It returns typed findings citing (chunk, sentence ids); the code checks the ids and
    derives the verbatim quotes (rag.notes.validate_findings).
 
+4. Scope (``compliance_scope``, before the per-step calls): what the documents are for against what
+   the video does, read with the expert's answers (inputs/answers.json): whether they bind this video
+   at all, and per step full / partial / other_case / silent. The per-step prompt gets that line and
+   the expert's answers; a learner-facing ``scope`` note says what does not carry over.
+5. Review (rag.judge): code-level rules on every note: scope gates, conflicts need two comparable
+   values, critical needs a cited requirement, a procedure step's note belongs to the video steps it
+   was matched to, repeats go. Every change is logged in ``reviewed``.
+6. Support (rag.support, ``compliance_support``, one call per surviving note): is what the note says
+   true according to the chunks it cites and the video step? Unsupported notes are dropped, partly
+   supported ones rewritten to what holds (or dropped); logged in ``reviewed`` as ``support: ...``.
+
 A step with no surviving note is marked ``no_relevant_guidance``.
 """
 
@@ -28,20 +39,26 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from ..answers import load_answers, load_questions
 from ..llm import LLMRequest, fake_handler
 from ..prompts import load_prompt
 from ..rag import (
     DocSource, EmbeddingSettings, Hit, HybridRetriever, Index, load_or_build_index, make_embedder, procedure_query,
     step_query,
 )
+from ..rag.judge import review_all
+from ..rag.support import check_support
 from ..rag.notes import (
-    ProcedureCoverageOutput, SentenceRef, Shown, SopProcedureOutput, SopStepCoverage, SopStepDraft, StepFinding,
-    StepFindingsOutput, chunk_sentences, format_chunk, resolve_citations, validate_findings,
+    ProcedureCoverageOutput, ScopeOutput, SentenceRef, Shown, SopProcedureOutput, SopStepCoverage, SopStepDraft,
+    StepApplicability, StepFinding, StepFindingsOutput, SupportOutput, chunk_sentences, format_chunk, resolve_citations,
+    validate_findings,
 )
 from ..rag.rerank import DEFAULT_RERANK_MODEL, CrossEncoderReranker
 from ..rag.retrieve import Facet, expand_neighbours, step_facets
 from ..rag.text import numbers, tokenize
-from ..schemas.compliance import ComplianceNote, ComplianceReport, DocChunk, SopProcedureStep, StepCompliance
+from ..schemas.compliance import (
+    ComplianceNote, ComplianceReport, DocChunk, DocumentScope, SopProcedureStep, StepCompliance,
+)
 from ..schemas.steps import Step, StepList
 from . import StageContext
 
@@ -67,6 +84,13 @@ class ComplianceSettings(BaseModel):
     rerank_candidates: int = 30          # fused candidates the cross-encoder re-orders
     neighbours: int = 2                  # max same-section neighbour chunks added per step (0 = off)
     skip_references: bool = True         # never retrieve bibliography / reference-list chunks
+    # Judgment (see rag.judge and eval/rag_eval.py review for the measured effect)
+    use_expert_answers: bool = True      # show inputs/answers.json to the scope and per-step calls
+    scope_check: bool = True             # compliance_scope: does each document apply to this video, per step
+    scope_chunks: int = 4                # document passages about scope/purpose shown to the scope call
+    review: bool = True                  # code-level rules on the notes (rag.judge.review_notes)
+    support_check: bool = False          # entailment check per note (rag.support); off: with qwen2.5 14B it drops no
+                                         # unsupported note and its revisions add errors (eval/results/rag/SUPPORT.md)
 
 
 # ---- retrieval -------------------------------------------------------------------------------
@@ -171,6 +195,14 @@ def run(ctx: StageContext) -> None:
             global_notes = check_coverage(ctx, steps, sop, title, all_steps_text, dropped)
     by_chunk = {c.id: c for c in r.index.chunks}
 
+    answers_text, answer_ids = expert_answers(ctx) if s.use_expert_answers else ("none", [])
+    scope: DocumentScope | None = None
+    applies: dict[str, StepApplicability] = {}
+    scope_note: ComplianceNote | None = None
+    if s.scope_check and steps:
+        scope, applies, scope_note = check_scope(ctx, steps, r.index.chunks, sop, title, answers_text, answer_ids,
+                                                 s.scope_chunks, all_steps_text, dropped)
+
     step_prompt = load_prompt("compliance_step")
     results = []
     for st, hits in zip(steps, hits_per_step):
@@ -190,9 +222,11 @@ def run(ctx: StageContext) -> None:
                     details="; ".join(st.details) or "none", tools=", ".join(st.tools) or "none",
                     materials=", ".join(st.materials) or "none", cautions="; ".join(st.cautions) or "none",
                     start=st.start, end=st.end, other_steps=others, procedure_title=title or "none found",
+                    applies=applies_line(applies.get(st.id), scope), answers=answers_text,
                     procedure=format_procedure(sop, st.id), chunks="\n\n".join(format_chunk(h.chunk) for h in hits) or "none"),
                 context={"step": step_context(st), "chunks": [chunk_record(h.chunk) for h in hits],
-                         "procedure": procedure_context(sop, st.id)},
+                         "procedure": procedure_context(sop, st.id),
+                         "applies": applies[st.id].applies if st.id in applies else None},
                 prompt_version=step_prompt.version,
             )
             out, key = ctx.llm.call(req)
@@ -202,15 +236,42 @@ def run(ctx: StageContext) -> None:
             stats["invalid_citations"] += checked.invalid_citations
         results.append(StepCompliance(
             step_id=st.id, notes=notes, no_relevant_guidance=not notes,
+            applies=applies[st.id].applies if st.id in applies else None,
+            applies_reason=applies[st.id].reason if st.id in applies else None,
             retrieved_chunk_ids=[h.chunk.id for h in hits], query=step_query(st),
             context_chunk_ids=list(shown.chunks), sop_step_ids=[p.id for p in sop if st.id in p.video_step_ids]))
 
+    reviewed: list[str] = []
+    if s.review:
+        texts = {st.id: step_text(st) for st in steps}
+        verdicts = {k: a.applies for k, a in applies.items()} or None
+        binding = scope.binding if scope else None
+        per_step, global_notes, reviewed = review_all([res.notes for res in results], global_notes, texts, verdicts,
+                                                      binding, sop)
+        for res, notes in zip(results, per_step):
+            res.notes, res.no_relevant_guidance = notes, not notes
+    if s.support_check:
+        shown_steps = {st.id: f"{st.id}. {step_text(st)}" for st in steps}
+        sup = check_support(ctx.llm, [n for res in results for n in res.notes] + global_notes, by_chunk, shown_steps,
+                            "\n".join(shown_steps.values()))
+        kept = {n.id: n for n in sup.notes}
+        for res in results:
+            res.notes = [kept[n.id] for n in res.notes if n.id in kept]
+            res.no_relevant_guidance = not res.notes
+        global_notes = [kept[n.id] for n in global_notes if n.id in kept]
+        reviewed += [f"support: {c}" for c in sup.changes]
+    if scope_note is not None:
+        global_notes = [scope_note] + global_notes
+
     for msg in dropped:
         ctx.log.warning("dropped: %s", msg)
+    for msg in reviewed:
+        ctx.log.info("reviewed: %s", msg)
     ctx.project.write(REPORT, ComplianceReport(
         documents=r.index.doc_index.documents, steps=results, global_notes=global_notes,
         embedding_model=r.index.doc_index.embedding_model, dropped=dropped, sop_procedure=sop,
-        sop_procedure_title=title, procedure_chunk_ids=[c.id for c in proc_chunks], citation_stats=stats))
+        sop_procedure_title=title, procedure_chunk_ids=[c.id for c in proc_chunks], citation_stats=stats,
+        scope=scope, reviewed=reviewed))
     n_notes = sum(len(x.notes) for x in results)
     ctx.log.info("%d step notes, %d global notes, %d SOP procedure steps, %d steps without guidance, %d drops",
                  n_notes, len(global_notes), len(sop), sum(x.no_relevant_guidance for x in results), len(dropped))
@@ -285,7 +346,95 @@ def check_coverage(ctx: StageContext, steps: list[Step], sop: list[SopProcedureS
     return notes
 
 
+def expert_answers(ctx: StageContext) -> tuple[str, list[str]]:
+    """The expert's answers as prompt lines ("q001 Q: ... A: ...") and their question ids."""
+    answers = load_answers(ctx.project).answers
+    if not answers:
+        return "none", []
+    qs = load_questions(ctx.project)
+    asked = {q.id: q.text for q in qs.questions} if qs else {}
+    lines = [f"- {a.question_id}: Q: {asked.get(a.question_id, '(question text unavailable)')}\n  A: {a.text}"
+             for a in sorted(answers, key=lambda a: a.question_id)]
+    return "\n".join(lines), sorted(a.question_id for a in answers)
+
+
+_SCOPE_WORDS = re.compile(r"\b(scope|purpose|intent|applicab\w*|applies|intended|when to use|introduction|overview|"
+                          r"about this|what is)\b", re.I)
+
+
+def scope_passages(chunks: list[DocChunk], limit: int) -> list[DocChunk]:
+    """The first chunk of each document, then chunks whose section or heading path is about scope or
+    purpose, in document order, at most ``limit``."""
+    first = {}
+    for c in chunks:
+        first.setdefault(c.doc_id, c)
+    picked = list(first.values())
+    for c in chunks:
+        if len(picked) >= limit:
+            break
+        if c not in picked and _SCOPE_WORDS.search(f"{c.section or ''} {c.context or ''}"):
+            picked.append(c)
+    return picked[:max(limit, len(first))]
+
+
+def check_scope(ctx: StageContext, steps: list[Step], chunks: list[DocChunk], sop: list[SopProcedureStep],
+                title: str | None, answers_text: str, answer_ids: list[str], limit: int, all_steps_text: str,
+                dropped: list[str]) -> tuple[DocumentScope | None, dict[str, StepApplicability], ComplianceNote | None]:
+    prompt = load_prompt("compliance_scope")
+    passages = scope_passages(chunks, limit)
+    shown = Shown()
+    for c in passages:
+        shown.add(c)
+    req = LLMRequest(
+        task="compliance_scope", system=prompt.system, schema=ScopeOutput,
+        user=prompt.render(steps="\n".join(f"{st.id}. {st.title}: {st.instruction}" for st in steps),
+                           answers=answers_text, chunks="\n\n".join(format_chunk(c) for c in passages) or "none",
+                           procedure_title=title or "none found", procedure=format_procedure_coverage(sop)),
+        context={"steps": [step_context(st) for st in steps], "chunks": [chunk_record(c) for c in passages],
+                 "procedure": procedure_context(sop, None), "answers": answers_text},
+        prompt_version=prompt.version,
+    )
+    out, key = ctx.llm.call(req)
+    res = resolve_citations(out.citations, shown)
+    dropped += [f"scope: {e}" for e in res.errors]
+    ids = {st.id for st in steps}
+    applies = {a.step_id: a for a in out.steps if a.step_id in ids}
+    for st in steps:
+        if st.id not in applies:
+            dropped.append(f"scope: no applicability for {st.id}; left unchecked")
+    scope = DocumentScope(document_scope=out.document_scope.strip(), video_case=out.video_case.strip(),
+                          relation=out.relation, binding=out.binding, citations=res.citations,
+                          expert_answers_used=[a for a in out.expert_answers_used if a in answer_ids])
+    note = None
+    text = (out.learner_note or "").strip()
+    if out.relation != "same" and text and res.citations:
+        grounded = numbers(all_steps_text) | numbers(answers_text) | numbers(" ".join(res.sentences))
+        if invented := numbers(text) - grounded:
+            dropped.append(f"scope note: numbers {sorted(invented)} not grounded; note dropped")
+        else:
+            note = ComplianceNote(id="c-scope-1", step_id=None, kind="scope", severity="info", text=text,
+                                  citations=res.citations, llm_call=key)
+    return scope, applies, note
+
+
+def applies_line(a: StepApplicability | None, scope: DocumentScope | None) -> str:
+    if a is None:
+        return "not checked"
+    line = f"{a.applies} ({a.reason})"
+    if scope is not None and not scope.binding:
+        line += ("; the documents do not bind this video's audience or case, so nothing here is a conflict or critical. "
+                 f"The documents cover: {scope.document_scope} This video: {scope.video_case}")
+    return line
+
+
 # ---- prompt building --------------------------------------------------------------------------
+
+
+def format_procedure_coverage(sop: list[SopProcedureStep]) -> str:
+    if not sop:
+        return "none found in the documents"
+    return "\n".join(f"{p.id} {p.action} -> video steps: {', '.join(p.video_step_ids) or 'none'}" for p in sop)
+
 
 
 def format_procedure(sop: list[SopProcedureStep], step_id: str | None) -> str:
@@ -314,6 +463,7 @@ def chunk_record(c: DocChunk) -> dict:
 
 def procedure_context(sop: list[SopProcedureStep], step_id: str | None) -> list[dict]:
     return [{"id": p.id, "action": p.action, "mandatory": p.mandatory, "matched": bool(step_id and step_id in p.video_step_ids),
+             "video_step_ids": list(p.video_step_ids),
              "refs": [{"chunk_id": c.chunk_id, "sentence_ids": c.sentence_ids, "text": c.quote} for c in p.citations]}
             for p in sop]
 
@@ -422,3 +572,38 @@ def _fake_coverage(req: LLMRequest) -> ProcedureCoverageOutput:
                 severity="critical" if p["mandatory"] else "warning",
                 text=f"[fake LLM] Placeholder: the document lists a step the video may not show: {p['action']}"))
     return ProcedureCoverageOutput(coverage=out)
+
+
+_NOT_APPLY = re.compile(r"\b(only applies to|does not apply|doesn't apply|not the stock|instead of the|replaces)\b", re.I)
+
+
+@fake_handler("compliance_support")
+def _fake_support(req: LLMRequest) -> SupportOutput:
+    """Every note holds; its citations stay as they are."""
+    return SupportOutput(claims=[], verdict="supported", revised_text=None,
+                         support=[SentenceRef(chunk_id=c["chunk_id"], sentence_ids=c["sentence_ids"])
+                                  for c in req.context["cited"] if c["sentence_ids"]])
+
+
+@fake_handler("compliance_scope")
+def _fake_scope(req: LLMRequest) -> ScopeOutput:
+    """Matched procedure steps -> full, else silent. An expert answer saying the documents only apply
+    to another case turns matched steps that share its words into other_case."""
+    steps, chunks = req.context["steps"], req.context["chunks"]
+    matched = {sid for p in req.context["procedure"] for sid in p.get("video_step_ids", [])}
+    answers = req.context.get("answers") or ""
+    other = [line for line in answers.split("\n") if _NOT_APPLY.search(line)]
+    other_words = set(tokenize(" ".join(other)))
+    out = []
+    for st in steps:
+        words = set(tokenize(f"{st['title']} {st['instruction']} {' '.join(st['tools'])}"))
+        if st["id"] in matched and other and len(words & other_words) >= 2:
+            out.append(StepApplicability(step_id=st["id"], applies="other_case", reason="[fake LLM] an expert answer says the documents cover another case"))
+        else:
+            out.append(StepApplicability(step_id=st["id"], applies="full" if st["id"] in matched else "silent",
+                                         reason="[fake LLM] procedure coverage"))
+    cites = [SentenceRef(chunk_id=chunks[0]["id"], sentence_ids=[1])] if chunks and chunks[0]["sentences"] else []
+    return ScopeOutput(document_scope="[fake LLM] the uploaded documents", citations=cites,
+                       video_case="[fake LLM] the video's task", relation="partly" if other else "same", binding=True,
+                       expert_answers_used=[], steps=out,
+                       learner_note="[fake LLM] The documents describe another case; check which values carry over." if other else None)

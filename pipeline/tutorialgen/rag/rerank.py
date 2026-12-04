@@ -22,8 +22,10 @@ DEFAULT_RERANK_MODEL = "Xenova/ms-marco-MiniLM-L-6-v2"
 
 
 class CrossEncoderReranker:
-    def __init__(self, model: str = DEFAULT_RERANK_MODEL, threads: int | None = 4, cache_dir: str | None = None):
+    def __init__(self, model: str = DEFAULT_RERANK_MODEL, threads: int | None = 4, cache_dir: str | None = None,
+                 headers: str = "section"):
         self.model_name = model
+        self.headers = headers
         self.threads = threads
         self.cache_dir = Path(cache_dir) if cache_dir else MODELS_DIR / "fastembed"
         self._model = None
@@ -45,7 +47,7 @@ class CrossEncoderReranker:
 
     def rerank(self, query: str, hits: list[Hit]) -> list[Hit]:
         """Hits re-ordered by cross-encoder score (stable for ties); ``score`` becomes that score."""
-        s = self.scores(query, [embed_text(h.chunk) for h in hits])
+        s = self.scores(query, [embed_text(h.chunk, self.headers) for h in hits])
         order = np.argsort(-s, kind="stable")
         out = []
         for i in order:

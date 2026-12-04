@@ -1,0 +1,464 @@
+# DRAFT labels, 3 Dec 2026, not yet reviewed: notes of the Gemini re-runs with the current code
+# (eval/.cache/llm-runs/*.gemini-after2, gemini-3-flash-preview). Same format and verdicts as support.yaml:
+# is what the note says true according to the documents and the video step? Extra flags:
+#   redundant: true    the point is already made by another note or by the step
+#   useful: false      true, but gives the learner nothing to do or know for this step
+#   kind_ok: false     right content, wrong kind or severity (e.g. an optional tip as requirement/warning)
+#   uncertain: true    the labeller could not settle it from the documents, answers and transcript; review
+#   scored: false      scope notes, not counted (as in the earlier per-note counts)
+# After review, move the items into support.yaml to score the entailment check on them too.
+items:
+- run: x1c-wiper-mod-livestream-a21371.gemini-after2
+  verdict: correct
+  reason: the SOP says power off, then remove the glass cover; s01 removes the cover and the video only powers off
+    in s02
+  note:
+    id: c-s01-1
+    step_id: s01
+    kind: requirement
+    severity: warning
+    text: Before removing the top glass cover, ensure the printer is powered off.
+    sop_value: Power off the printer
+    video_value: null
+    citations:
+    - chunk_id: d01:1
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 4
+      quote: Power off the printer.
+    - chunk_id: d01:1
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 7
+      quote: Power off the printer and remove the top glass cover.
+- run: x1c-wiper-mod-livestream-a21371.gemini-after2
+  verdict: correct
+  reason: the SOP's move-out-of-the-chip-chute sentence; the step says 'to the back or side' (gold s02 note)
+  note:
+    id: c-s02-1
+    step_id: s02
+    kind: requirement
+    severity: warning
+    text: Move the toolhead specifically out of the chip chute area to ensure you have the best possible access
+      to the nozzle wiper during installation.
+    sop_value: Move the tool head out of the chip chute for better access to the Nozzle Wiper
+    video_value: null
+    citations:
+    - chunk_id: d01:1
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 8
+      quote: Move the tool head out of the chip chute for better access to the Nozzle Wiper.
+- run: x1c-wiper-mod-livestream-a21371.gemini-after2
+  verdict: correct
+  useful: false
+  reason: verbatim SOP background; true for the mod too, but nothing to do with pushing the toolhead aside
+  note:
+    id: c-s02-2
+    step_id: s02
+    kind: reference
+    severity: info
+    text: The nozzle wiper is a flexible component located on the waste chute designed to clean the printer nozzles
+      before starting a print.
+    sop_value: The Nozzle Wiper is a flexible tool mounted on the edge of the waste chute to clean the nozzles before
+      printing
+    video_value: null
+    citations:
+    - chunk_id: d01:0
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 6
+      quote: The Nozzle Wiper is a flexible tool mounted on the edge of the waste chute to clean the nozzles before
+        printing.
+- run: x1c-wiper-mod-livestream-a21371.gemini-after2
+  verdict: correct
+  reason: the SOP's check-seated sentence on the step that checks the backing plate screws (as the 14B c-s12-1)
+  note:
+    id: c-s12-1
+    step_id: s12
+    kind: requirement
+    severity: warning
+    text: While noting the screw sizes, also verify that the screws are properly seated as recommended in standard
+      verification procedures.
+    sop_value: Check that the Nozzle Wiper and screws are properly seated
+    video_value: null
+    citations:
+    - chunk_id: d01:2
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 8
+      quote: Check that the Nozzle Wiper and screws are properly seated.
+- run: x1c-wiper-mod-livestream-a21371.gemini-after2
+  verdict: correct
+  redundant: true
+  reason: power off before moving the toolhead by hand (expert q003); the video already powered off in s02
+  note:
+    id: c-s18-1
+    step_id: s18
+    kind: caution
+    severity: warning
+    text: Ensure the printer is powered off before reaching inside to manually move the toolhead through the X-axis
+      sweep.
+    sop_value: Power off the printer.
+    video_value: null
+    citations:
+    - chunk_id: d01:1
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 4
+      quote: Power off the printer.
+- run: x1c-wiper-mod-livestream-a21371.gemini-after2
+  verdict: correct
+  scored: false
+  reason: stock wiper, one screw; the mod drills the frame and uses 1 M3x6 + 2 M3x8 screws (q001)
+  note:
+    id: c-scope-1
+    step_id: null
+    kind: scope
+    severity: info
+    text: The Bambu Lab manual describes replacing a factory wiper using a single screw. This modification requires
+      drilling the printer frame and using a three-screw mounting system with specific alignment and tools not covered
+      by the standard procedure.
+    sop_value: null
+    video_value: null
+    citations:
+    - chunk_id: d01:0
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 1
+      - 2
+      quote: 'Bambu Lab X1 Series: Replace Nozzle Wiper'
+    - chunk_id: d01:0
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 9
+      - 10
+      quote: ¶ When to use this guide? Replace the Nozzle Wiper when it is deformed or cracked.
+- run: x1c-wiper-mod-livestream-a21371.gemini-after2
+  verdict: not_applicable
+  uncertain: true
+  reason: 'as the 14B c-global-1: the 1-screw removal is the stock procedure. REVIEW: the mod replaces the stock
+    wiper (q001, q005), so taking it out may be a real missing step; the transcript does not show it'
+  note:
+    id: c-global-1
+    step_id: null
+    kind: missing_step
+    severity: warning
+    text: The video does not show the removal of the original nozzle wiper and its screw, which is necessary to
+      clear the frame for the new installation.
+    sop_value: null
+    video_value: null
+    citations:
+    - chunk_id: d01:2
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 2
+      quote: Remove 1 screw and remove the Nozzle Wiper.
+- run: x1c-wiper-mod-livestream-a21371.gemini-after2
+  verdict: partially_supported
+  reason: the video ends with the G-code test and does not put the cover back (true); 'important for print quality
+    and safety' is not in the SOP
+  note:
+    id: c-global-2
+    step_id: null
+    kind: missing_step
+    severity: warning
+    text: The video does not demonstrate putting the glass cover back on the printer, which is important for maintaining
+      print quality and safety.
+    sop_value: null
+    video_value: null
+    citations:
+    - chunk_id: d01:2
+      doc_name: bambu-x1-replace-nozzle-wiper.md
+      sentence_ids:
+      - 6
+      quote: Screw in 1 screw and put back the glass cover.
+- run: hand-washing-gemini-7c839f.gemini-after2
+  verdict: correct
+  reason: 'Annex: warm water for the surfactant effect; (B)(1) warm water; worded as advice'
+  note:
+    id: c-s01-1
+    step_id: s01
+    kind: requirement
+    severity: warning
+    text: Use warm water when wetting your hands to help the soap remove soil more effectively.
+    sop_value: warm water
+    video_value: null
+    citations:
+    - chunk_id: d01:622
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 10
+      quote: Soap is important for the surfactant effect in removing soil from the hands and a warm water temperature
+        is important in achieving the maximum surfactant effect of the soap.
+    - chunk_id: d01:78
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 8
+      quote: (1) Rinse under clean, running warm water;
+- run: hand-washing-gemini-7c839f.gemini-after2
+  verdict: correct
+  reason: (B)(2) the amount the manufacturer recommends
+  note:
+    id: c-s01-2
+    step_id: s01
+    kind: requirement
+    severity: warning
+    text: Apply the specific amount of soap recommended by the manufacturer for effective cleaning.
+    sop_value: amount of cleaning compound recommended by the cleaning compound manufacturer
+    video_value: null
+    citations:
+    - chunk_id: d01:78
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 9
+      quote: (2) Apply an amount of cleaning compound recommended by the cleaning compound manufacturer;
+- run: hand-washing-gemini-7c839f.gemini-after2
+  verdict: correct
+  kind_ok: false
+  reason: 'Annex: get a paper towel first, use it on the faucet; a ''consider'' tip filed as requirement/warning'
+  note:
+    id: c-s01-3
+    step_id: s01
+    kind: requirement
+    severity: warning
+    text: Consider getting a paper towel before you begin so you can use it later to turn off the faucet handles
+      without recontaminating your hands.
+    sop_value: obtaining a paper towel from its dispenser before the handwashing procedure
+    video_value: null
+    citations:
+    - chunk_id: d01:623
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 2
+      quote: This can be accomplished by obtaining a paper towel from its dispenser before the handwashing procedure,
+        then, after handwashing, using the paper towel to operate the hand sink faucet handles and restroom door
+        handles.
+- run: hand-washing-gemini-7c839f.gemini-after2
+  verdict: correct
+  reason: 'Annex: the abrasive action loosens transient microorganisms'
+  note:
+    id: c-s02-1
+    step_id: s02
+    kind: reference
+    severity: info
+    text: The abrasive action of vigorous rubbing is what loosens transient microorganisms on the skin.
+    sop_value: null
+    video_value: null
+    citations:
+    - chunk_id: d01:622
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 8
+      quote: It is the abrasive action obtained by vigorously rubbing the surfaces being cleaned that loosens the
+        transient microorganisms on the hands.
+- run: hand-washing-gemini-7c839f.gemini-after2
+  verdict: correct
+  kind_ok: false
+  reason: 'Annex: brushes are effective (''can''); optional, filed as requirement/warning'
+  note:
+    id: c-s02-2
+    step_id: s02
+    kind: requirement
+    severity: warning
+    text: Using a fingernail brush during the procedure can significantly improve the removal of microorganisms
+      from under the fingernails.
+    sop_value: single-use fingernail brushes, or designated individual fingernail brushes
+    video_value: null
+    citations:
+    - chunk_id: d01:621
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 8
+      - 9
+      quote: Fingernail brushes, if used properly, have been found to be effective tools in decontaminating this
+        area of the hand. Proper use of single-use fingernail brushes, or designated individual fingernail brushes
+        for each employee, during the handwashing procedure can achieve up to a 5-log reduction in microorganisms
+        on the hands.
+- run: hand-washing-gemini-7c839f.gemini-after2
+  verdict: correct
+  redundant: true
+  reason: (B)(4) rinse under warm water; the warm-water point is c-s01-1's again
+  note:
+    id: c-s03-1
+    step_id: s03
+    kind: requirement
+    severity: warning
+    text: Use warm water when rinsing your hands to ensure the soap is as effective as possible at removing contaminants.
+    sop_value: clean, running warm water
+    video_value: null
+    citations:
+    - chunk_id: d01:78
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 12
+      quote: (4) Thoroughly rinse under clean, running warm water;
+    - chunk_id: d01:622
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 10
+      quote: Soap is important for the surfactant effect in removing soil from the hands and a warm water temperature
+        is important in achieving the maximum surfactant effect of the soap.
+- run: hand-washing-gemini-7c839f.gemini-after2
+  verdict: correct
+  reason: '(B)(5) dry immediately; Annex: wet hands transfer bacteria more readily; the step says dry, not ''immediately'''
+  note:
+    id: c-s03-2
+    step_id: s03
+    kind: requirement
+    severity: warning
+    text: Dry your hands immediately after rinsing them; bacteria transfer more easily from wet skin to other surfaces.
+    sop_value: Immediately follow the cleaning procedure with thorough drying
+    video_value: null
+    citations:
+    - chunk_id: d01:78
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 13
+      quote: and (5) Immediately follow the cleaning procedure with thorough drying using a method as specified
+        under § 6-301.12.
+    - chunk_id: d01:926
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 7
+      quote: It is known that wet hands transfer bacteria more readily than dry hands.
+- run: hand-washing-gemini-7c839f.gemini-after2
+  verdict: correct
+  reason: 'Annex and (C): paper towel on faucet handles; the step only covers the door handle'
+  note:
+    id: c-s03-3
+    step_id: s03
+    kind: requirement
+    severity: warning
+    text: To maintain cleanliness, use a paper towel to turn off manual faucets and operate towel dispensers so
+      you do not recontaminate your hands.
+    sop_value: avoid direct hand contact with heavily contaminated environmental sources, such as manually operated
+      handwashing sink faucets, paper towel dispensers
+    video_value: null
+    citations:
+    - chunk_id: d01:623
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 1
+      quote: It is equally important to avoid recontaminating hands by avoiding direct hand contact with heavily
+        contaminated environmental sources, such as manually operated handwashing sink faucets, paper towel dispensers,
+        and rest room door handles after the handwashing procedure.
+    - chunk_id: d01:78
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 14
+      quote: (C) TO avoid recontaminating their hands or surrogate prosthetic devices, FOOD EMPLOYEES may use disposable
+        paper towels or similar clean barriers when touching surfaces such as manually operated faucet handles on
+        a HANDWASHING SINK or the handle of a restroom door.
+- run: hand-washing-gemini-7c839f.gemini-after2
+  verdict: correct
+  reason: 'Annex: not on clothing or unclean materials; the reason is implied by the source'
+  note:
+    id: c-s03-4
+    step_id: s03
+    kind: caution
+    severity: warning
+    text: Avoid drying your hands on your clothing or any other materials that might not be clean, as this can introduce
+      new germs to your hands.
+    sop_value: will not dry their hands on their clothing or other unclean materials
+    video_value: null
+    citations:
+    - chunk_id: d01:926
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 6
+      quote: Provisions must be provided for hand drying so that employees will not dry their hands on their clothing
+        or other unclean materials.
+- run: hand-washing-gemini-7c839f.gemini-after2
+  verdict: correct
+  useful: false
+  reason: Annex on hand antiseptics vs. the 5-log sanitization; true, but jargon with nothing to do
+  note:
+    id: c-s04-2
+    step_id: s04
+    kind: reference
+    severity: info
+    text: Antimicrobial hand agents, referred to as "hand antiseptics" to distinguish them from equipment sanitizers,
+      typically achieve a smaller reduction in microorganisms than the 5-log reduction required for sanitization.
+    sop_value: null
+    video_value: null
+    citations:
+    - chunk_id: d01:627
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 2
+      quote: 'In the 2005 Food Code, the use of the term "hand sanitizer" was replaced by the term "hand antiseptic"
+        to eliminate confusion with the term "sanitizer," a defined term in the Food Code, and to more closely reflect
+        the terminology used in the FDA Tentative Final Monograph for Health-Care Antiseptic Drug Products for OTC
+        Human Use, Federal Register:'
+    - chunk_id: d01:627
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 8
+      quote: Many antimicrobial hand agents typically achieve a much smaller reduction in microorganisms than the
+        5-log reduction required for "sanitization." Therefore, the effect achieved from using antimicrobial hand
+        agents is not consistent with the definition of "sanitization" in the Food Code.
+- run: hand-washing-gemini-7c839f.gemini-after2
+  verdict: correct
+  redundant: true
+  reason: true (the video does not get a towel first); repeats c-s01-3
+  note:
+    id: c-global-1
+    step_id: null
+    kind: missing_step
+    severity: warning
+    text: The video does not demonstrate obtaining a paper towel before beginning the handwashing procedure, which
+      is recommended to prevent touching the dispenser with clean hands.
+    sop_value: null
+    video_value: null
+    citations:
+    - chunk_id: d01:623
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 2
+      quote: This can be accomplished by obtaining a paper towel from its dispenser before the handwashing procedure,
+        then, after handwashing, using the paper towel to operate the hand sink faucet handles and restroom door
+        handles.
+- run: hand-washing-gemini-7c839f.gemini-after2
+  verdict: correct
+  redundant: true
+  kind_ok: false
+  reason: true (no brush); repeats c-s02-2, and a brush is optional, not a missing step
+  note:
+    id: c-global-2
+    step_id: null
+    kind: missing_step
+    severity: warning
+    text: The video omits the use of fingernail brushes during handwashing, which is recommended for a more thorough
+      reduction of microorganisms.
+    sop_value: null
+    video_value: null
+    citations:
+    - chunk_id: d01:621
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 9
+      quote: Proper use of single-use fingernail brushes, or designated individual fingernail brushes for each employee,
+        during the handwashing procedure can achieve up to a 5-log reduction in microorganisms on the hands.
+- run: hand-washing-gemini-7c839f.gemini-after2
+  verdict: partially_supported
+  redundant: true
+  reason: the video does not mention faucets (true), but s03 does say to use a paper towel on the door handle (false);
+    repeats c-s03-3
+  note:
+    id: c-global-3
+    step_id: null
+    kind: missing_step
+    severity: warning
+    text: The procedure does not mention avoiding recontamination of clean hands by avoiding direct contact with
+      faucets or door handles.
+    sop_value: null
+    video_value: null
+    citations:
+    - chunk_id: d01:622
+      doc_name: fda-food-code-2022.pdf
+      sentence_ids:
+      - 14
+      quote: It is equally important to avoid recontaminating hands by avoiding direct hand contact with heavily
+        contaminated environmental sources, such as manually operated handwashing sink faucets, paper towel dispensers,
+        and rest room door handles after the handwashing procedure.

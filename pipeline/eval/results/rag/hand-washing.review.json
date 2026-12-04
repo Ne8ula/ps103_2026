@@ -1,0 +1,201 @@
+[
+  {
+    "labels": "eval/rag/hand-washing.compliance.yaml",
+    "report": "recorded run",
+    "notes": 18,
+    "conflicts": 2,
+    "false_conflicts": 2,
+    "false_conflict_rate": 1.0,
+    "critical": 5,
+    "critical_false": 4,
+    "notes_on_other_case_steps": 0,
+    "notes_on_silent_steps": 0,
+    "inapplicable_value_hits": [
+      {
+        "about": "establishment handwashing-sink rules",
+        "note": "c-s01-3"
+      },
+      {
+        "about": "establishment handwashing-sink rules",
+        "note": "c-s02-4"
+      },
+      {
+        "about": "establishment handwashing-sink rules",
+        "note": "c-s04-1"
+      },
+      {
+        "about": "establishment handwashing-sink rules",
+        "note": "c-global-1"
+      },
+      {
+        "about": "towel provision at establishment sinks",
+        "note": "c-s03-1"
+      },
+      {
+        "about": "antiseptic drug approval rules",
+        "note": "c-s04-2"
+      },
+      {
+        "about": "washing exposed portions of the arms",
+        "note": "c-global-2"
+      }
+    ],
+    "expected_notes_found": "3/3",
+    "expected_notes_missing": [],
+    "desired_notes_found": "1/2",
+    "procedure_steps_extracted": null,
+    "procedure_ok": null,
+    "labelled": {
+      "notes": 18,
+      "unlabelled": [],
+      "verdicts": {
+        "correct": 10,
+        "partially_supported": 1,
+        "unsupported": 1,
+        "not_applicable": 6,
+        "wrong_step": 0
+      },
+      "correct_rate": 0.556,
+      "redundant": 2,
+      "severity_wrong": 3,
+      "kind_wrong": 2
+    },
+    "changes": []
+  },
+  {
+    "labels": "eval/rag/hand-washing.compliance.yaml",
+    "report": "+ review rules",
+    "notes": 18,
+    "conflicts": 0,
+    "false_conflicts": 0,
+    "false_conflict_rate": null,
+    "critical": 2,
+    "critical_false": 2,
+    "notes_on_other_case_steps": 0,
+    "notes_on_silent_steps": 0,
+    "inapplicable_value_hits": [
+      {
+        "about": "establishment handwashing-sink rules",
+        "note": "c-s01-3"
+      },
+      {
+        "about": "establishment handwashing-sink rules",
+        "note": "c-s02-4"
+      },
+      {
+        "about": "establishment handwashing-sink rules",
+        "note": "c-s04-1"
+      },
+      {
+        "about": "establishment handwashing-sink rules",
+        "note": "c-global-1"
+      },
+      {
+        "about": "towel provision at establishment sinks",
+        "note": "c-s03-1"
+      },
+      {
+        "about": "antiseptic drug approval rules",
+        "note": "c-s04-2"
+      },
+      {
+        "about": "washing exposed portions of the arms",
+        "note": "c-global-2"
+      }
+    ],
+    "expected_notes_found": "3/3",
+    "expected_notes_missing": [],
+    "desired_notes_found": "1/2",
+    "procedure_steps_extracted": null,
+    "procedure_ok": null,
+    "labelled": {
+      "notes": 18,
+      "unlabelled": [],
+      "verdicts": {
+        "correct": 10,
+        "partially_supported": 1,
+        "unsupported": 1,
+        "not_applicable": 6,
+        "wrong_step": 0
+      },
+      "correct_rate": 0.556,
+      "redundant": 2,
+      "severity_wrong": 3,
+      "kind_wrong": 2
+    },
+    "changes": [
+      "c-s03-1: conflict -> requirement (no SOP value or no video value)",
+      "c-s04-1: conflict -> requirement (no SOP value or no video value)",
+      "c-global-3: critical -> warning (not a conflict or missing step with a cited requirement)"
+    ]
+  },
+  {
+    "labels": "eval/rag/hand-washing.compliance.yaml",
+    "report": "+ review rules + gold scope",
+    "notes": 18,
+    "conflicts": 0,
+    "false_conflicts": 0,
+    "false_conflict_rate": null,
+    "critical": 0,
+    "critical_false": 0,
+    "notes_on_other_case_steps": 0,
+    "notes_on_silent_steps": 0,
+    "inapplicable_value_hits": [
+      {
+        "about": "establishment handwashing-sink rules",
+        "note": "c-s01-3"
+      },
+      {
+        "about": "establishment handwashing-sink rules",
+        "note": "c-s02-4"
+      },
+      {
+        "about": "establishment handwashing-sink rules",
+        "note": "c-s04-1"
+      },
+      {
+        "about": "establishment handwashing-sink rules",
+        "note": "c-global-1"
+      },
+      {
+        "about": "towel provision at establishment sinks",
+        "note": "c-s03-1"
+      },
+      {
+        "about": "antiseptic drug approval rules",
+        "note": "c-s04-2"
+      },
+      {
+        "about": "washing exposed portions of the arms",
+        "note": "c-global-2"
+      }
+    ],
+    "expected_notes_found": "3/3",
+    "expected_notes_missing": [],
+    "desired_notes_found": "1/2",
+    "procedure_steps_extracted": null,
+    "procedure_ok": null,
+    "labelled": {
+      "notes": 18,
+      "unlabelled": [],
+      "verdicts": {
+        "correct": 10,
+        "partially_supported": 1,
+        "unsupported": 1,
+        "not_applicable": 6,
+        "wrong_step": 0
+      },
+      "correct_rate": 0.556,
+      "redundant": 2,
+      "severity_wrong": 3,
+      "kind_wrong": 2
+    },
+    "changes": [
+      "c-s03-1: conflict/critical -> requirement/warning (the documents do not bind this video's case)",
+      "c-s04-1: conflict/critical -> requirement/warning (the documents do not bind this video's case)",
+      "c-global-1: missing_step/critical -> missing_step/warning (the documents do not bind this video's case)",
+      "c-global-2: missing_step/critical -> missing_step/warning (the documents do not bind this video's case)",
+      "c-global-3: missing_step/critical -> missing_step/warning (the documents do not bind this video's case)"
+    ]
+  }
+]

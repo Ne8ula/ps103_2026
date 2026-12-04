@@ -1,0 +1,50 @@
+{
+  "labels": "eval/rag/x1c-wiper-mod.compliance.yaml",
+  "report": "demo/capture/home/x1c-wiper-mod-livestream-a21371/compliance/compliance.json",
+  "notes": 13,
+  "conflicts": 6,
+  "false_conflicts": 6,
+  "false_conflict_rate": 1.0,
+  "critical": 2,
+  "critical_false": 2,
+  "notes_on_other_case_steps": 5,
+  "notes_on_silent_steps": 4,
+  "inapplicable_value_hits": [
+    {
+      "about": "the stock one-screw count",
+      "note": "c-s16-2"
+    },
+    {
+      "about": "the stock one-screw count",
+      "note": "c-s17-2"
+    },
+    {
+      "about": "the stock H2.0 Allen key",
+      "note": "c-s16-1"
+    },
+    {
+      "about": "the stock H2.0 Allen key",
+      "note": "c-s17-1"
+    }
+  ],
+  "expected_notes_found": "2/2",
+  "expected_notes_missing": [],
+  "desired_notes_found": "0/1",
+  "procedure_steps_extracted": 6,
+  "procedure_ok": true,
+  "labelled": {
+    "notes": 13,
+    "unlabelled": [],
+    "verdicts": {
+      "correct": 3,
+      "partially_supported": 1,
+      "unsupported": 2,
+      "not_applicable": 5,
+      "wrong_step": 2
+    },
+    "correct_rate": 0.231,
+    "redundant": 2,
+    "severity_wrong": 2,
+    "kind_wrong": 0
+  }
+}

@@ -1,0 +1,67 @@
+name: Publish BenchMate demo
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: benchmate-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_LFS_SKIP_SMUDGE: '1'
+      - name: Fetch demo media
+        run: |
+          git lfs pull --include="pipeline/demo/out/media/*,pipeline/projects/x1c-wiper-mod-livestream-a21371/draft/keyframes/*/k1.jpg" --exclude=""
+          test "$(wc -c < pipeline/demo/out/media/raw.mp4)" -gt 1000000
+          test "$(wc -c < pipeline/demo/out/media/tutorial.mp4)" -gt 1000000
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_PUBLIC_DEMO: 'true'
+          VITE_INVITED_STUDIO_URL: ${{ vars.BENCHMATE_INVITED_STUDIO_URL }}
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web/dist
+      - name: Package the invite-only server
+        env:
+          VITE_INVITED_HOST: 'true'
+        run: |
+          npm run build
+          target="$RUNNER_TEMP/benchmate-server"
+          sample=pipeline/demo/capture/home/x1c-wiper-mod-livestream-a21371
+          mkdir -p "$target/web" "$target/pipeline"
+          cp -r web/dist "$target/web/"
+          cp -r deploy "$target/"
+          cp -r pipeline/tutorialgen pipeline/pyproject.toml "$target/pipeline/"
+          cp --parents "$sample/project.json" "$sample/refine/steps.json" "$sample/questions/questions.json" "$sample/inputs/answers.json" "$target/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmate-invited-server
+          path: ${{ runner.temp }}/benchmate-server
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.release.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: release
+        uses: actions/deploy-pages@v4

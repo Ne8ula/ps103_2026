@@ -89,12 +89,13 @@ def looks_like_references(text: str) -> bool:
 
 
 class HybridRetriever:
-    def __init__(self, index: Index, embedder: Embedder, rrf_k: int = 60, pool: int = 50, skip_references: bool = False):
+    def __init__(self, index: Index, embedder: Embedder, rrf_k: int = 60, pool: int = 50, skip_references: bool = False,
+                 headers: str = "section"):
         self.index = index
         self.embedder = embedder
         self.rrf_k = rrf_k
         self.pool = pool
-        corpus = [tokenize(embed_text(c)) for c in index.chunks]
+        corpus = [tokenize(embed_text(c, headers)) for c in index.chunks]
         self.bm25 = BM25Okapi(corpus) if corpus and any(corpus) else None
         self._qcache: dict[str, np.ndarray] = {}
         self.skipped = {i for i, c in enumerate(index.chunks) if looks_like_references(c.text)} if skip_references else set()
@@ -185,3 +186,47 @@ def _continues(first: DocChunk, second: DocChunk) -> bool:
         return True
     tail_items = _ENUM.findall(first.text[-400:])
     return bool(tail_items) and bool(_ENUM.search(second.text[:400]))
+
+
+def lift_to_parents(hits: list[Hit], parents: dict[str, DocChunk], top_k: int | None = None) -> list[Hit]:
+    """Small-to-big: replace each child hit by its parent chunk, keeping the rank of the parent's best
+    child. The child that matched is kept in ``facets`` as ``child:<id>``."""
+    out: list[Hit] = []
+    have: set[str] = set()
+    for h in hits:
+        pid = h.chunk.parent_id
+        if pid is None or pid not in parents:
+            if h.chunk.id not in have:
+                have.add(h.chunk.id)
+                out.append(h)
+            continue
+        if pid in have:
+            continue
+        have.add(pid)
+        out.append(Hit(parents[pid], h.score, h.bm25_rank, h.dense_rank, h.facets + [f"child:{h.chunk.id}"], h.neighbour_of))
+        if top_k is not None and len(out) >= top_k:
+            break
+    return out
+
+
+def ensure_sources(hits: list[Hit], source_of, top: int = 5) -> list[Hit]:
+    """Give every evidence source with a candidate (SOP, tutorial step, expert answer) at least one place
+    in the first ``top`` hits: the best hit of a missing source takes the last place it can. Re-rankers
+    favour whichever source shares the question's wording (the tutorial's own steps, usually), which
+    hides the SOP passage or expert answer the answer must cite."""
+    head, tail = list(hits[:top]), list(hits[top:])
+    for h in list(tail):
+        if source_of(h) in {source_of(x) for x in head}:
+            continue
+        # Replace the lowest-ranked hit of a source that holds more than one place.
+        counts: dict = {}
+        for x in head:
+            counts[source_of(x)] = counts.get(source_of(x), 0) + 1
+        victim = next((i for i in range(len(head) - 1, -1, -1) if counts[source_of(head[i])] > 1), None)
+        if victim is None:
+            break
+        tail.remove(h)
+        tail.append(head.pop(victim))
+        head.append(h)
+    rank = {id(h): i for i, h in enumerate(hits)}
+    return sorted(head, key=lambda h: rank[id(h)]) + sorted(tail, key=lambda h: rank[id(h)])

@@ -1,6 +1,7 @@
 """Request and response bodies that are API-only. Artifact responses reuse ``tutorialgen.schemas``."""
 
 from __future__ import annotations
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -9,6 +10,7 @@ from ..project import Manifest, VideoInput
 
 class CreateProject(BaseModel):
     name: str = Field(min_length=1, max_length=200)
+    equipment_profile: Literal["x1c"] | None = None
     video_url: str | None = Field(default=None, description="http(s) URL, e.g. YouTube")
 
 
@@ -19,6 +21,7 @@ class VideoUrl(BaseModel):
 class ProjectSummary(BaseModel):
     id: str
     name: str
+    equipment_profile: Literal["x1c"] | None = None
     created_at: str
     video: VideoInput | None
     documents: int

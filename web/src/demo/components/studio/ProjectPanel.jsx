@@ -5,7 +5,7 @@ import { Button } from '../../../ui';
 /** Project space: name the training project before adding materials. */
 export function ProjectPanel({ project, onCreate }) {
   const [name, setName] = useState('');
-  const [equipment, setEquipment] = useState('');
+  const equipment = 'Bambu Lab X1C';
   if (project) {
     return (
       <div className="dm-project-done">
@@ -18,8 +18,8 @@ export function ProjectPanel({ project, onCreate }) {
   return (
     <form className="dm-stack-lg" onSubmit={submit}>
       <div className="dm-grid2">
-        <label className="dm-field"><span>Project name</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Laser cutter safety" required autoFocus /></label>
-        <label className="dm-field"><span>Equipment or line</span><input value={equipment} onChange={(e) => setEquipment(e.target.value)} placeholder="e.g. Epilog Fusion Pro" /></label>
+        <label className="dm-field"><span>Project name</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Clean the textured PEI plate" required autoFocus /></label>
+        <label className="dm-field"><span>Equipment</span><input value={equipment} readOnly /></label>
       </div>
       <div className="dm-row"><Button type="submit" size="lg" icon={FolderPlus} disabled={!name.trim()}>Create project</Button></div>
     </form>

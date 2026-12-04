@@ -9,9 +9,14 @@ import {Sheets} from './components/Sheets.jsx';
 import {Primary,PhaseRail,Tabs,titleCase} from './components/UI.jsx';
 import './mobile.css';
 import './brand.css';
+import {publications} from './studio/library.js';
+import {GuidePlayer} from './studio/GuidePlayer.jsx';
 function bootProject(){try{return loadStoredProject(localStorage);}catch{return {state:freshState(),notice:'Browser storage is unavailable. Download a record before closing.',writeAllowed:false};}}
 const modalTitles={help:'A Little Help',setup:'What You Need',identity:'Your Local Profile',preferences:'Preferences',notifications:'Notifications',privacy:'Privacy',discussion:'Local Discussion',support:'Project Summary',withdraw:'Withdraw Issue Report',reset:'Reset Current Guide',tray:'Ripple Tray',pebble:'Cable Pebble'};
-export default function MobileApp(){
+export default function MobileApp({onSignOut,benchHref}){
+ const [published,setPublished]=useState(()=>{try{return publications();}catch{return [];}});
+ const [reading,setReading]=useState(null);
+ useEffect(()=>{function refresh(){try{setPublished(publications());}catch{/* Keep current list. */}}window.addEventListener('storage',refresh);return()=>window.removeEventListener('storage',refresh);},[]);
  const [boot]=useState(bootProject);
  const [state,dispatch]=useReducer(reducer,boot.state),[modal,setModal]=useState(null),[saved,setSaved]=useState(boot.writeAllowed),[toast,setToast]=useState('');
  const scroll=useRef(),heading=useRef(),opener=useRef(),lastScreen=useRef('');
@@ -38,24 +43,27 @@ export default function MobileApp(){
  const activeTab=['catalog','detail'].includes(state.route)?'home':['share','preview','record'].includes(state.route)?'collection':state.route;
  const phaseVisible=guide&&!['capture','question','processing','finding','support','paused'].includes(screen);
  return <div className={`preview-shell ${state.profile.reducedMotion?'reduce-motion':''}`}>
-  <aside className="preview-caption"><img className="brand-wordmark" src="/brand/benchmate-wordmark.svg" alt="BenchMate"/><span className="edition">MAKE WITH CONFIDENCE</span><h2><span>A Little</span>{' '}<span>Guidance Goes</span>{' '}<span>A Long Way</span></h2><p>From a small idea to something of your own</p></aside>
+  <aside className="preview-caption"><img className="brand-wordmark" src={new URL('../public/brand/benchmate-wordmark.svg',import.meta.url).href} alt="BenchMate"/><span className="edition">MAKE WITH CONFIDENCE</span><h2><span>A Little</span>{' '}<span>Guidance Goes</span>{' '}<span>A Long Way</span></h2><p>From a small idea to something of your own</p></aside>
   <section className="device" aria-label="Benchmate App">
    <div className="device-status" aria-hidden="true"><strong>9:41</strong><span className="device-island"/><div><Signal size={14}/><Wifi size={14}/><BatteryFull size={20}/></div></div>
    <a className="skip-link" href="#main-content">Skip To Content</a>
-   <header className="app-bar">{guide||['catalog','detail','share','preview','record'].includes(state.route)?<button className="back-button" onClick={back}><ChevronLeft size={22}/><span>{guide?'Back':state.route==='detail'?'Bambu Projects':['share','record','preview'].includes(state.route)?'Collection':'Home'}</span></button>:<span className="wordmark" aria-label="BenchMate"><img className="brand-logo" src="/brand/benchmate-logo.svg" alt=""/><img className="brand-wordmark" src="/brand/benchmate-wordmark.svg" alt="BenchMate"/></span>}{guide?<span className="badge guided-badge">Guided Demo</span>:null}{guide||['share','preview','detail'].includes(state.route)?<button className="icon-button" aria-label="Help" onClick={()=>open(guide?'help':'setup')}><HelpCircle size={22}/></button>:<button className="icon-button" aria-label="About This Demo" onClick={()=>open('setup')}><BookOpen size={20}/></button>}</header>
+   <header className="app-bar">{benchHref&&!guide&&state.route==='home'&&<a className="back-button" href={benchHref}><ChevronLeft size={18}/>Bench</a>}{guide||['catalog','detail','share','preview','record'].includes(state.route)?<button className="back-button" onClick={back}><ChevronLeft size={22}/><span>{guide?'Back':state.route==='detail'?'Bambu Projects':['share','record','preview'].includes(state.route)?'Collection':'Home'}</span></button>:<span className="wordmark" aria-label="BenchMate"><img className="brand-logo" src={new URL('../public/brand/benchmate-logo.svg',import.meta.url).href} alt=""/><img className="brand-wordmark" src={new URL('../public/brand/benchmate-wordmark.svg',import.meta.url).href} alt="BenchMate"/></span>}{guide?<span className="badge guided-badge">Guided Demo</span>:null}{guide||['share','preview','detail'].includes(state.route)?<button className="icon-button" aria-label="Help" onClick={()=>open(guide?'help':'setup')}><HelpCircle size={22}/></button>:<button className="icon-button" aria-label="About This Demo" onClick={()=>open('setup')}><BookOpen size={20}/></button>}</header>
    <main id="main-content" className="app-scroll" ref={scroll} tabIndex={-1}>
     {boot.notice&&<div className="notice" role="alert">{boot.notice}</div>}
     {!saved&&!boot.notice&&<div className="notice" role="alert">Local saving is unavailable or full. Keep this tab open and download a project record before closing.</div>}
     {phaseVisible&&<PhaseRail state={state} recovery={['stop','clean','restart'].includes(screen)}/>}
     <div className="title-block">{state.issue&&guide&&!['capture','question','processing','finding'].includes(screen)&&<span className="eyebrow">{titleCase(state.name)} / Issue Open</span>}<h1 ref={heading} tabIndex={-1}>{title}</h1><p className="subtitle">{subtitle}</p></div>
     <div className="screen-content" data-screen={screen} key={`${state.route}-${screen}`}>
+     {screen==='home'&&published.length>0&&<section><h2 className="section-title">Expert tutorials</h2>{published.map(p=><button key={p.id} className="st-published-card" onClick={()=>setReading(p)}><BookOpen/><span><strong>{p.title}</strong><small>{p.steps.length} steps</small></span></button>)}</section>}
      {guide?<GuideContent {...{state,dispatch,open,download}}/>:<Browse {...{state,dispatch,open,download}}/>}
+     {screen==='profile'&&<button className="secondary" onClick={onSignOut}>Switch account</button>}
     </div>
    </main>
    {guide?<footer className="action-dock glass">{action&&<Primary disabled={disabled} onClick={primary} icon={screen==='complete'||screen==='support'?ArrowDownToLine:undefined}>{action}</Primary>}{screen==='firstLayer'&&<button className="text-button" onClick={()=>dispatch({type:'REPORT'})}><HelpCircle size={17}/>Something Looks Wrong</button>}{!state.paused&&screen!=='complete'&&<button className="pause-button" onClick={()=>dispatch({type:'PAUSE'})}><Pause size={13}/>Save And Pause</button>}<div className="home-indicator" aria-hidden="true"/></footer>:<><Tabs route={activeTab} onNavigate={route=>dispatch({type:'NAV',route})}/><div className="home-indicator" aria-hidden="true"/></>}
    {toast&&<div className="toast" role="status"><Check size={17}/>{toast}</div>}
    {modal&&<Dialog title={modalTitles[modal]} onClose={close}><Sheets key={modal} {...{modal,state,dispatch,close,open,download}}/></Dialog>}
+   {reading&&<Dialog title="Expert tutorial" onClose={()=>setReading(null)}><GuidePlayer project={reading}/></Dialog>}
   </section>
-  <aside className="preview-detail"><img className="brand-logo" src="/brand/benchmate-logo.svg" alt="BenchMate Soft Joint Logo"/></aside>
+  <aside className="preview-detail"><img className="brand-logo" src={new URL('../public/brand/benchmate-logo.svg',import.meta.url).href} alt="BenchMate Soft Joint Logo"/></aside>
  </div>;
 }

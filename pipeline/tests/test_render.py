@@ -23,7 +23,7 @@ from tutorialgen.stages import StageContext
 from tutorialgen.stages.render import run as render_run
 
 FPS, W, H, SECONDS = 15, 320, 240, 3.0
-FAST = {"intro_seconds": 1, "card_min_seconds": 1, "card_max_seconds": 1, "outro_min_seconds": 1,
+FAST = {"include_cards": True, "bake_annotations": True, "intro_seconds": 1, "card_min_seconds": 1, "card_max_seconds": 1, "outro_min_seconds": 1,
         "outro_max_seconds": 1, "preset": "ultrafast"}
 
 
@@ -119,7 +119,7 @@ def has_audio(path) -> bool:
 
 def test_full_render(tmp_path):
     p = make_project()
-    t = render(p)
+    t = render(p, overlay=True)  # Diagnostic export explicitly requests the landmark layer.
     for rel in ("render/tutorial.mp4", "render/tutorial.md", "render/steps/s01.mp4", "render/steps/s02.mp4"):
         assert p.exists(rel), rel
     assert not [x for x in p.path("render").iterdir() if x.name.startswith(".tmp")]
@@ -146,7 +146,7 @@ def test_full_render(tmp_path):
     assert s1.clip_path == "render/steps/s01.mp4"
     assert [q.id for q in t.open_questions] == ["q001"] and [n.id for n in t.global_notes] == ["n9"]
     assert t.artifacts["landmarks"] == "hands/frames.jsonl" and t.artifacts["clip:s02"] == "render/steps/s02.mp4"
-    md = p.path("render/tutorial.md").read_text()
+    md = p.path("render/tutorial.md").read_text(encoding="utf-8")
     assert "FDA Food Code 2022 p.61" in md and "q001" in md and "needs info" in md
 
 
@@ -159,7 +159,21 @@ def test_render_minimal_inputs():
     assert not has_audio(p.path("render/tutorial.mp4"))
     assert t.open_questions == [] and all(s.compliance == [] and s.gesture_keyframe_ids == [] for s in t.steps)
     assert "landmarks" not in t.artifacts
-    assert "needs info" in p.path("render/tutorial.md").read_text()  # falls back to blocking missing_info
+    assert "needs info" in p.path("render/tutorial.md").read_text(encoding="utf-8")  # falls back to blocking missing_info
+
+
+@pytest.mark.parametrize("audio", [False, True])
+def test_clean_export_includes_selectable_action_captions(audio):
+    p = make_project(audio=audio)
+    tutorial = render(p, include_cards=False, bake_annotations=False)
+    for name in ("tutorial.mp4", "steps/s01.mp4"):
+        with av.open(str(p.path("render/" + name))) as media:
+            track, = media.streams.subtitles
+            assert track.codec_context.name == "mov_text"
+            assert track.metadata["handler_name"] == "Action captions"
+            packets = [bytes(packet) for packet in media.demux(track) if packet.size]
+            assert tutorial.steps[0].step.title.encode() in b"".join(packets)
+            assert bool(media.streams.audio) == audio
 
 
 def test_render_clips_only_and_rerender_is_deterministic():

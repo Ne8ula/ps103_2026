@@ -1,0 +1,45 @@
+# Learner questions for the X1C wiper-mod tutorial: the retrieval set now, the chatbox Q&A set later.
+#
+# Source ids (the unified evidence index of the learner-assistant design):
+#   sop:<chunk id>     a chunk of the SOP index (sop:d01:1)
+#   step:<step id>     a tutorial step from refine/steps.json (title, instruction, details, cautions, tools)
+#   expert:<question>  the expert's answer to that pipeline question (inputs/answers.json)
+# sources = what a good answer must draw on (any one of them counts as a retrieval hit; recall@k_all
+# needs all). step = the step the learner is on. history = earlier learner turns, for follow-ups.
+# refuse: true = nothing in the tutorial answers it; the chatbox should say so and route it to the
+# tutorial maker. answer_any = keywords a correct answer contains (for the future Q&A score).
+#
+# Written 2 Dec 2026. Status: draft, needs a second reviewer.
+
+name: x1c-wiper-mod
+project: demo/capture/home/x1c-wiper-mod-livestream-a21371
+sop: samples/data/bambu-x1-replace-nozzle-wiper.md
+questions:
+  # Answered by the SOP
+  - {id: x01, step: s01, q: "Do I need to turn the printer off before I start?", sources: [{sop: "Power off the printer and remove the top glass cover."}, "step:s02", "expert:q003"], answer_any: ["off"]}
+  - {id: x02, q: "What tools does Bambu list for replacing the nozzle wiper?", sources: [{sop: "H2.0 Allen key"}], answer_any: ["H2.0"]}
+  - {id: x03, step: s20, q: "How do I check the wiper is installed correctly?", sources: [{sop: "Check that the Nozzle Wiper and screws are properly seated."}, "step:s14", "step:s20", "expert:q009"], answer_any: ["seated", "side to side", "clear"]}
+  - {id: x04, q: "When does the nozzle wiper need replacing?", sources: [{sop: "Replace the Nozzle Wiper when it is deformed or cracked."}], answer_any: ["deformed", "cracked"]}
+  - {id: x05, q: "What does the nozzle wiper actually do?", sources: [{sop: "to clean the nozzles before printing"}], answer_any: ["clean"]}
+  - {id: x06, step: s02, q: "Where should the toolhead be while I work on the wiper?", sources: [{sop: "Move the tool head out of the chip chute"}, "step:s02"], answer_any: ["chute", "aside", "back"]}
+  - {id: x07, q: "Do I put the glass cover back on at the end?", sources: [{sop: "put back the glass cover"}], answer_any: ["glass cover"]}
+  # Answered by the tutorial steps or the expert, not the SOP
+  - {id: x08, step: s05, q: "What size drill bit do I start with?", sources: ["step:s05", "expert:q002"], answer_any: ["1/16"]}
+  - {id: x09, step: s06, q: "How big should the holes be in the end?", sources: ["step:s05", "step:s06", "expert:q002"], answer_any: ["1/8"]}
+  - {id: x10, q: "Which screws hold the backing plate and the wiper plate?", sources: ["expert:q001", "step:s11"], answer_any: ["M3x6", "M3x8"]}
+  - {id: x11, step: s11, q: "How tight should the center screw be?", sources: ["step:s11"], answer_any: ["snug", "over-tighten"]}
+  - {id: x12, step: s16, q: "Should I use the H2.0 Allen key from the Bambu guide here?", sources: ["expert:q005", {sop: "H2.0 Allen key"}], answer_any: ["hex driver"]}
+  - {id: x13, step: s16, q: "The Bambu guide uses one screw. Why does this use more?", sources: ["expert:q001", {sop: "Remove 1 screw and remove the Nozzle Wiper."}], answer_any: ["stock", "mod"]}
+  - {id: x14, step: s15, q: "What if the wiper binds in the hole?", sources: ["step:s15", "expert:q010"], answer_any: ["enlarge", "3/16"]}
+  - {id: x15, step: s14, q: "How much should the wiper move before I tighten the outer screws?", sources: ["expert:q009", "step:s14"], answer_any: ["slight", "side to side"]}
+  - {id: x16, step: s08, q: "Why vacuum the printer?", sources: ["step:s08"], answer_any: ["debris"]}
+  - {id: x17, step: s22, q: "Is the printer on for the G-code test?", sources: ["expert:q003", "step:s22"], answer_any: ["on"]}
+  - {id: x18, step: s22, q: "How do I check the nozzle position from the screen?", sources: ["step:s22"], answer_any: ["home", "G-code"]}
+  - {id: x19, step: s17, q: "Do I need to recalibrate after swapping the wiper?", sources: ["step:s17"], answer_any: ["recalibrat"]}
+  # Follow-up that only makes sense with the history
+  - {id: x20, step: s06, history: ["What size drill bit do I start with?"], q: "And after that?", sources: ["step:s06", "expert:q002"], answer_any: ["1/8"]}
+  # Not covered: the chatbox should refuse and route to the tutorial maker
+  - {id: x21, step: s05, q: "Should I wear eye protection while drilling?", refuse: true, note: pipeline question q011 was never answered}
+  - {id: x22, step: s11, q: "What torque in Nm should I use on the M3 screws?", refuse: true, note: q012 was never answered; tests the number guard}
+  - {id: x23, q: "How do I replace the hotend on the X1C?", refuse: true}
+  - {id: x24, q: "Which filament is best for printing the drill template?", refuse: true}

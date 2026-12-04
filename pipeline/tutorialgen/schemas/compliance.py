@@ -25,6 +25,9 @@ class DocChunk(Artifact):
     page_end: int | None = Field(default=None, description="last page when the chunk spans pages")
     section: str | None = None
     text: str
+    context: str | None = Field(default=None, description="heading path above the section, outermost first "
+                                "(e.g. '2-3 Personal Cleanliness > 2-301 Hands and Arms')")
+    parent_id: str | None = Field(default=None, description="for a child chunk (small-to-big): the chunk it lies in")
 
 
 class DocIndex(Artifact):
@@ -46,7 +49,7 @@ class Citation(Artifact):
 class ComplianceNote(Artifact):
     id: str
     step_id: str | None = Field(description="None for whole-procedure notes, e.g. a missing step")
-    kind: Literal["requirement", "caution", "conflict", "missing_step", "reference"]
+    kind: Literal["requirement", "caution", "conflict", "missing_step", "reference", "scope"]
     severity: Literal["info", "warning", "critical"]
     text: str
     citations: list[Citation] = Field(min_length=1)
@@ -72,9 +75,24 @@ class SopProcedureStep(Artifact):
     status: Literal["covered", "partly_covered", "missing", "unchecked"] = "unchecked"
 
 
+class DocumentScope(Artifact):
+    """What the documents cover against what the video does (task 'compliance_scope', citations checked)."""
+
+    document_scope: str = Field(description="who and what the documents are written for")
+    video_case: str = Field(description="what the video does, and for whom")
+    relation: Literal["same", "partly", "different"]
+    binding: bool = Field(description="false if the documents' requirements do not bind this video's audience or case "
+                                      "(then nothing is critical and nothing is a conflict; notes become advice)")
+    citations: list[Citation] = []
+    expert_answers_used: list[str] = Field(default=[], description="ids of the expert answers the decision rests on")
+
+
 class StepCompliance(Artifact):
     step_id: str
     notes: list[ComplianceNote] = []
+    applies: Literal["full", "partial", "other_case", "silent"] | None = Field(
+        default=None, description="how far the documents cover this step (compliance_scope); None = not checked")
+    applies_reason: str | None = None
     no_relevant_guidance: bool
     retrieved_chunk_ids: list[str] = []
     query: str | None = Field(default=None, description="retrieval query built from the step")
@@ -96,3 +114,6 @@ class ComplianceReport(Artifact):
     sop_procedure_title: str | None = None
     procedure_chunk_ids: list[str] = Field(default=[], description="chunks retrieved for the whole procedure")
     citation_stats: dict[str, int] = Field(default={}, description="proposed / invalid citations across LLM calls")
+    scope: DocumentScope | None = None
+    reviewed: list[str] = Field(default=[], description="notes the code-level review changed or dropped, and why "
+                                "(rag.judge)")

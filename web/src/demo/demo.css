@@ -1,6 +1,14 @@
 /* BenchMate demo. Classes prefixed dm-. Tokens from styles/tokens.css. */
 
 .dm-main { min-height: calc(100vh - var(--header-h)); }
+.dm-learner-grid {
+  --grid-line: color-mix(in srgb, var(--blue) 6%, transparent);
+  background-color: var(--canvas);
+  background-image: linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center top;
+}
 .dm-shell { max-width: 1440px; margin-inline: auto; padding: var(--space-5) var(--gutter) var(--space-8); }
 .dm-small { font-size: var(--text-sm); }
 .dm-text-crit { color: var(--crit); }
@@ -54,10 +62,11 @@
 .dm-learn { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--space-5); align-items: start; }
 .dm-learn__main { display: grid; gap: var(--space-5); min-width: 0; }
 .dm-learn__player { min-width: 0; }
-.dm-learn__side { position: sticky; top: calc(var(--header-h) + 64px); max-height: calc(100vh - var(--header-h) - 88px); display: grid; grid-template-rows: auto minmax(0, 1fr);
+.dm-learn__side { position: sticky; top: calc(var(--header-h) + 64px); max-height: calc(100vh - var(--header-h) - 88px); display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
 .dm-side__head { display: flex; align-items: baseline; justify-content: space-between; padding: var(--space-4) var(--space-4) var(--space-2); }
 .dm-side__title { font-size: var(--text-lg); }
+.dm-side__chat { display: grid; padding: var(--space-3); border-top: 1px solid var(--line); }
 .dm-learn .dm-pager { grid-column: 1; }
 
 .dm-detail { display: grid; gap: var(--space-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: clamp(var(--space-4), 3vw, var(--space-6)); min-width: 0; }

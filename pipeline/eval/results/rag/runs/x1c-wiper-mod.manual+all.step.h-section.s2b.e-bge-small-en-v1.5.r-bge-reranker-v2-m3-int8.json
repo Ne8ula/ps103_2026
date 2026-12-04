@@ -1,0 +1,475 @@
+{
+  "questions": "eval/rag/x1c-wiper-mod.questions.yaml",
+  "variant": "manual+all.step.h-section.s2b.e-bge-small-en-v1.5.r-bge-reranker-v2-m3-int8",
+  "seconds_per_query": 6.468,
+  "config": {
+    "corpus": "manual+all",
+    "query": "step",
+    "headers": "section",
+    "chunks": "s2b",
+    "embedding": "BAAI/bge-small-en-v1.5",
+    "reranker": "BAAI/bge-reranker-v2-m3-int8",
+    "mix": false,
+    "units": 258
+  },
+  "answerable": 20,
+  "refuse": 4,
+  "hit@1": 0.8,
+  "hit@3": 0.95,
+  "hit@5": 1.0,
+  "mrr": 0.871,
+  "all@5": 0.8,
+  "context_words@5": 392,
+  "by_source": {
+    "sop": {
+      "n": 4,
+      "hit@1": 0.5,
+      "hit@3": 0.75,
+      "hit@5": 1.0,
+      "mrr": 0.646
+    },
+    "tutorial": {
+      "n": 16,
+      "hit@1": 0.875,
+      "hit@3": 1.0,
+      "hit@5": 1.0,
+      "mrr": 0.927
+    }
+  },
+  "missed@5": [],
+  "refuse_auroc": 0.963,
+  "per_question": [
+    {
+      "id": "x01",
+      "q": "Do I need to turn the printer off before I start?",
+      "query": "Do I need to turn the printer off before I start? (current step: Clear and remove the glass top cover)",
+      "top": [
+        "step:s01",
+        "sop:d20:1",
+        "sop:d15:1",
+        "sop:d14:2",
+        "sop:d19:3"
+      ],
+      "top_score": 2.6611,
+      "sources": [
+        "sop~\"Power off the printer and remove the top\"",
+        "step:s02",
+        "expert:q003"
+      ],
+      "rank": 3,
+      "rank_all": 17
+    },
+    {
+      "id": "x02",
+      "q": "What tools does Bambu list for replacing the nozzle wiper?",
+      "query": "What tools does Bambu list for replacing the nozzle wiper?",
+      "top": [
+        "sop:d15:0",
+        "sop:d13:0",
+        "step:s15",
+        "sop:d13:6",
+        "expert:q005"
+      ],
+      "top_score": 3.2144,
+      "sources": [
+        "sop~\"H2.0 Allen key\""
+      ],
+      "rank": 4,
+      "rank_all": 4
+    },
+    {
+      "id": "x03",
+      "q": "How do I check the wiper is installed correctly?",
+      "query": "How do I check the wiper is installed correctly? (current step: Verify nozzle clearance with wiper nubs)",
+      "top": [
+        "step:s20",
+        "step:s14",
+        "sop:d15:2",
+        "sop:d02:18",
+        "step:s16"
+      ],
+      "top_score": 6.7463,
+      "sources": [
+        "sop~\"Check that the Nozzle Wiper and screws a\"",
+        "step:s14",
+        "step:s20",
+        "expert:q009"
+      ],
+      "rank": 1,
+      "rank_all": 20
+    },
+    {
+      "id": "x04",
+      "q": "When does the nozzle wiper need replacing?",
+      "query": "When does the nozzle wiper need replacing?",
+      "top": [
+        "sop:d15:0",
+        "sop:d02:18",
+        "sop:d02:17",
+        "step:s17",
+        "sop:d02:19"
+      ],
+      "top_score": 4.0709,
+      "sources": [
+        "sop~\"Replace the Nozzle Wiper when it is defo\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "x05",
+      "q": "What does the nozzle wiper actually do?",
+      "query": "What does the nozzle wiper actually do?",
+      "top": [
+        "sop:d15:0",
+        "step:s21",
+        "sop:d02:17",
+        "sop:d02:18",
+        "step:s20"
+      ],
+      "top_score": 3.8956,
+      "sources": [
+        "sop~\"to clean the nozzles before printing\""
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "x06",
+      "q": "Where should the toolhead be while I work on the wiper?",
+      "query": "Where should the toolhead be while I work on the wiper? (current step: Push the printer toolhead aside)",
+      "top": [
+        "step:s02",
+        "expert:q003",
+        "step:s16",
+        "step:s19",
+        "sop:d15:1"
+      ],
+      "top_score": 3.4584,
+      "sources": [
+        "sop~\"Move the tool head out of the chip chute\"",
+        "step:s02"
+      ],
+      "rank": 1,
+      "rank_all": 5
+    },
+    {
+      "id": "x07",
+      "q": "Do I put the glass cover back on at the end?",
+      "query": "Do I put the glass cover back on at the end?",
+      "top": [
+        "sop:d12:7",
+        "sop:d14:7",
+        "sop:d15:2",
+        "sop:d14:2",
+        "sop:d10:3"
+      ],
+      "top_score": 0.3287,
+      "sources": [
+        "sop~\"put back the glass cover\""
+      ],
+      "rank": 3,
+      "rank_all": 3
+    },
+    {
+      "id": "x08",
+      "q": "What size drill bit do I start with?",
+      "query": "What size drill bit do I start with? (current step: Drill pilot holes into the frame)",
+      "top": [
+        "step:s05",
+        "expert:q002",
+        "step:s06",
+        "step:s04",
+        "step:s15"
+      ],
+      "top_score": 5.0558,
+      "sources": [
+        "step:s05",
+        "expert:q002"
+      ],
+      "rank": 1,
+      "rank_all": 2
+    },
+    {
+      "id": "x09",
+      "q": "How big should the holes be in the end?",
+      "query": "How big should the holes be in the end? (current step: Enlarge pilot holes to 1/8 inch)",
+      "top": [
+        "expert:q002",
+        "step:s06",
+        "step:s05",
+        "step:s15",
+        "expert:q010"
+      ],
+      "top_score": 3.6013,
+      "sources": [
+        "step:s05",
+        "step:s06",
+        "expert:q002"
+      ],
+      "rank": 1,
+      "rank_all": 3
+    },
+    {
+      "id": "x10",
+      "q": "Which screws hold the backing plate and the wiper plate?",
+      "query": "Which screws hold the backing plate and the wiper plate?",
+      "top": [
+        "expert:q001",
+        "step:s09",
+        "step:s10",
+        "step:s17",
+        "expert:q005"
+      ],
+      "top_score": 6.8388,
+      "sources": [
+        "expert:q001",
+        "step:s11"
+      ],
+      "rank": 1,
+      "rank_all": 23
+    },
+    {
+      "id": "x11",
+      "q": "How tight should the center screw be?",
+      "query": "How tight should the center screw be? (current step: Tighten the center screw)",
+      "top": [
+        "step:s11",
+        "step:s10",
+        "step:s12",
+        "expert:q001",
+        "sop:d03:1"
+      ],
+      "top_score": 2.9559,
+      "sources": [
+        "step:s11"
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "x12",
+      "q": "Should I use the H2.0 Allen key from the Bambu guide here?",
+      "query": "Should I use the H2.0 Allen key from the Bambu guide here? (current step: Position and tighten the wiper plate)",
+      "top": [
+        "expert:q005",
+        "step:s16",
+        "sop:d15:1",
+        "sop:d13:6",
+        "sop:d12:0"
+      ],
+      "top_score": 4.4758,
+      "sources": [
+        "expert:q005",
+        "sop~\"H2.0 Allen key\""
+      ],
+      "rank": 1,
+      "rank_all": 3
+    },
+    {
+      "id": "x13",
+      "q": "The Bambu guide uses one screw. Why does this use more?",
+      "query": "The Bambu guide uses one screw. Why does this use more? (current step: Position and tighten the wiper plate)",
+      "top": [
+        "step:s16",
+        "expert:q001",
+        "expert:q005",
+        "step:s17",
+        "step:s09"
+      ],
+      "top_score": 2.991,
+      "sources": [
+        "expert:q001",
+        "sop~\"Remove 1 screw and remove the Nozzle Wip\""
+      ],
+      "rank": 2,
+      "rank_all": 10
+    },
+    {
+      "id": "x14",
+      "q": "What if the wiper binds in the hole?",
+      "query": "What if the wiper binds in the hole? (current step: Enlarge wiper mounting holes)",
+      "top": [
+        "step:s15",
+        "expert:q010",
+        "step:s14",
+        "step:s13",
+        "step:s07"
+      ],
+      "top_score": 4.8353,
+      "sources": [
+        "step:s15",
+        "expert:q010"
+      ],
+      "rank": 1,
+      "rank_all": 2
+    },
+    {
+      "id": "x15",
+      "q": "How much should the wiper move before I tighten the outer screws?",
+      "query": "How much should the wiper move before I tighten the outer screws? (current step: Verify wiper alignment)",
+      "top": [
+        "expert:q009",
+        "step:s14",
+        "step:s16",
+        "step:s20",
+        "step:s13"
+      ],
+      "top_score": 6.1145,
+      "sources": [
+        "expert:q009",
+        "step:s14"
+      ],
+      "rank": 1,
+      "rank_all": 2
+    },
+    {
+      "id": "x16",
+      "q": "Why vacuum the printer?",
+      "query": "Why vacuum the printer? (current step: Vacuum printer debris)",
+      "top": [
+        "step:s08",
+        "sop:d13:3",
+        "sop:d12:1",
+        "sop:d09:1",
+        "sop:d02:17"
+      ],
+      "top_score": 3.2329,
+      "sources": [
+        "step:s08"
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "x17",
+      "q": "Is the printer on for the G-code test?",
+      "query": "Is the printer on for the G-code test? (current step: Calibrate Nozzle Position via G-Code)",
+      "top": [
+        "step:s22",
+        "expert:q003",
+        "sop:d11:5",
+        "sop:d14:8",
+        "sop:d12:9"
+      ],
+      "top_score": 4.3097,
+      "sources": [
+        "expert:q003",
+        "step:s22"
+      ],
+      "rank": 1,
+      "rank_all": 2
+    },
+    {
+      "id": "x18",
+      "q": "How do I check the nozzle position from the screen?",
+      "query": "How do I check the nozzle position from the screen? (current step: Calibrate Nozzle Position via G-Code)",
+      "top": [
+        "step:s22",
+        "step:s20",
+        "sop:d13:10",
+        "sop:d03:3",
+        "sop:d11:5"
+      ],
+      "top_score": 5.9504,
+      "sources": [
+        "step:s22"
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "x19",
+      "q": "Do I need to recalibrate after swapping the wiper?",
+      "query": "Do I need to recalibrate after swapping the wiper? (current step: Confirm wiper assembly replacement without recalibration)",
+      "top": [
+        "step:s17",
+        "expert:q005",
+        "sop:d09:5",
+        "sop:d12:9",
+        "sop:d03:3"
+      ],
+      "top_score": 5.6712,
+      "sources": [
+        "step:s17"
+      ],
+      "rank": 1,
+      "rank_all": 1
+    },
+    {
+      "id": "x20",
+      "q": "And after that?",
+      "query": "And after that? (current step: Enlarge pilot holes to 1/8 inch)",
+      "top": [
+        "step:s06",
+        "expert:q002",
+        "step:s05",
+        "step:s15",
+        "expert:q010"
+      ],
+      "top_score": 4.3265,
+      "sources": [
+        "step:s06",
+        "expert:q002"
+      ],
+      "rank": 1,
+      "rank_all": 2
+    },
+    {
+      "id": "x21",
+      "q": "Should I wear eye protection while drilling?",
+      "query": "Should I wear eye protection while drilling? (current step: Drill pilot holes into the frame)",
+      "top": [
+        "step:s05",
+        "expert:q002",
+        "step:s06",
+        "step:s04",
+        "step:s03"
+      ],
+      "top_score": 1.6721,
+      "refuse": true
+    },
+    {
+      "id": "x22",
+      "q": "What torque in Nm should I use on the M3 screws?",
+      "query": "What torque in Nm should I use on the M3 screws? (current step: Tighten the center screw)",
+      "top": [
+        "step:s11",
+        "step:s12",
+        "step:s10",
+        "expert:q005",
+        "expert:q001"
+      ],
+      "top_score": 1.088,
+      "refuse": true
+    },
+    {
+      "id": "x23",
+      "q": "How do I replace the hotend on the X1C?",
+      "query": "How do I replace the hotend on the X1C?",
+      "top": [
+        "sop:d13:0",
+        "sop:d17:0",
+        "sop:d13:7",
+        "sop:d13:5",
+        "sop:d02:9"
+      ],
+      "top_score": 0.743,
+      "refuse": true
+    },
+    {
+      "id": "x24",
+      "q": "Which filament is best for printing the drill template?",
+      "query": "Which filament is best for printing the drill template?",
+      "top": [
+        "sop:d02:11",
+        "step:s03",
+        "step:s04",
+        "step:s05",
+        "sop:d02:12"
+      ],
+      "top_score": -3.2773,
+      "refuse": true
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+// Preserve the generated action clips as timed moments inside each learner task.
+export function applyLearnerPlan(course,plan,visualUrl) {
+  if(!plan?.tasks?.length||course.learnerOutline)return course;
+  const assignments=new Map(plan.tasks.flatMap(t=>t.members.map(id=>[id,t])));
+  const groups=[];
+  for(const s of course.steps){
+    const task=assignments.get(s.sourceId);
+    const last=groups.at(-1);
+    if(task&&last?.task===task&&s.start>=last.steps.at(-1).end-.001)last.steps.push(s);
+    else groups.push({task,steps:[s]});
+  }
+  const tips=(plan.tips||[]).map(t=>t.diagram?.file
+    ? {...t,diagram:{...t.diagram,url:visualUrl(t.diagram.file)}} : t);
+  const steps=groups.map(({task,steps:members})=>{
+    if(!task)return members[0];
+    const first=members[0],last=members.at(-1);
+    const units=[];
+    for(const [i,m] of members.entries()){
+      if(i&&m.start>members[i-1].end)units.push({id:'gap-'+m.id,start:members[i-1].end,end:m.start,action:'cut',speed:1});
+      units.push(...m.units);
+    }
+    // Spoken guidance should play at its original speed, including asides initially marked for removal.
+    const audible=units.flatMap(u=>{
+      const overlap=tips.filter(t=>t.end>u.start&&t.start<u.end);
+      if(!overlap.length||u.action==='keep')return [u];
+      const times=[...new Set([u.start,u.end,...overlap.flatMap(t=>[Math.max(t.start,u.start),Math.min(t.end,u.end)])])].sort((a,b)=>a-b);
+      return times.slice(1).map((end,i)=>{
+        const start=times[i],keep=overlap.some(t=>t.start<end&&t.end>start);
+        return {...u,id:u.id+'-'+i,start,end,...(keep?{action:'keep',speed:1}: {})};
+      });
+    });
+    const all=key=>[...new Set(members.flatMap(m=>m[key]||[]))];
+    return {...first,title:task.title,end:last.end,units:audible,members:members.map(m=>m.sourceId),
+      details:[...new Set(members.flatMap(m=>[m.instruction,...(m.details||[])].filter(Boolean)))],cautions:all('cautions'),notes:all('notes'),tools:all('tools'),materials:all('materials'),
+      user_supplied:all('user_supplied'),expected_result:last.expected_result,captions:members.flatMap(m=>m.captions?.length?m.captions:[{start:m.start,end:m.end,caption:m.title}]),
+      sourceIds:[...new Set(members.flatMap(m=>plan.research?.by_step?.[m.sourceId]||[]))],
+      focus:task.focus,motion:task.motion?{...task.motion,url:visualUrl(task.motion.file),
+        schematicUrl:task.motion.schematic?visualUrl(task.motion.schematic):null,
+        cadUrl:task.motion.cad?visualUrl(task.motion.cad.file):null}:null};
+  });
+  return {...course,steps,tips,research:plan.research,learnerOutline:true};
+}

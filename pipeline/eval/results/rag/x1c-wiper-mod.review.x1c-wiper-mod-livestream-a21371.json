@@ -1,0 +1,119 @@
+[
+  {
+    "labels": "eval/rag/x1c-wiper-mod.compliance.yaml",
+    "report": "recorded run (projects/x1c-wiper-mod-livestream-a21371)",
+    "notes": 20,
+    "conflicts": 11,
+    "false_conflicts": 11,
+    "false_conflict_rate": 1.0,
+    "critical": 5,
+    "critical_false": 5,
+    "notes_on_other_case_steps": 5,
+    "notes_on_silent_steps": 9,
+    "inapplicable_value_hits": [
+      {
+        "about": "the stock one-screw count",
+        "note": "c-s16-2"
+      },
+      {
+        "about": "the stock one-screw count",
+        "note": "c-s17-2"
+      },
+      {
+        "about": "the stock H2.0 Allen key",
+        "note": "c-s16-1"
+      },
+      {
+        "about": "the stock H2.0 Allen key",
+        "note": "c-s17-1"
+      }
+    ],
+    "expected_notes_found": "2/2",
+    "expected_notes_missing": [],
+    "desired_notes_found": "0/1",
+    "procedure_steps_extracted": 6,
+    "procedure_ok": true,
+    "changes": []
+  },
+  {
+    "labels": "eval/rag/x1c-wiper-mod.compliance.yaml",
+    "report": "+ review rules (projects/x1c-wiper-mod-livestream-a21371)",
+    "notes": 11,
+    "conflicts": 4,
+    "false_conflicts": 4,
+    "false_conflict_rate": 1.0,
+    "critical": 0,
+    "critical_false": 0,
+    "notes_on_other_case_steps": 2,
+    "notes_on_silent_steps": 4,
+    "inapplicable_value_hits": [
+      {
+        "about": "the stock one-screw count",
+        "note": "c-s16-2"
+      },
+      {
+        "about": "the stock one-screw count",
+        "note": "c-s17-2"
+      }
+    ],
+    "expected_notes_found": "2/2",
+    "expected_notes_missing": [],
+    "desired_notes_found": "0/1",
+    "procedure_steps_extracted": 6,
+    "procedure_ok": true,
+    "changes": [
+      "c-s11-2: critical -> warning (not a conflict or missing step with a cited requirement)",
+      "c-s14-1: critical -> warning (not a conflict or missing step with a cited requirement)",
+      "c-s15-1: dropped (repeats an earlier conflict on the same sentences)",
+      "c-s15-2: critical -> warning (not a conflict or missing step with a cited requirement)",
+      "c-s15-2: dropped (its sentences belong to step(s) s09, s16, s17)",
+      "c-s16-1: dropped (repeats an earlier conflict on the same sentences)",
+      "c-s16-2: conflict -> requirement (a quantity conflict without a number on both sides)",
+      "c-s16-3: dropped (repeats an earlier requirement on the same sentences)",
+      "c-s17-1: critical -> warning (not a conflict or missing step with a cited requirement)",
+      "c-s17-1: dropped (repeats an earlier conflict on the same sentences)",
+      "c-s17-2: conflict -> requirement (a quantity conflict without a number on both sides)",
+      "c-s19-1: dropped (repeats an earlier requirement on the same sentences)",
+      "c-s19-2: dropped (its sentences belong to step(s) s12, s14, s20)",
+      "c-s20-1: dropped (repeats an earlier requirement on the same sentences)",
+      "c-s22-1: critical -> warning (not a conflict or missing step with a cited requirement)",
+      "c-s22-2: dropped (its sentences belong to step(s) s12, s14, s20)"
+    ]
+  },
+  {
+    "labels": "eval/rag/x1c-wiper-mod.compliance.yaml",
+    "report": "+ review rules + gold scope (projects/x1c-wiper-mod-livestream-a21371)",
+    "notes": 5,
+    "conflicts": 1,
+    "false_conflicts": 1,
+    "false_conflict_rate": 1.0,
+    "critical": 0,
+    "critical_false": 0,
+    "notes_on_other_case_steps": 0,
+    "notes_on_silent_steps": 0,
+    "inapplicable_value_hits": [],
+    "expected_notes_found": "2/2",
+    "expected_notes_missing": [],
+    "desired_notes_found": "0/1",
+    "procedure_steps_extracted": 6,
+    "procedure_ok": true,
+    "changes": [
+      "c-s11-1: dropped (conflict on a step the documents cover not at all)",
+      "c-s11-2: dropped (conflict on a step the documents cover not at all)",
+      "c-s11-3: dropped (requirement on a step the documents cover not at all)",
+      "c-s14-1: critical -> warning (not a conflict or missing step with a cited requirement)",
+      "c-s15-1: dropped (conflict on a step the documents cover not at all)",
+      "c-s15-2: dropped (conflict on a step the documents cover not at all)",
+      "c-s16-1: dropped (conflict on a step the documents cover for another case)",
+      "c-s16-2: dropped (conflict on a step the documents cover for another case)",
+      "c-s16-3: dropped (requirement on a step the documents cover for another case)",
+      "c-s17-1: dropped (conflict on a step the documents cover for another case)",
+      "c-s17-2: dropped (conflict on a step the documents cover for another case)",
+      "c-s19-1: dropped (requirement on a step the documents cover not at all)",
+      "c-s19-2: dropped (requirement on a step the documents cover not at all)",
+      "c-s20-1: dropped (repeats an earlier requirement on the same sentences)",
+      "c-s22-1: dropped (conflict on a step the documents cover not at all)",
+      "c-s22-2: dropped (conflict on a step the documents cover not at all)"
+    ]
+  }
+]

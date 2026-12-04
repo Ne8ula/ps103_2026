@@ -1,4 +1,4 @@
-"""FastAPI data endpoints: projects, inputs, runs, typed artifacts, questions/answers and files. No UI.
+"""FastAPI data endpoints: projects, inputs, runs, typed artifacts, questions/answers, learner chat and files. No UI.
 
 Projects are the same folders the CLI uses (``projects_home()``). Runs execute in a background
 ``JobManager``; stage-level progress is the manifest (``GET /projects/{id}``).
@@ -24,7 +24,9 @@ from starlette.datastructures import UploadFile as StarletteUploadFile
 from ..config import load_env_files
 from .. import __version__, runner
 from ..answers import QUESTIONS, add_answer, load_answers
-from ..project import DocumentInput, Project, projects_home
+from ..chat import ChatGuidance, ChatRequest, ChatResponse, UnknownStep, answer_question, load_steps, provider_status, save_guidance
+from ..llm.base import LLMError
+from ..project import DocumentInput, Project, file_hash, invite_home, projects_home
 from ..schemas import (Answer, AnswerSet, Candidates, ComplianceReport, EditDecisionList, GestureTrack, QuestionSet, Segmentation, StepList,
                        Transcript, Tutorial, VideoMeta)
 from .jobs import JobManager, ProjectBusy, RunRecord, RunRequest
@@ -208,9 +210,14 @@ def create_app(settings: ApiSettings | None = None, jobs: JobManager | None = No
 
     @app.post("/projects", response_model=ProjectDetail, status_code=201, tags=["projects"])
     def create_project(body: CreateProject, request: Request):
+        if body.video_url and invite_home.get():
+            raise HTTPException(422, "Upload the recording in this hosted workspace.")
         if body.video_url and not re.match(r"^https?://", body.video_url):
             raise HTTPException(422, "video_url must be an http(s) URL; upload local files with PUT /projects/{id}/video")
         project = Project.create(body.name)
+        if body.equipment_profile:
+            project.manifest.equipment_profile = body.equipment_profile
+            project.save_manifest()
         if body.video_url:
             project.set_video(body.video_url)
         return _detail(project, _jobs(request))
@@ -225,7 +232,7 @@ def create_app(settings: ApiSettings | None = None, jobs: JobManager | None = No
                 m = Project(d).manifest
             except (OSError, ValueError):
                 continue
-            out.append(ProjectSummary(id=m.id, name=m.name, created_at=m.created_at, video=m.video, documents=len(m.documents),
+                out.append(ProjectSummary(id=m.id, name=m.name, equipment_profile=m.equipment_profile, created_at=m.created_at, video=m.video, documents=len(m.documents),
                                       stages={n: s.status for n, s in m.stages.items()}, active_run_id=jobs.active_run(m.id)))
         return sorted(out, key=lambda s: s.created_at, reverse=True)
 
@@ -259,6 +266,8 @@ def create_app(settings: ApiSettings | None = None, jobs: JobManager | None = No
             finally:
                 shutil.rmtree(path.parent, ignore_errors=True)
         else:
+            if invite_home.get():
+                raise HTTPException(422, "Upload the recording in this hosted workspace.")
             try:
                 body = VideoUrl.model_validate_json(await request.body())
             except ValidationError as exc:
@@ -289,6 +298,36 @@ def create_app(settings: ApiSettings | None = None, jobs: JobManager | None = No
     @app.get("/projects/{project_id}/documents", response_model=list[DocumentInput], tags=["inputs"])
     def list_documents(project: Project = Depends(get_project)):
         return project.manifest.documents
+
+    @app.post("/projects/{project_id}/references", response_model=DocumentInput, status_code=201, tags=["inputs"])
+    async def upload_reference(request: Request, response: Response, file: UploadFile = File(...),
+                               project: Project = Depends(get_project)):
+        from ..render.cad import validate_reference
+
+        _ensure_idle(_jobs(request), project)
+        limit = min(_settings(request).max_document_mb, 32)
+        _check_size(request, limit)
+        name = _safe_name(file.filename, {".stl", ".obj", ".png", ".jpg", ".jpeg", ".webp"})
+        path = await _receive(project, file, name, limit)
+        try:
+            sha = file_hash(path)
+            for item in project.manifest.references:
+                if item.sha == sha and item.name == name:
+                    response.status_code = 200
+                    return item
+            try:
+                await run_in_threadpool(validate_reference, path)
+            except ValueError as exc:
+                raise HTTPException(422, str(exc)) from exc
+            dest = project.path("inputs/references") / f"{sha}-{name}"
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            path.replace(dest)
+            item = DocumentInput(id=f"ref-{sha}", name=name, path=project.rel(dest), sha=sha)
+            project.manifest.references.append(item)
+            project.save_manifest()
+            return item
+        finally:
+            shutil.rmtree(path.parent, ignore_errors=True)
 
     # ---- runs ------------------------------------------------------------------------------
 
@@ -359,6 +398,32 @@ def create_app(settings: ApiSettings | None = None, jobs: JobManager | None = No
     @app.get("/projects/{project_id}/answers", response_model=AnswerSet, tags=["questions"])
     def get_answers(project: Project = Depends(get_project)):
         return load_answers(project)
+
+    # ---- learner chat ----------------------------------------------------------------------
+
+    @app.get("/projects/{project_id}/chat/status", tags=["chat"])
+    def chat_status(project: Project = Depends(get_project)):
+        return {**provider_status(project.config()), "steps": [{"id":s.id,"start":s.start,"end":s.end} for s in load_steps(project)]}
+
+    @app.post("/projects/{project_id}/chat/guidance", tags=["chat"])
+    def review_chat(body: ChatGuidance, project: Project = Depends(get_project)):
+        """Freeze the expert's evidence for draft testing and publication."""
+        return {"version": save_guidance(project, body)}
+
+    @app.post("/projects/{project_id}/chat", response_model=ChatResponse, tags=["chat"],
+              summary="Answer a learner's question from the tutorial steps, expert answers and documents")
+    def chat(body: ChatRequest, project: Project = Depends(get_project)):
+        """Stateless: send the earlier turns in ``history``. ``answerable`` false means the tutorial and
+        its documents do not cover the question (no citations then). ``step_refs`` are video steps
+        for jump-to-timestamp links (``GET /projects/{id}/steps`` has their start and end)."""
+        try:
+            return answer_question(project, body)
+        except UnknownStep as exc:
+            raise HTTPException(422, f"unknown step_id {exc}")
+        except LookupError as exc:
+            raise HTTPException(409, str(exc))
+        except LLMError as exc:
+            raise HTTPException(503, f"the language model is unavailable: {exc}")
 
     # ---- files -----------------------------------------------------------------------------
 

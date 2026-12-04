@@ -53,7 +53,7 @@ async function stage(index,action){
  console.log(`${index+1}/6: ${c.title} (${c.start}–${c.end}s)`);
 }
 try{
- await page.goto(process.env.BENCHMATE_URL||'http://127.0.0.1:4174');await ready();
+ await page.goto(new URL('guided/',process.env.BENCHMATE_URL||'http://127.0.0.1:4174').href);await ready();
  await expect(page.getByRole('heading',{name:'Make Something',exact:true,level:1})).toBeVisible();
  await page.addStyleTag({content:`
  .preview-detail{position:relative;align-self:center}

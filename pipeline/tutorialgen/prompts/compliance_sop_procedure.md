@@ -10,7 +10,8 @@ Extract the ordered procedure the documents prescribe for this task, as the docu
 - mandatory: true if the documents require the step (shall, must, required), false if it is a recommendation.
 - citations: the chunk id exactly as labelled and the numbers of the sentences that state the step (e.g. [3] for [S3]).
 - Never state a number that is not in a cited sentence.
-- If the chunks contain no procedure for this task, return title null and an empty list.
+- Extract the procedure even when the video does something different with it (another model, a modification, another audience): whether it applies to the video is decided later, not here. A procedure for the same job on other hardware is still the procedure to extract.
+- Only if the chunks contain no procedure at all, return title null and an empty list.
 
 # user
 Task demonstrated in the video (step titles, in order): {task}
