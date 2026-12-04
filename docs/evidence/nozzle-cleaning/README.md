@@ -8,6 +8,10 @@ All 14 chapters use the X1C wiper guide’s illustrated motion studies and timed
 
 ## Run on the laptop
 
+The demo uses a silent 1632 × 918 crop that removes the recording’s white instructions. Bench’s **CC** control toggles the timed action overlay. Chapter thumbnails and motion-study excerpts use the same framing. [Preview the learner video](clean-playback.png)
+
+Install FFmpeg with the libx264 encoder to prepare the recording.
+
 Use the repository's Python 3.12 pipeline environment and installed web dependencies. The HTTPS launcher also uses OpenSSL (Git for Windows includes it). For camera comparisons, run Ollama on the laptop with `qwen3-vl:8b-instruct` installed. The default local chat model is `llama3.2:latest`.
 
 From the repo root in PowerShell, prepare the supplied file and build the frontend.

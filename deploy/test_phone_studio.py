@@ -1,3 +1,7 @@
+import json
+import sqlite3
+from contextlib import closing
+
 import cv2
 import numpy as np
 from fastapi.testclient import TestClient
@@ -13,12 +17,24 @@ def test_revision_links_notes_and_phone_access(tmp_path, monkeypatch):
     author = TestClient(app, base_url="https://localhost:5443", client=("127.0.0.1", 4123))
     phone = TestClient(app, base_url="https://192.168.1.2:5443", client=("192.168.1.10", 4123))
     course = {"id":"python-nozzle-cleaning", "pipelineId":studio.PROJECT, "revision":1,
-              "video":studio.API + studio.MEDIA + f"ingest/{studio.SOURCE_HASH}.mp4",
+              "video":studio.API + studio.MEDIA + studio.GUIDE_MEDIA,
               "steps":[{"id":"s01", "title":"Lift the cover", "instruction":"Lift the cover clear."}]}
     shared = author.post(studio.PUB, json=course).json()
     assert author.post(studio.PUB, json=course).json() == shared
     path = studio.PUB + "/" + shared["token"]
     assert phone.get(path).json()["steps"] == course["steps"]
+    project = tmp_path / "projects" / studio.PROJECT
+    (project / "ingest").mkdir(parents=True)
+    legacy_media = f"ingest/{studio.SOURCE_HASH}.mp4"
+    (project / legacy_media).write_bytes(b"original")
+    (project / studio.GUIDE_MEDIA).write_bytes(b"clean")
+    legacy_course = {**course, "video": studio.API + studio.MEDIA + legacy_media}
+    legacy_token = "1" * 32
+    with closing(sqlite3.connect(tmp_path / "publications.sqlite")) as conn, conn:
+        conn.execute("INSERT INTO publications VALUES(?,?,?)", (legacy_token, "legacy", json.dumps(legacy_course)))
+    assert phone.get(studio.PUB + "/" + legacy_token + "/media/video.mp4").content == b"original"
+    assert phone.get(path + "/media/video.mp4").content == b"clean"
+    assert author.post(studio.PUB, json=legacy_course).status_code == 422
     assert phone.post(studio.PUB, json=course).status_code == 403
     assert phone.get(studio.API + "/projects").status_code == 403
     assert phone.get(studio.API + "/handoff", headers={"Host":"localhost:5443"}).status_code == 403

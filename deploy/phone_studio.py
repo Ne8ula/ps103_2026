@@ -20,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 import uvicorn
 
-from prepare_nozzle import HERE, LOCAL, PROJECT, SOURCE_HASH
+from prepare_nozzle import GUIDE_MEDIA, HERE, LOCAL, PROJECT, SOURCE_HASH
 from tutorialgen.api.app import create_app
 
 API = "/api/tutorialgen"
@@ -74,7 +74,7 @@ def host(ip, port):
     origin = f"https://{ip}:{port}"
     db = LOCAL / "publications.sqlite"
     project = LOCAL / "projects" / PROJECT
-    media = f"ingest/{SOURCE_HASH}.mp4"
+    published_media = {API + MEDIA + rel: project / rel for rel in (GUIDE_MEDIA, f"ingest/{SOURCE_HASH}.mp4")}
     with closing(sqlite3.connect(db)) as conn:
         conn.executescript("""
             CREATE TABLE IF NOT EXISTS publications(token TEXT PRIMARY KEY, digest TEXT UNIQUE, course TEXT NOT NULL);
@@ -132,7 +132,7 @@ def host(ip, port):
 
     @app.post(PUB)
     def publish(course: dict):
-        if course.get("pipelineId") != PROJECT or course.get("video") != API + MEDIA + media or not course.get("steps"):
+        if course.get("pipelineId") != PROJECT or course.get("video") != API + MEDIA + GUIDE_MEDIA or not course.get("steps"):
             raise HTTPException(422, "Open the prepared nozzle-cleaning project to publish to a phone.")
         steps = course["steps"]
         if not all(isinstance(s, dict) and isinstance(s.get("id"), str) and s.get("title") and s.get("instruction") for s in steps):
@@ -161,8 +161,8 @@ def host(ip, port):
     @app.api_route(PUB + "/{token}/media/{name}", methods=["GET", "HEAD"])
     def asset(token: str, name: str):
         course = snapshot(token)
-        if name == "video.mp4":
-            return FileResponse(project / media, media_type="video/mp4")
+        if name == "video.mp4" and course.get("video") in published_media:
+            return FileResponse(published_media[course["video"]], media_type="video/mp4")
         if re.fullmatch(r"s\d{2}(?:-[a-f0-9]{16})?\.jpg", name) and any(s.get("thumbnail", "").endswith("/"+name) for s in course["steps"]):
             return FileResponse(project / "draft/keyframes" / name)
         if VISUAL.fullmatch(name) and any(asset_name == name for _, _, asset_name in study_assets(course)):

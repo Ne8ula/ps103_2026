@@ -2,7 +2,7 @@
 import argparse
 import hashlib
 import json
-import shutil
+import subprocess
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -17,6 +17,26 @@ HERE = Path(__file__).resolve().parent
 LOCAL = HERE.parent / "pipeline/.local-demo"
 PROJECT = "nozzle-cleaning"
 SOURCE_HASH = "3fb4a439c5642f99db67c9a7b261946b58eacde8f976174c752413e70103c67a"
+GUIDE_MEDIA = f"ingest/{SOURCE_HASH}-clean-v1.mp4"
+
+
+def prepare_video(source, target):
+    # The white titles occupy the top band. Preserve frame timestamps and the
+    # bottom edge of the work area while maintaining the guide's 16:9 viewport.
+    if target.is_file():
+        return
+    with NamedTemporaryFile(dir=target.parent, suffix=".mp4", delete=False) as handle:
+        staged = Path(handle.name)
+    try:
+        subprocess.run([
+            "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(source),
+            "-map", "0:v:0", "-an", "-sn", "-dn", "-map_metadata", "-1", "-map_chapters", "-1",
+            "-vf", "crop=1632:918:144:162,setsar=1", "-c:v", "libx264", "-preset", "fast",
+            "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(staged),
+        ], check=True)
+        staged.replace(target)
+    finally:
+        staged.unlink(missing_ok=True)
 
 # Each drawing has a comparison excerpt and timed actions from the same chapter.
 STUDIES = {
@@ -83,18 +103,15 @@ def prepare(source):
     root = LOCAL / "projects" / PROJECT
     for directory in ("ingest", "refine", "draft/keyframes"):
         (root / directory).mkdir(parents=True, exist_ok=True)
-    media = "ingest/" + SOURCE_HASH + ".mp4"
-    target = root / media
-    if not target.exists() or target.stat().st_size != source.stat().st_size:
-        with NamedTemporaryFile(dir=target.parent, delete=False) as handle:
-            temp = Path(handle.name)
-        try:
-            shutil.copyfile(source, temp)
-            temp.replace(target)
-        finally:
-            temp.unlink(missing_ok=True)
-    capture = cv2.VideoCapture(str(source))
+    target = root / GUIDE_MEDIA
+    prepare_video(source, target)
+    capture = cv2.VideoCapture(str(target))
     try:
+        frame_count = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))
+        fps = capture.get(cv2.CAP_PROP_FPS)
+        width, height = (int(capture.get(prop)) for prop in (cv2.CAP_PROP_FRAME_WIDTH, cv2.CAP_PROP_FRAME_HEIGHT))
+        if frame_count != 6464 or abs(fps - 30000/1001) > .001 or (width, height) != (1632, 918):
+            raise ValueError("Prepared recording does not match the chapter timeline or framing.")
         steps = []
         for i, (start, end, title, instruction, outcome) in enumerate(json.loads((HERE / "nozzle-guide.json").read_text("utf-8")), 1):
             sid = f"s{i:02}"
@@ -119,9 +136,9 @@ def prepare(source):
         capture.release()
     name = "Clean a Bambu X1 Carbon nozzle"
     meta = VideoMeta(source="https://www.youtube.com/watch?v=4Z7fkiYbQqc", source_kind="file", title=name,
-                     duration=215.759819, fps=30000/1001, width=1920, height=1080, frame_count=6464,
-                     has_audio=True, video_path=media)
-    manifest = Manifest(id=PROJECT, name=name, created_at=now_iso(), video=VideoInput(kind="file", source=media))
+                     duration=frame_count/fps, fps=fps, width=width, height=height, frame_count=frame_count,
+                     has_audio=False, video_path=GUIDE_MEDIA)
+    manifest = Manifest(id=PROJECT, name=name, created_at=now_iso(), video=VideoInput(kind="file", source=GUIDE_MEDIA))
     render_studies(root, steps, meta)
     for path, artifact in [("ingest/meta.json", meta), ("refine/steps.json", StepList(revision=0, steps=steps)),
                            ("project.json", manifest)]:

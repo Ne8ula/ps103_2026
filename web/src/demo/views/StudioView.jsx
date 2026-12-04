@@ -45,7 +45,13 @@ export function StudioView({ D, openRaw, active }) {
           ...(latest?{...latest,status:'published'}:{status:'draft'}),materials:[],step:4,reached:4,
           applied:'done',annotated:true,decisions:{},createdAt:Date.now()});
       }
-      const draft=currentCourse(D,rec), updated=addMissingStudies(draft,g);
+      const draft=currentCourse(D,rec);
+      let updated=addMissingStudies(draft,g);
+      if(updated.video!==g.video){
+        const thumbnails=new Map(g.steps.map(step=>[step.sourceId,step.thumbnail]));
+        updated={...updated,video:g.video,duration:g.duration,steps:updated.steps.map(step=>
+          thumbnails.has(step.sourceId)?{...step,thumbnail:thumbnails.get(step.sourceId)}:step)};
+      }
       if(updated!==draft)saveDraft(updated,read(draftKey(id))?.revision||0);
       setReview(null);st.open(id);setScreen(updated!==draft&&rec.status==='published'?'revision':'flow');
     }catch(e){st.setError(e.message);}
