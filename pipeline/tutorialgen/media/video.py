@@ -90,9 +90,9 @@ def normalize(src: Path, dest: Path, fps: float, max_height: int, crf: int = 20,
               keep_audio: bool = True, threads: int = 0, start: float | None = None, end: float | None = None) -> None:
     """H.264/yuv420p, constant ``fps``, height <= ``max_height`` (even dims), +faststart; AAC audio if present.
     All container and stream metadata is dropped: phone recordings carry GPS location and device details."""
-    vf = f"scale=-2:'min({max_height},trunc(ih/2)*2)':flags=bicubic,fps={fps:.6g},format=yuv420p"
+    vf = f"scale=-2:'min({max_height},trunc(ih/2)*2)':flags=bicubic:out_range=tv,fps={fps:.6g},format=yuv420p"
     args = [*_range(start, end), "-i", str(src), "-map", "0:v:0", "-vf", vf, "-c:v", "libx264", "-preset", preset, "-crf", str(crf),
-            "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-threads", str(threads),
+            "-pix_fmt", "yuv420p", "-color_range", "tv", "-movflags", "+faststart", "-threads", str(threads),
             "-map_metadata", "-1", "-map_chapters", "-1", "-metadata:s:v", "creation_time=", "-metadata:s:a", "creation_time="]
     args += ["-map", "0:a:0?", "-c:a", "aac", "-b:a", "128k"] if keep_audio else ["-an"]
     dest.parent.mkdir(parents=True, exist_ok=True)

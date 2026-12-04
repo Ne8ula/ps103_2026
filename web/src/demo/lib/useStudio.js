@@ -1,5 +1,8 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useProjects, newId, SAMPLE_PROJECT_ID } from './useProjects.js';
+import {getFile,putFile,dropFile} from './materialFiles.js';
+import {importProject,request,post,projectPath,uploadMaterial,materialKind} from '../../../../src/studio/api.js';
+import {currentCourse,recordedCourse,applyReviewedDraft} from './course.js';
 import { dur } from './format.js';
 
 const GEN_ORDER = ['ingest', 'perception', 'transcribe', 'gestures', 'candidates', 'segment', 'draft', 'refine', 'compliance', 'questions', 'edit', 'render'];
@@ -20,11 +23,6 @@ export const SAMPLE_MATERIALS = (D) => [
   { id: 'sample-sop', kind: 'sop', name: 'bambu-x1-replace-nozzle-wiper.md', meta: 'Bambu Lab wiki · SOP', sample: true },
 ];
 
-export function kindOf(file) {
-  if (file.type.startsWith('video/')) return 'video';
-  if (/sop|procedure|checklist/i.test(file.name)) return 'sop';
-  return 'manual';
-}
 
 function stageMeta(D, s) {
   let calls = D.llm_by_task[STAGE_CALLS[s.stage]] || 0;
@@ -56,7 +54,7 @@ function useStageRun(D) {
 export function useReviewItems(D) {
   return useMemo(() => {
     const steps = D.before.steps.steps;
-    const no = (id) => steps.findIndex((s) => s.id === id) + 1 || null;
+    const no = (id) => steps.findIndex((s) => s.id === id || s.members?.includes(id)) + 1 || null;
     const answers = Object.fromEntries(D.answers.map((a) => [a.question_id, a.text]));
     const questions = D.before.questions.questions.filter((q) => q.status === 'open' && q.blocking).map((q) => ({
       id: q.id, stepId: q.step_id, stepNo: q.step_id ? no(q.step_id) : null, title: q.text, why: q.why,
@@ -99,6 +97,9 @@ export function useStudio(D, items) {
   const recorded = (pred) => D.api_log.filter(pred);
   const projects = useProjects(() => sampleProject(D, items));
 
+  const [error,setError]=useState('');
+  const [busy,setBusy]=useState(false);
+  const [liveStages,setLiveStages]=useState([]);
   const [activeId, setActiveId] = useState(null);
   const [calls, setCalls] = useState([]);
   const [genStages, runGen, skipGen, showGen] = useStageRun(D);
@@ -113,6 +114,7 @@ export function useStudio(D, items) {
 
   /** Open a saved project where it stopped. */
   const open = (id) => {
+    setError('');setLiveStages([]);
     const saved = projects.get(id);
     const fixed = settle(saved);
     if (fixed !== saved) projects.save(id, fixed);
@@ -120,7 +122,7 @@ export function useStudio(D, items) {
     if (fixed?.applied === 'done') showRerun(rerunTimings(D), 1); else showRerun([], 0);
     setActiveId(id);
   };
-  const startNew = () => { setActiveId(null); showGen([], 0); showRerun([], 0); };
+  const startNew = () => { setError(''); setActiveId(null); showGen([], 0); showRerun([], 0); };
 
   const createProject = (p) => {
     const id = newId();
@@ -131,17 +133,69 @@ export function useStudio(D, items) {
   };
 
   const materials = rec?.materials || [];
-  const setMaterials = (fn) => patch({ materials: fn(projects.get(activeId)?.materials || []) });
-  const addSamples = () => setMaterials((m) => [...SAMPLE_MATERIALS(D).filter((s) => !m.some((x) => x.id === s.id)), ...m]);
-  const addFiles = (files) => {
-    // Copy now: a FileList is live and empties when the input is reset.
-    const added = [...files].map((f, i) => ({ id: `${Date.now()}-${i}`, kind: kindOf(f), name: f.name, meta: `${(f.size / 1e6).toFixed(1)} MB`, sample: false }));
-    setMaterials((m) => [...m, ...added]);
+  const setMaterials = fn => {
+    const previous=projects.get(activeId);
+    if(!previous||busy)return;
+    // A changed source gets its own edit history. Reusing edits from a different recording would play the wrong footage.
+    const reset=previous.annotated||previous.pipelineId||previous.runId
+      ? {draftId:newId(),generated:null,pipelineId:null,runId:null,decisions:{},annotated:false,applied:'idle',step:1,reached:1}
+      : {};
+    patch({...reset,materials:fn(previous.materials||[])});
   };
-  const removeMaterial = (id) => setMaterials((m) => m.filter((x) => x.id !== id));
+  const addSamples = () => setMaterials((m) => [...SAMPLE_MATERIALS(D).filter((s) => !m.some((x) => x.id === s.id)), ...m]);
+  const addFiles = async (files) => {
+    // Copy now: a FileList is live and empties when the input is reset.
+    const selected=[...files];
+    const added = selected.map(f => ({ id: crypto.randomUUID(), kind: materialKind(f), name: f.name, meta: `${(f.size / 1e6).toFixed(1)} MB`, sample: false }));
+    try {await Promise.all(added.map((m,i)=>putFile(m.id,selected[i])));setMaterials(m=>[...m,...added]);setError('');}
+    catch {setError('Could not store these files on this device. Try a smaller recording.');}
+  };
+  const removeMaterial = (id) => {setMaterials(m=>m.filter(x=>x.id!==id));dropFile(id).catch(()=>{});};
   const setKind = (id, kind) => setMaterials((m) => m.map((x) => (x.id === id ? { ...x, kind } : x)));
 
+  async function runLive(review=false) {
+    if(busy)return;
+    setError('');setBusy(true);
+    const id=rec.id, fields=patch=>projects.save(id,patch);
+    try {
+      let pid=rec.pipelineId;
+      const own=materials.filter(m=>!m.sample);
+      if(!review&&!rec.runId) {
+        if(own.filter(m=>m.kind==='video').length!==1||own.length!==materials.length)
+          throw new Error('Use one uploaded recording and its documents, or use the sample materials on their own.');
+        const sources=await Promise.all(own.map(m=>getFile(m.id)));
+        if(sources.some(f=>!f))throw new Error('A draft file is missing. Remove it and choose it again.');
+        // A fresh job uses exactly the materials currently listed, including removals.
+        const project=await request('/projects',post({name:rec.name,equipment_profile:'x1c'}));pid=project.id;
+        for(const [i,m] of own.entries())await uploadMaterial(pid,sources[i],m.kind);
+        fields({pipelineId:pid});
+      }
+      const base=projectPath(pid);
+      if(review&&!rec.runId) {
+        for(const [question_id,decision] of Object.entries(rec.decisions||{}))
+          await request(base+'/answers',post({question_id,text:decision.label}));
+      }
+      const job=rec.runId?{id:rec.runId}:await request(base+'/runs',post({}));
+      fields({runId:job.id,step:review?3:2,reached:Math.max(reached,review?3:2),applied:review?'running':'idle'});
+      for(;;){
+        const result=await request(base+'/runs/'+job.id);
+        const at=GEN_ORDER.indexOf(result.current_stage);
+        setLiveStages(GEN_ORDER.map((name,i)=>({name:STAGE_LABELS[name],meta:i===at?'Running':'',progress:result.status==='done'||i<at?1:i===at?.5:0})));
+        if(result.status==='failed'){fields({runId:null});throw new Error(result.error||'Processing failed.');}
+        if(result.status==='done')break;
+        await new Promise(resolve=>setTimeout(resolve,900));
+      }
+      const generated=await importProject(pid);
+      if(review&&rec.generated)applyReviewedDraft(rec,rec.generated,generated);
+      fields({generated:{...generated,id,pipelineId:pid},runId:null,annotated:true,
+        step:review?4:2,reached:Math.max(reached,review?4:2),applied:review?'done':'idle'});
+    }catch(e){setError(e.message);fields({step:review?3:1,applied:'idle'});}
+    finally{setBusy(false);}
+  }
   const annotate = async () => {
+    if(busy)return;
+    if(materials.some(m=>!m.sample))return runLive();
+    setBusy(true);
     const id = activeId;
     log({ method: 'PUT', path: `/projects/${PID}/video`, status: 200, request: { file: 'x1c-steinwipe-livestream.mp4 (multipart)' }, response: { video: M.video } }, 'emulated');
     log({ method: 'POST', path: `/projects/${PID}/documents`, status: 201, request: { file: 'bambu-x1-replace-nozzle-wiper.md (multipart)' }, response: M.documents[0] }, 'emulated');
@@ -155,11 +209,19 @@ export function useStudio(D, items) {
       if (e) log(e, 'recorded');
     }
     projects.save(id, { annotated: true });
+    setBusy(false);
   };
 
   const decide = (qid, value) => patch({ decisions: { ...(projects.get(activeId)?.decisions || {}), [qid]: value } });
 
   const apply = async () => {
+    if(!Object.keys(rec.decisions||{}).length){
+      patch({applied:'approved',step:4,reached:4});
+      return;
+    }
+    if(rec.pipelineId)return runLive(true);
+    if(busy)return;
+    setBusy(true);
     const id = activeId;
     projects.save(id, { applied: 'running' });
     for (const p of recorded((x) => x.method === 'POST' && x.path.includes('/answers'))) log(p, 'recorded');
@@ -170,18 +232,22 @@ export function useStudio(D, items) {
       const e = recorded((x) => x.method === 'GET' && x.path === `/projects/${PID}/${n}`).slice(-1)[0];
       if (e) log(e, 'recorded');
     }
-    projects.save(id, { applied: 'done', step: 4, reached: 4 });
+    try {
+      applyReviewedDraft(rec,recordedCourse(D,rec),recordedCourse(D,{...rec,applied:'done'}));
+      projects.save(id, { applied: 'done', step: 4, reached: 4 });
+    } catch(e){setError(e.message);projects.save(id,{applied:'idle'});}
+    setBusy(false);
   };
 
   /** Publish the open project; returns its id. */
-  const publish = () => {
+  const publish = (snapshot) => {
     log({ method: 'GET', path: `/projects/${PID}/tutorial.mp4`, status: 206, headers: { 'content-type': 'video/mp4' }, response: '(video stream)' }, 'emulated');
-    projects.save(activeId, { status: 'published', publishedAt: Date.now() });
+    projects.save(activeId, { status: 'published', publishedAt: Date.now(),course:snapshot||currentCourse(D,rec) });
     return activeId;
   };
 
   return {
-    projects, rec, step, reached, go, open, startNew, materials, calls, genStages, skipGen, rerunStages, skipRerun,
+    projects, rec, step, reached, go, open, startNew, materials, calls, error,setError,busy,genStages:rec?.pipelineId?liveStages:genStages, skipGen, rerunStages:rec?.pipelineId?liveStages:rerunStages, skipRerun,
     annotated: !!rec?.annotated, decisions: rec?.decisions || {}, applied: rec?.applied || 'idle', published: rec?.status === 'published',
     createProject, addSamples, addFiles, removeMaterial, setKind, annotate, decide, apply, publish,
   };

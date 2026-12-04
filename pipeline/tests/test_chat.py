@@ -92,7 +92,7 @@ def test_uncited_or_ungrounded_answers_are_withheld(tmp_path):
 
     no = answer_question(p, q, llm=_Scripted(lambda req: ChatOutput(
         answerable=False, answer="The tutorial does not cover that.", step_refs=["s03"], citations=[])))
-    assert not no.answerable and no.answer == "The tutorial does not cover that." and no.step_refs == ["s03"]
+    assert not no.answerable and no.answer == "The tutorial and its documents do not cover this." and no.step_refs == ["s03"]
 
 
 def test_a_tutorial_citation_points_to_its_step(tmp_path):
@@ -109,3 +109,55 @@ def test_a_tutorial_citation_points_to_its_step(tmp_path):
 
     with pytest.raises(UnknownStep):
         answer_question(p, ChatRequest(question="x", step_id="s99"), llm=_Scripted(cite_step))
+
+
+@pytest.mark.parametrize("kind", ["community", "official"])
+def test_repair_citation_preserves_source_and_task_scope(tmp_path, kind):
+    from tutorialgen.repair_sources import REPORT
+
+    project = _project(tmp_path)
+    question = ChatRequest(question="What does the template guide say?", step_id="s03")
+    excerpt = "The template guide shows the locating holes."
+    url = "https://example.org/repair/template"
+    ref = dict(id="r1", kind=kind, title="Template guide", excerpt=excerpt, url=url)
+    def cite_repair(req):
+        assert "repair:r1" in _shown_ids(req)
+        return ChatOutput(answerable=True, answer=excerpt, step_refs=[],
+                          citations=[SentenceRef(chunk_id="repair:r1", sentence_ids=[1])])
+
+    project.write_json(REPORT, {"sources": [ref], "by_step": {"s03": ["r1"]}})
+    result = answer_question(project, question, llm=_Scripted(cite_repair))
+    citation, = result.citations
+    assert (citation.source, citation.doc_name, citation.url, citation.quote) == (kind, ref["title"], url, excerpt)
+    other = _Scripted(lambda req: ChatOutput(answerable=False, answer="", step_refs=[], citations=[]))
+    answer_question(project, question.model_copy(update={"step_id": "s01"}), llm=other)
+    assert "repair:r1" not in _shown_ids(other.requests[0])
+
+
+def test_reviewed_chat_versions_and_video_mentions(tmp_path):
+    p = _project(tmp_path)
+    path = f"/projects/{p.id}/chat"
+    with TestClient(create_app(ApiSettings())) as client:
+        original, other = client.get(path+"/status").json()["steps"][:2]
+        question = "Which towel should I use?"
+        def save(answer):
+            response = client.post(path+"/guidance", json={"entries":[{"question":question,"answer":answer}]})
+            assert response.status_code == 200
+            return response.json()["version"]
+        before, after = save("Use a clean towel."), save("Use a clean dry towel.")
+        for version, expected in [(before,"Use a clean towel."),(after,"Use a clean dry towel.")]:
+            response = client.post(path,json={"question":question,"guidance_version":version}).json()
+            assert response["answer"] == expected == response["citations"][0]["quote"]
+            assert response["citations"][0]["source"] == "expert"
+        assert client.post(path,json={"question":"test","guidance_version":"a"*64}).status_code == 409
+        assert client.post(path,json={"question":"test","mentions":[{"chapter":"Invalid","step_id":"s99","source_time":1}]}).status_code == 422
+    llm = _Scripted(lambda req: ChatOutput(answerable=False, citations=[], answer="", step_refs=[]))
+    req = ChatRequest(question="How do I dry my hands?",guidance_version=after,
+                      playback={"step_id":original["id"],"chapter":"First","source_time":original["start"]},
+                      mentions=[{"step_id":other["id"],"chapter":"Second","source_time":other["start"]}])
+    answer_question(p, req, llm=llm)
+    assert "Watching: First" in llm.requests[0].user and "Mention: Second" in llm.requests[0].user
+    assert "step:"+other["id"] in _shown_ids(llm.requests[0])
+    from tutorialgen.chat import prepare
+    chunks = prepare(p,p.config(),after).retriever.index.chunks
+    assert any(c.id=="expert:studio-0" and "clean dry towel" in c.text for c in chunks)

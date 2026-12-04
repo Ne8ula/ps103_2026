@@ -151,7 +151,8 @@ class Encoder:
     """ffmpeg process that takes raw BGR frames on stdin and writes H.264/yuv420p MP4 (+ AAC from a wav)."""
 
     def __init__(self, path: Path, width: int, height: int, fps: float, audio_wav: Path | None = None,
-                 codec: str = "libx264", crf: int = 20, preset: str = "fast", audio_bitrate: str = "128k"):
+                   codec: str = "libx264", crf: int = 20, preset: str = "fast", audio_bitrate: str = "128k",
+                   subtitles: Path | None = None):
         self.path = Path(path)
         self.size = (width, height)
         self.frames = 0
@@ -162,6 +163,8 @@ class Encoder:
                "-framerate", f"{rate.numerator}/{rate.denominator}", "-i", "-"]
         if audio_wav is not None:
             cmd += ["-i", str(audio_wav)]
+        if subtitles is not None:
+            cmd += ["-i", str(subtitles)]
         cmd += ["-map", "0:v:0"]
         if codec == "h264_nvenc":
             cmd += ["-c:v", "h264_nvenc", "-preset", "p5", "-rc", "vbr", "-cq", str(crf), "-b:v", "0"]
@@ -172,6 +175,9 @@ class Encoder:
             cmd += ["-map", "1:a:0", "-c:a", "aac", "-b:a", audio_bitrate, "-ac", "1"]
         else:
             cmd += ["-an"]
+        if subtitles is not None:
+            cmd += ["-map", f"{2 if audio_wav is not None else 1}:s:0", "-c:s", "mov_text",
+                    "-disposition:s:0", "default", "-metadata:s:s:0", "handler_name=Action captions"]
         cmd += ["-movflags", "+faststart", "-map_metadata", "-1", "-fflags", "+bitexact",
                 "-flags:v", "+bitexact", "-flags:a", "+bitexact", str(self.path)]
         self.path.parent.mkdir(parents=True, exist_ok=True)

@@ -15,7 +15,9 @@ import json
 import os
 import re
 import shutil
+import time
 import uuid
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal, TypeVar
@@ -28,10 +30,11 @@ from .schemas.common import SCHEMA_VERSION, Artifact
 A = TypeVar("A", bound=BaseModel)
 
 DEFAULT_HOME = Path(__file__).resolve().parents[1] / "projects"
+invite_home: ContextVar[Path | None] = ContextVar("invite_home", default=None)
 
 
 def projects_home() -> Path:
-    return Path(os.environ.get("TUTORIALGEN_HOME", DEFAULT_HOME))
+    return invite_home.get() or Path(os.environ.get("TUTORIALGEN_HOME", DEFAULT_HOME))
 
 
 def now_iso() -> str:
@@ -74,11 +77,25 @@ class Manifest(Artifact):
     created_at: str
     video: VideoInput | None = None
     documents: list[DocumentInput] = []
+    equipment_profile: Literal["x1c"] | None = None
+    references: list[DocumentInput] = []
     stages: dict[str, StageStatus] = {}
 
 
 def _slug(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:40] or "project"
+
+
+def _replace_artifact(tmp: Path, target: Path) -> None:
+    # A concurrent progress read can briefly deny replacement on Windows.
+    for attempt in range(6):
+        try:
+            tmp.replace(target)
+            return
+        except PermissionError:
+            if os.name != "nt" or attempt == 5:
+                raise
+            time.sleep(0.01 * (2 ** attempt))
 
 
 class Project:
@@ -114,7 +131,7 @@ class Project:
     def save_manifest(self) -> None:
         tmp = self.root / f"project.json.{uuid.uuid4().hex[:8]}.tmp"
         tmp.write_text(self.manifest.model_dump_json(indent=2))
-        tmp.replace(self.root / "project.json")
+        _replace_artifact(tmp, self.root / "project.json")
 
     def config(self, overrides: dict | None = None) -> Config:
         return Config.load(self.root / "config.yaml", overrides)
@@ -134,7 +151,7 @@ class Project:
                 raise FileNotFoundError(source)
             dest = self.root / "inputs" / f"video{src.suffix.lower()}"
             shutil.copy2(src, dest)
-            self.manifest.video = VideoInput(source=str(dest.relative_to(self.root)), kind="file")
+            self.manifest.video = VideoInput(source=self.rel(dest), kind="file")
         self.save_manifest()
 
     def add_document(self, path: str | Path, name: str | None = None) -> DocumentInput:
@@ -146,7 +163,7 @@ class Project:
         doc_id = f"d{len(self.manifest.documents) + 1:02d}"
         dest = self.root / "inputs" / "documents" / f"{doc_id}-{_slug(src.stem)}{src.suffix.lower()}"
         shutil.copy2(src, dest)
-        doc = DocumentInput(id=doc_id, name=name or src.name, path=str(dest.relative_to(self.root)), sha=sha)
+        doc = DocumentInput(id=doc_id, name=name or src.name, path=self.rel(dest), sha=sha)
         self.manifest.documents.append(doc)
         self.save_manifest()
         return doc
@@ -157,7 +174,7 @@ class Project:
         return self.root / rel
 
     def rel(self, path: Path) -> str:
-        return str(Path(path).resolve().relative_to(self.root.resolve()))
+        return Path(path).resolve().relative_to(self.root.resolve()).as_posix()
 
     def exists(self, rel: str | Path) -> bool:
         return (self.root / rel).exists()
@@ -165,9 +182,9 @@ class Project:
     def write(self, rel: str | Path, obj: BaseModel) -> Path:
         path = self.root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(path.suffix + ".tmp")
+        tmp = path.with_suffix(path.suffix + f".{uuid.uuid4().hex[:8]}.tmp")
         tmp.write_text(obj.model_dump_json(indent=2))
-        tmp.replace(path)
+        _replace_artifact(tmp, path)
         return path
 
     def read(self, rel: str | Path, model: type[A]) -> A:

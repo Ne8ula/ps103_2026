@@ -5,21 +5,21 @@ The learner side has two parts. This one is **vision**: the learner practises in
 ## What Happens
 
 1. In the web demo's **Bench** view, the learner turns the camera on. MediaPipe Hand Landmarker runs **in the browser** (same model and thresholds as the tutorial video) and draws the hands on a mirrored preview.
-2. Each time the learner starts a step, forward or back, a new **attempt** begins. Hand landmarks (15 per second) are sent to the API about once a second. Earlier attempts are kept, so going back to a step does not lose anything. Steps merely clicked through (under 1.5 s) are not recorded.
-3. When the learner asks a question, the chat requests the **hand context** for the step they are on. The server turns the landmarks into text with our GestLLM-style features (`tutorialgen/gesture`).
+2. Each time the learner starts a step, forward or back, a new **attempt** begins. In the sample course a Bench step is a *main task* made of several tutorial steps: the attempt records the task and its member steps, so asking about any of them returns it. Hand landmarks (15 per second) are sent to the API about once a second. Earlier attempts are kept, so going back to a step does not lose anything. Steps merely clicked through (under 1.5 s) are not recorded.
+3. When the learner asks a question in the Bench chat panel, the question carries the camera session and the server builds the **hand context** for the step they are on. Recording pauses while the chat is open, so typing is not described as practice. The server turns the landmarks into text with our GestLLM-style features (`tutorialgen/gesture`).
 
 **Video never leaves the browser.** Only landmarks are stored, under `<project>/learner/` (gitignored), and the learner can delete them from the panel.
 
 ## Asking With Hand Data
 
-A chat UI adds one field to the question:
+The Bench chat panel (`web/src/demo/components/CourseChat.jsx`) already does this: once the camera has been used it adds the session to each question, says so under the question box, and marks answers taken from the camera "From your camera". Any other chat UI adds one field:
 
 ```js
 import { learnerHands } from '../../vision';
 
-const hand_session = await learnerHands.sessionId(D.project_id);   // sends the newest poses first; null if the camera was never on
-await fetch(`/api/projects/${D.project_id}/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ question, step_id, history, hand_session }) });
+const hand_session = await learnerHands.sessionId(projectId);   // sends the newest poses first; null if the camera was never on
+await fetch(`/api/tutorialgen/projects/${projectId}/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ question, step_id, history, ...(hand_session && { hand_session }) }) });
 ```
 
 The response has two extra fields:
@@ -30,6 +30,30 @@ The response has two extra fields:
 | `from_hands` | The answer says something about the learner's own hands. Such statements carry no citation, so a UI should show them as "from your camera", not as documented |
 
 Without `step_id`, the step the learner started last on camera is used.
+
+## Pulling The Live Hand Data (Front Ends)
+
+The camera panel already draws the learner's hands. To draw or analyse them somewhere else:
+
+**In the same page**, every tracked frame as it happens (up to 15 per second), and the camera itself:
+
+```js
+const stop = learnerHands.subscribe(projectId, ({ time, stepId, recording, hands }) => { /* draw */ });
+const media = learnerHands.stream(projectId);   // MediaStream while the camera is on, else null; call it after the first frame
+```
+
+`recording` is false while frames are only being shown (the chat is open). Call `stop()` to unsubscribe.
+
+**Over HTTP**, from another page or program, poll the newest poses (they arrive on the server about once a second, once an attempt is 1.5 s old):
+
+```
+GET /api/tutorialgen/projects/{id}/learner/sessions/{session_id}/live?seconds=2
+→ { session_id, aspect, step_id, attempt, last_t, frames: [ { t, hands: [ { handedness, score, landmarks: [21 × [x, y, z]] } ] } ] }
+```
+
+`seconds` is 0 to 30. `session_id` comes from `learnerHands.sessionId(projectId)` in the learner's browser. (Without the web app's proxy the path starts at `/projects`.)
+
+In both, `landmarks` are MediaPipe's, normalized to the **unmirrored** camera image: draw at `1 - x` over a mirrored preview. Video is never sent; only the page that owns the camera can show it. The API has no accounts of its own, so anyone who has the session id and can reach the server can read the session.
 
 ## What Changes In `chat.py` With A Hand Session
 
@@ -53,7 +77,7 @@ ctx.text        # plain text for a prompt
 ctx.quality     # "good" | "partial" | "poor" | "no_data"
 ```
 
-Or over HTTP: `GET /projects/{id}/learner/sessions/{session_id}/hand-context?step_id=s04` returns the same object (schema `tutorialgen/schemas/learner.py`, also in `/docs`).
+Or over HTTP: `GET /projects/{id}/learner/sessions/{session_id}/hand-context?step_id=s04` (prefix `/api/tutorialgen` through the web app) returns the same object (schema `tutorialgen/schemas/learner.py`, also in `/docs`).
 
 ## What The Context Contains
 
@@ -100,15 +124,17 @@ Long practice stays quick to describe: the last seconds use every frame, and old
 ## Run It
 
 ```bash
-cd pipeline
-../.venv/bin/python demo/build_demo.py x1c-wiper-mod-livestream-a21371 demo/capture demo/out   # demo data, once
-TUTORIALGEN_HOME=demo/capture/home ../.venv/bin/python -m tutorialgen serve                    # API on :8000
-cd .. && npm run web                                                                           # http://127.0.0.1:5180/demo/#bench
+npm ci
+cd pipeline && TUTORIALGEN_HOME=demo/capture/home ../.venv/bin/python -m tutorialgen serve   # API on :8000
+cd .. && npm run web                                                                       # http://127.0.0.1:5180/demo/#bench
 ```
 
-Cameras only work on `localhost` or HTTPS. `npm run web` first copies the MediaPipe runtime and model into `web/public/mediapipe/`.
+`npm run studio` starts both, using the API's default project folder. Cameras only work on `localhost` or HTTPS. The `dev`, `web`, `build` and `studio` scripts first copy the MediaPipe runtime and model into `web/public/mediapipe/`.
 
-Check without a physical camera (a video file stands in for it): `node web/scripts/check-camera.mjs <demo url> <camera.y4m> <chromium> <out dir>`.
+- **Public demo** (`VITE_PUBLIC_DEMO=true`, GitHub Pages): the camera and overlay work, nothing is sent or stored, and there is no live chat to receive hand data.
+- **Invited server** (`deploy/invited.py`): the camera's session endpoints are allowed on the sample project; each invite's sessions are stored in its own folder.
+
+Check without a physical camera (a video file stands in for it), with the API on the fake model (`TUTORIALGEN_LLM_PROVIDER=fake`): `node web/scripts/check-camera.mjs <demo url> <camera.y4m> <chromium> <out dir>`. On a freshly started dev server the first run can fail while Vite prepares the tracking library; run it again.
 
 ## Limits
 

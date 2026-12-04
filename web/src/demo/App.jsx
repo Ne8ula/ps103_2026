@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Factory, HardHat, Loader2, AlertTriangle, ArrowLeft } from 'lucide-react';
 import { SiteHeader, ViewTabs, Container } from '../ui';
 import { useDemoData } from './lib/useDemoData.js';
+import {usePublishedCourses, SAMPLE_PROJECT_ID} from './lib/useProjects.js';
 import { HomeView } from './views/HomeView.jsx';
 import { StudioView } from './views/StudioView.jsx';
 import { BenchView } from './views/BenchView.jsx';
@@ -18,7 +19,8 @@ const ALIASES = { '': 'home', learn: 'bench', ours: 'bench', create: 'studio', s
 function useHashRoute() {
   const read = () => {
     const h = location.hash.slice(1);
-    return ROUTES.includes(h) ? h : ALIASES[h] || 'home';
+    const [view, id] = h.split('/');
+    return { view: ROUTES.includes(view) ? view : ALIASES[view] || 'home', id };
   };
   const [route, setRoute] = useState(read);
   useEffect(() => {
@@ -40,16 +42,22 @@ function Status({ icon: Icon, children, spin }) {
 
 export function App() {
   const { status, data: D, error } = useDemoData();
-  const route = useHashRoute();
+  const {view:route, id} = useHashRoute();
+  const published = usePublishedCourses();
+  const selected = published.find(p=>p.id===(id||SAMPLE_PROJECT_ID));
+  useEffect(()=>{
+    if(route==='studio'||route==='bench') sessionStorage.setItem('benchmate.demo.role',route==='studio'?'expert':'learner');
+    if(route==='home')sessionStorage.removeItem('benchmate.demo.role');
+  },[route]);
   const [rawSeek, setRawSeek] = useState(null);
   const [from, setFrom] = useState('bench');
   const openRaw = useCallback((t, origin = 'bench') => { setFrom(origin); setRawSeek({ t, at: Date.now() }); location.hash = '#compare'; }, []);
 
   return (
     <>
-      <SiteHeader homeHref="../" links={[{ href: '../', label: 'About BenchMate' }]} />
+      <SiteHeader homeHref="../" equipment={['studio','bench'].includes(route) ? 'Bambu Lab X1C' : undefined} links={[...(route==='home'?[]:[{href:'#home',label:'Switch role'}]),{ href: '../', label: 'About BenchMate' }]} />
       {route !== 'home' && <ViewTabs items={TABS} current={route} label="Demo flows" />}
-      <main className="dm-main" id="main">
+      <main className={route === 'bench' ? 'dm-main dm-learner-grid' : 'dm-main'} id="main">
         {status === 'loading' && <Status icon={Loader2} spin>Loading the demo…</Status>}
         {status === 'error' && (
           <Status icon={AlertTriangle}>
@@ -60,8 +68,16 @@ export function App() {
         {status === 'ready' && (
           <div className="dm-shell">
             {route === 'home' && <HomeView />}
-            <div hidden={route !== 'studio'}><StudioView D={D} openRaw={openRaw} /></div>
-            <div hidden={route !== 'bench'}><BenchView D={D} active={route === 'bench'} /></div>
+            <div hidden={route !== 'studio'}><StudioView D={D} openRaw={openRaw} active={route==='studio'} /></div>
+            {route==='bench'&&<>
+              <div className="dm-course-picker">
+                <label>Course <select aria-label="Course" value={selected?.id||SAMPLE_PROJECT_ID} onChange={e=>{location.hash='#bench/'+e.target.value;}}>
+                  {published.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+                </select></label>
+              </div>
+              {id&&!selected&&<p role="status">This course is unavailable on this device. Showing the sample course.</p>}
+              <BenchView key={selected?.id||SAMPLE_PROJECT_ID} D={D} active course={selected?.course} courseId={selected?.id}/>
+            </>}
             <div hidden={route !== 'compare'}>
               <a className="dm-back" href={`#${from}`}><ArrowLeft aria-hidden="true" />Back to {from === 'studio' ? 'Studio' : 'Bench'}</a>
               <CompareView D={D} rawSeek={rawSeek} active={route === 'compare'} />

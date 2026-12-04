@@ -7,21 +7,24 @@ import { poseLog } from './poseLog.js';
 const SAMPLE_MS = 1000 / 15;              // the rate the tutorial video is sampled at
 const SEND_MS = 1000;
 
-export function useHandCamera(projectId, stepId) {
+export function useHandCamera(projectId, task, paused = false) {
+  const stepId = task.step_id;
   const video = useRef(null);
   const canvas = useRef(null);
   const stream = useRef(null);
   const tracker = useRef(null);
   const loop = useRef(0);
   const sender = useRef(0);
-  const step = useRef(stepId);
+  const step = useRef(task);
+  const hold = useRef(paused);
+  hold.current = paused;
   const [phase, setPhase] = useState('off');           // off | starting | on
   const [error, setError] = useState(null);
   const [live, setLive] = useState({ hands: 0, seconds: 0, fps: 0 });
   const [server, setServer] = useState({ online: true, sent: 0 });
   const log = poseLog(projectId);
   log.onStatus = setServer;
-  step.current = stepId;
+  step.current = task;
 
   const aspect = () => (video.current?.videoWidth || 16) / (video.current?.videoHeight || 9);
 
@@ -32,6 +35,7 @@ export function useHandCamera(projectId, stepId) {
     tracker.current = null;
     stream.current?.getTracks().forEach((t) => t.stop());
     stream.current = null;
+    log.stream = null;
     if (video.current) video.current.srcObject = null;
     canvas.current?.getContext('2d').clearRect(0, 0, canvas.current.width, canvas.current.height);
     setPhase('off');
@@ -44,13 +48,15 @@ export function useHandCamera(projectId, stepId) {
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('This browser cannot open the camera here. Use localhost or https.');
       stream.current = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false });
+      log.stream = stream.current;
       const v = video.current;
       v.srcObject = stream.current;
       await v.play();
       const times = [];                                   // of recent results, for the frame rate shown
       const onHands = (hands, capturedAt) => {
         drawHands(canvas.current, hands);
-        log.add(hands, capturedAt);
+        if (!hold.current) log.add(hands, capturedAt);
+        log.publish({ time: capturedAt, stepId: step.current.step_id, recording: !hold.current, hands });
         times.push(capturedAt);
         while (times.length > 1 && capturedAt - times[0] > 2000) times.shift();
         const attempt = log.current();

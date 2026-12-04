@@ -27,6 +27,8 @@ class Segment(Artifact):
     frames: int = 0
     frames_with_hands: int = 0
     last_t: float = 0.0
+    members: list[str] = Field(default=[], description="a task made of several tutorial steps: their ids")
+    title: str | None = Field(default=None, description="the task's title as the learner sees it")
 
 
 class Session(Artifact):
@@ -36,6 +38,17 @@ class Session(Artifact):
     created_at: str
     aspect: float = Field(gt=0.2, lt=5, description="camera width / height")
     segments: list[Segment] = []
+
+
+class LiveFrames(Artifact):
+    """The newest hand poses of the attempt being recorded, for a front end to draw or analyse."""
+
+    session_id: str
+    aspect: float
+    step_id: str | None = None
+    attempt: int = 0
+    last_t: float = 0.0
+    frames: list[LearnerFrame] = Field(default=[], description="unmirrored camera coordinates, oldest first")
 
 
 class TimedLine(Artifact):

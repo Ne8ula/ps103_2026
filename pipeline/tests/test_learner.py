@@ -157,6 +157,36 @@ def test_long_attempts_are_sampled_in_runs_that_keep_motion():
     assert "back-and-forth left-right" in hand_context(p, sid).earlier_attempts[0].text
 
 
+def test_a_task_made_of_several_steps_is_one_attempt():
+    p = make_project()
+    s = SessionStore(p)
+    sid = s.create(16 / 9).id
+    seg = s.start_step(sid, "s01", members=["s01", "s02"], title="Solder the joint")
+    s.append(sid, seg.id, camera(3))
+    for step in ("s01", "s02", None):                      # asked about either part of the task
+        ctx = hand_context(p, sid, step)
+        assert ctx.step_id == "s01" and ctx.attempt == 1 and ctx.quality == "good"
+    assert "Task: Solder the joint" in ctx.text and "Step 1 of 2" not in ctx.text
+
+
+def test_api_serves_the_newest_poses_to_a_front_end():
+    p = make_project()
+    with TestClient(create_app()) as client:
+        base = f"/projects/{p.id}/learner/sessions"
+        sid = client.post(base, json={"aspect": 1.5}).json()["id"]
+        empty = client.get(f"{base}/{sid}/live").json()
+        assert empty["frames"] == [] and empty["step_id"] is None
+        assert client.post(f"{base}/{sid}/steps", json={"step_id": "s01", "members": ["s01", "nope"]}).status_code == 422
+        seg = client.post(f"{base}/{sid}/steps", json={"step_id": "s01", "members": ["s01", "s02"]}).json()
+        client.post(f"{base}/{sid}/frames", json={"segment_id": seg["id"], "frames": [f.model_dump(mode="json") for f in camera(6)]})
+        live = client.get(f"{base}/{sid}/live", params={"seconds": 1}).json()
+        assert live["step_id"] == "s01" and live["attempt"] == 1 and live["aspect"] == 1.5
+        assert 15 <= len(live["frames"]) <= 16 and live["frames"][-1]["t"] == live["last_t"]
+        assert len(live["frames"][-1]["hands"][0]["landmarks"]) == 21
+        assert client.get(f"{base}/{sid}/live", params={"seconds": 99}).status_code == 422
+        assert client.get(f"{base}/ls-000000000000/live").status_code == 404
+
+
 def test_api_round_trip():
     p = make_project()
     with TestClient(create_app()) as client:

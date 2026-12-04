@@ -21,6 +21,8 @@ export function HomeView() {
           </a>
         ))}
       </div>
+      {import.meta.env.VITE_PUBLIC_DEMO==='true' && import.meta.env.VITE_INVITED_STUDIO_URL &&
+        <a href={import.meta.env.VITE_INVITED_STUDIO_URL}>Open invited workspace</a>}
     </div>
   );
 }

@@ -45,6 +45,7 @@ def test_small_to_big_children_and_lifting():
     hits = [Hit(kids[2], 0.9, 1, 1), Hit(other, 0.8, 2, 2), Hit(kids[0], 0.7, 3, 3)]
     lifted = lift_to_parents(hits, {"d01:4": parent})
     assert [h.chunk.id for h in lifted] == ["d01:4", "step:s01"] and lifted[0].facets == [f"child:{kids[2].id}"]
+    assert [h.chunk.id for h in lift_to_parents(hits[1:], {"d01:4": parent}, top_k=1)] == ["step:s01"]
 
 
 def test_every_source_gets_a_place_in_the_top():

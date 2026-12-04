@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel, Field
 
 from ..learner import SessionStore, UnknownSession, hand_context
 from ..learner.context import load_steps
 from ..learner.store import SessionFull, UnknownSegment
 from ..project import Project
-from ..schemas.learner import HandContext, LearnerFrame, Segment, Session
+from ..schemas.learner import HandContext, LearnerFrame, LiveFrames, Segment, Session
 
 MAX_BATCH = 300
 
@@ -20,6 +20,8 @@ class SessionCreate(BaseModel):
 
 class StepStart(BaseModel):
     step_id: str
+    members: list[str] = Field(default=[], max_length=200, description="steps of the task being practised")
+    title: str | None = Field(default=None, max_length=300)
 
 
 class FrameBatch(BaseModel):
@@ -52,10 +54,11 @@ def learner_router(get_project) -> APIRouter:
     @router.post("/{session_id}/steps", response_model=Segment, status_code=201,
                  summary="The learner started a step (again): opens a new attempt")
     def start_step(session_id: str, body: StepStart, s: SessionStore = Depends(store)):
-        if body.step_id not in {x.id for x in load_steps(s.project)}:
-            raise HTTPException(422, f"unknown step_id {body.step_id}")
+        unknown = {body.step_id, *body.members} - {x.id for x in load_steps(s.project)}
+        if unknown:
+            raise HTTPException(422, f"unknown step_id {', '.join(sorted(unknown))}")
         try:
-            return s.start_step(session_id, body.step_id)
+            return s.start_step(session_id, body.step_id, body.members, body.title)
         except UnknownSession:
             raise HTTPException(404, "no such session")
 
@@ -80,6 +83,15 @@ def learner_router(get_project) -> APIRouter:
             raise HTTPException(404, "no such session")
         except LookupError as exc:
             raise HTTPException(422, str(exc))
+
+    @router.get("/{session_id}/live", response_model=LiveFrames, summary="The newest hand poses (poll while the camera is on)")
+    def live(session_id: str, seconds: float = Query(2.0, gt=0, le=30), s: SessionStore = Depends(store)):
+        try:
+            session, segment, recent = s.recent(session_id, seconds)
+        except UnknownSession:
+            raise HTTPException(404, "no such session")
+        return LiveFrames(session_id=session.id, aspect=session.aspect, frames=recent,
+                          **({"step_id": segment.step_id, "attempt": segment.attempt, "last_t": segment.last_t} if segment else {}))
 
     @router.delete("/{session_id}", status_code=204, summary="Delete the session's hand data")
     def delete(session_id: str, s: SessionStore = Depends(store)):

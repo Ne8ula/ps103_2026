@@ -36,8 +36,8 @@ export function keptSeconds(D, i, step) {
 export function safetyFor(D, step) {
   const notes = notesFor(D.after.compliance, step.id).filter((n) => n.kind !== 'reference');
   return [
-    ...step.cautions.map((c) => ({ id: `c-${c}`, text: typeof c === 'string' ? c : c.text, source: 'From the video' })),
-    ...notes.map((n) => ({ id: n.id, text: n.text, source: n.citations?.[0]?.doc_name ? 'Bambu Lab SOP' : 'SOP', quote: n.citations?.[0]?.quote })),
+    ...step.cautions.map(c=>typeof c==='string'?{kind:'caution',text:c}:c),
+    ...notes,
   ];
 }
 

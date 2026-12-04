@@ -59,8 +59,8 @@ STAGES: dict[str, StageSpec] = {
                   ("candidates",), description="heuristic step-boundary candidates"),
         StageSpec("segment", "segment", ("ingest", "perception", "transcribe", "gestures", "candidates"),
                   ("segment/segments.json", "segment/keyframes"), ("segment", "llm", "use_gesture_text", "gestures"), uses_llm=True, description="LLM groups the video into steps"),
-        StageSpec("draft", "draft", ("segment", "perception", "transcribe", "gestures"), ("draft/steps.json",),
-                  ("draft", "llm", "use_gesture_text", "gestures", "focus"), uses_llm=True, description="LLM drafts each step with missing-info flags"),
+        StageSpec("draft", "draft", ("segment", "perception", "transcribe", "gestures"), ("draft/steps.json", "draft/repair-sources.json"),
+                  ("draft", "llm", "use_gesture_text", "gestures", "focus"), inputs=("inputs/references", "inputs/documents"), uses_llm=True, description="LLM drafts each step with missing-info flags"),
         StageSpec("refine", "refine", ("draft",), ("refine/steps.json",),
                   ("refine", "llm"), inputs=("inputs/answers.json",), uses_llm=True,
                   description="merge uploader answers into affected steps"),
@@ -74,8 +74,8 @@ STAGES: dict[str, StageSpec] = {
                   ("edit", "llm"), uses_llm=True,
                   description="edit decision list: keep, speed up or cut parts of each step (idle, asides, long silent work)"),
         StageSpec("render", "render", ("refine", "compliance", "questions", "perception", "gestures", "edit"),
-                  ("render/tutorial.json", "render/tutorial.mp4", "render/tutorial.md"),
-                  ("render", "device", "focus", "gestures"), gpu=True, description="tutorial video with hand overlays + text cards, tutorial.json"),
+                  ("render/tutorial.json", "render/tutorial.mp4", "render/tutorial.md", "render/visuals"),
+                  ("render", "device", "focus", "gestures", "llm"), inputs=("draft/repair-sources.json", "inputs/references"), uses_llm=True, gpu=True, description="tutorial video, learner tasks, motion diagrams and spoken tips"),
     ]
 }
 

@@ -78,3 +78,5 @@
 /* ---------- Footer ---------- */
 .bm-footer { border-top: 1px solid var(--line); padding-block: var(--space-6); font-size: var(--text-sm); }
 .bm-footer__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.bm-header__identity { display: flex; align-items: center; gap: clamp(8px, 2vw, 18px); }
+.bm-header__equipment { border-left: 1px solid var(--line); padding-left: clamp(8px, 2vw, 18px); font: 600 var(--text-xs) var(--font-mono); color: var(--muted); }

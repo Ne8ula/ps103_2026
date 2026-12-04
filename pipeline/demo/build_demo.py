@@ -179,7 +179,7 @@ figure{{margin:0}}video{{width:100%;background:#000}}button{{font:inherit;paddin
 <main>{players}</main><p>Local only: the curated video is a standard-license YouTube download kept in samples/data (gitignored).</p>""")
 
 
-def main(project_id: str, capture_dir: str, out_dir: str) -> None:
+def main(project_id: str, capture_dir: str, out_dir: str, web_index: bool = False) -> None:
     out, cap_dir = Path(out_dir), Path(capture_dir)
     orig = Project.load(PIPELINE / "projects" / project_id)
     after_project = Project(cap_dir / "home" / project_id)
@@ -194,10 +194,11 @@ def main(project_id: str, capture_dir: str, out_dir: str) -> None:
         buckets[int(f.t // 2)].append(min(len(f.hands), 2))
     hands = [round(sum(v) / len(v) / 2, 3) for _, v in sorted(buckets.items())]
 
-    print("encoding raw excerpt and tutorial ...", flush=True)
-    encode_under(orig.path(meta.video_path), out / "media" / "raw.mp4")
     tutorial_src = after_project.path("render/tutorial.mp4")
-    encode_under(tutorial_src, out / "media" / "tutorial.mp4")
+    if not web_index:
+        print("encoding raw excerpt and tutorial ...", flush=True)
+        encode_under(orig.path(meta.video_path), out / "media" / "raw.mp4")
+        encode_under(tutorial_src, out / "media" / "tutorial.mp4")
 
     runs, tut_dur = card_runs(tutorial_src)
     n = len(after["steps"]["steps"])
@@ -219,8 +220,9 @@ def main(project_id: str, capture_dir: str, out_dir: str) -> None:
     raw_cues = [(s["start"], s["end"], s["text"]) for s in segments]
     tut_cues = tutorial_cues(segments, after["steps"]["steps"], offsets, after_project.manifest.name, tut_dur, kept) if offsets else []
     # .vtt files serve the local compare page; the published page adds the same cues from its inline data.
-    (out / "media" / "raw.vtt").write_text(vtt(raw_cues))
-    (out / "media" / "tutorial.vtt").write_text(vtt(tut_cues, "line:6% position:50% align:center"))
+    if not web_index:
+        (out / "media" / "raw.vtt").write_text(vtt(raw_cues))
+        (out / "media" / "tutorial.vtt").write_text(vtt(tut_cues, "line:6% position:50% align:center"))
 
     labels = Labels.model_validate(yaml.safe_load((PIPELINE / "eval" / "x1c-steinwipe-livestream.yaml").read_text()))
     ev_before, ev_after = evaluate(orig, labels), evaluate(after_project, labels)
@@ -242,13 +244,19 @@ def main(project_id: str, capture_dir: str, out_dir: str) -> None:
         "stages": stage_timings(orig) + [t for t in stage_timings(after_project) if t["stage"] == "edit"],
         "rerun_stages": stage_timings(after_project),
         "manifest": json.loads(orig.path("project.json").read_text()),
-        "sop": (PIPELINE / "samples" / "data" / "bambu-x1-replace-nozzle-wiper.md").read_text(),
         "answers": json.loads(after_project.path("inputs/answers.json").read_text())["answers"],
         "eval": {"before": ev_before, "after": ev_after},
         "llm_calls": {k or "unknown": v for k, v in served.items()},
         "llm_by_task": dict(collections.Counter(json.loads(p.read_text())["task"]
                                                 for p in after_project.path("llm_cache").glob("*.json"))),
     }
+    if web_index:
+        # The web bundle imports the recorded artifacts directly. Only derived timeline data is duplicated.
+        for key in ("before", "after", "api_log", "manifest", "answers", "llm_calls"):
+            del data[key]
+        out.write_text(json.dumps(data, separators=(",", ":")), encoding="utf-8")
+        return
+    data["sop"] = (PIPELINE / "samples" / "data" / "bambu-x1-replace-nozzle-wiper.md").read_text()
     html = (Path(__file__).with_name("studio_template.html")).read_text()
     (out / "studio.html").write_text(html.replace("__DATA__", json.dumps(data).replace("</", "<\\/")))
     (out / "data.json").write_text(json.dumps(data))  # read by the web/ demo app (gitignored: embeds the SOP)
@@ -259,4 +267,4 @@ def main(project_id: str, capture_dir: str, out_dir: str) -> None:
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:4], web_index="--web-index" in sys.argv[4:])

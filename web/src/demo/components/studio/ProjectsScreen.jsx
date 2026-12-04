@@ -39,7 +39,7 @@ function ProjectRow({ p, total, highlight, onOpen, onDelete, activity }) {
 }
 
 /** Studio home: every project, published first, then drafts. */
-export function ProjectsScreen({ projects, total, highlight, onOpen, onNew, onDelete }) {
+export function ProjectsScreen({ projects, total, highlight, onOpen, onNew, onDelete, onImport }) {
   const activity = useBenchActivity();
   const section = (title, list, empty) => (
     <section className="dm-psection" aria-labelledby={`ps-${title}`}>
@@ -53,7 +53,7 @@ export function ProjectsScreen({ projects, total, highlight, onOpen, onNew, onDe
     <div className="dm-projects">
       <div className="dm-projects__head">
         <h2 className="dm-create__title">Projects</h2>
-        <Button icon={FolderPlus} onClick={onNew}>New project</Button>
+        <div className="dm-row"><Button variant="secondary" onClick={onImport}>Python projects</Button><Button icon={FolderPlus} onClick={onNew}>New project</Button></div>
       </div>
       {section('Published', projects.published, 'Nothing published yet.')}
       {section('Drafts', projects.drafts, 'No drafts. Start a new project to turn your materials into a course.')}

@@ -258,6 +258,8 @@ def hand_context(project: Project, session_id: str, step_id: str | None = None,
         if not session.segments:
             raise LookupError("no step has been started in this session")
         step_id = session.segments[-1].step_id
+    # a step inside a task the learner practised is described by that task's attempts
+    step_id = next((s.step_id for s in reversed(session.segments) if step_id == s.step_id or step_id in s.members), step_id)
     if step_id not in by_id:
         raise LookupError(f"unknown step {step_id}")
     step = by_id[step_id]
@@ -265,6 +267,13 @@ def hand_context(project: Project, session_id: str, step_id: str | None = None,
     mine = [s for s in session.segments if s.step_id == step_id]
     current = mine[-1] if mine else None
     recorded = store.frames(session_id, current.id) if current else []
+    number: int | None = steps.index(step) + 1
+    if current and (len(current.members) > 1 or current.title):
+        parts = [by_id[m] for m in current.members if m in by_id] or [step]
+        step = step.model_copy(update={
+            "title": current.title or step.title, "instruction": " ".join(p.instruction for p in parts),
+            "start": min(p.start for p in parts), "end": max(p.end for p in parts)})
+        number = None if len(parts) > 1 else number
     fps = frame_rate(recorded)
     cfg = windows_for_rate(cfg, fps)
     duration = current.last_t if current else 0.0
@@ -282,7 +291,7 @@ def hand_context(project: Project, session_id: str, step_id: str | None = None,
 
     def attempt_summary(seg: Segment) -> AttemptSummary:
         obs = _observe_sampled(store.frames(session_id, seg.id), cfg.summary_frames, session.aspect, cfg, gcfg)
-        title = by_id[seg.step_id].title if seg.step_id in by_id else seg.step_id
+        title = seg.title or (by_id[seg.step_id].title if seg.step_id in by_id else seg.step_id)
         return AttemptSummary(step_id=seg.step_id, step_title=title, attempt=seg.attempt, duration_s=round(seg.last_t, 1),
                               text=describe(obs) if obs else "no hand data")
 
@@ -306,12 +315,12 @@ def hand_context(project: Project, session_id: str, step_id: str | None = None,
         timeline=interval_lines(timeline, duration, cfg), recent=recent,
         now=summarize(last).text() if last else None, earlier_attempts=earlier, other_steps=others,
         demo_summary=demo_summary, demo_lines=demo_lines, text="")
-    return ctx.model_copy(update={"text": render_text(ctx, step, steps.index(step) + 1, len(steps), cfg)})
+    return ctx.model_copy(update={"text": render_text(ctx, step, number, len(steps), cfg)})
 
 
-def render_text(c: HandContext, step: Step, number: int, total: int, cfg: LearnerConfig) -> str:
+def render_text(c: HandContext, step: Step, number: int | None, total: int, cfg: LearnerConfig) -> str:
     out = ["LEARNER HAND DATA (hand landmarks from the learner's camera; no video, objects or tools)",
-           f"Step {number} of {total}: {step.title}", f"Step instruction: {step.instruction}"]
+           f"Step {number} of {total}: {step.title}" if number else f"Task: {step.title}", f"Step instruction: {step.instruction}"]
     if c.attempt == 0:
         out.append("The learner's hands have not been recorded on this step.")
     else:

@@ -302,7 +302,7 @@ def test_render_zooms_toward_the_hand():
         # A plausible right hand, wrist at (0.45, 0.75), filling about a third of the frame height.
         p.write_jsonl("hands/frames.jsonl", [HandFrame(frame=k, t=k / FPS, hands=[open_hand(0.45, 0.75, size=0.08)])
                                              for k in range(int(3.0 * FPS))])
-        config = Config.load(overrides={"render": {**FAST, "include_cards": False, "step_clips": False, "caption": False,
+        config = Config.load(overrides={"render": {**FAST, "overlay": True, "include_cards": False, "step_clips": False, "caption": False,
                                                    "progress_bar": False, "callouts": False},
                                         "focus": {"enabled": enabled}})
         render_run(StageContext(project=p, config=config, llm=None, log=logging.getLogger("test")))

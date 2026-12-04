@@ -11,7 +11,7 @@ export function StepOutline({ items, active, onPlay }) {
       {items.map((x, i) => (
         <li key={x.key}>
           <button type="button" className={i === active ? 'is-active' : ''} aria-current={i === active ? 'true' : undefined} onClick={() => onPlay(x.t)} disabled={x.t == null}>
-            <span className="dm-outline2__n" aria-hidden="true">{i + 1}</span>
+            <span className="dm-outline2__n" aria-hidden="true">{String(i + 1).padStart(2,'0')}</span>
             <span className="dm-outline2__label">{x.label}</span>
             {x.t != null && <span className="dm-outline2__t mono">{fmt(x.t)}</span>}
             <Play aria-hidden="true" className="dm-outline2__play" />

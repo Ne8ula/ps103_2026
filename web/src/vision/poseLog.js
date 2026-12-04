@@ -1,8 +1,9 @@
 // Sends recorded hand poses to the tutorialgen API, one "attempt" each time the learner starts a step.
 // Attempts queue here while the server is unreachable and are sent in order once it is back.
-// Chat UIs use `learnerHands` below: flush(), then pass sessionId() (or fetch the hand context).
+// Chat UIs and other front ends use `learnerHands` below.
+import { publicDemo } from '../../../src/studio/api.js';
 
-const API = '/api';                       // proxied to `python -m tutorialgen serve` (web/vite.config.js)
+const API = '/api/tutorialgen';           // proxied to `python -m tutorialgen serve` (vite.config.js)
 const CHUNK = 150;
 const MAX_QUEUED = 15 * 60 * 10;          // keep at most ~10 minutes of unsent frames
 const MIN_ATTEMPT_S = 1.5;                // a step merely passed through is not an attempt
@@ -27,11 +28,17 @@ export class PoseLog {
     this.sent = 0;
     this.onStatus = onStatus;
     this.busy = null;
+    this.listeners = new Set();            // live subscribers (learnerHands.subscribe)
+    this.stream = null;                    // the camera's MediaStream while it is on
+  }
+
+  publish(event) {
+    this.listeners.forEach((listener) => { try { listener(event); } catch (error) { console.error(error); } });
   }
 
   /** The learner started a step (or restarted it): frames from now on belong to a new attempt. */
-  startAttempt(stepId, aspect) {
-    this.queue.push({ stepId, aspect, segment: null, frames: [], startedAt: performance.now() });
+  startAttempt(step, aspect) {
+    this.queue.push({ step, aspect, segment: null, frames: [], startedAt: performance.now() });
     return this.flush();
   }
 
@@ -68,6 +75,7 @@ export class PoseLog {
   }
 
   async send() {
+    if (publicDemo) { this.queue.splice(0, this.queue.length - 1); if (this.queue[0]) this.queue[0].frames = []; return; }   // no server: keep nothing
     try {
       let i = 0;
       while (i < this.queue.length) {
@@ -79,7 +87,7 @@ export class PoseLog {
           continue;
         }
         await this.ensureSession(attempt.aspect);
-        attempt.segment ||= await call(`${this.base}/${this.sessionId}/steps`, { method: 'POST', body: JSON.stringify({ step_id: attempt.stepId }) });
+        attempt.segment ||= await call(`${this.base}/${this.sessionId}/steps`, { method: 'POST', body: JSON.stringify(attempt.step) });
         do {
           const frames = attempt.frames.slice(0, CHUNK);
           if (!frames.length) break;
@@ -133,4 +141,14 @@ export const learnerHands = {
     return log.sessionId;
   },
   context: (projectId, stepId) => poseLog(projectId).context(stepId),
+  /** Whether a question would carry hand data. */
+  has: (projectId) => Boolean(poseLog(projectId).sessionId),
+  /** Every tracked camera frame as it happens: { time, stepId, recording, hands }. Returns unsubscribe. */
+  subscribe(projectId, listener) {
+    const log = poseLog(projectId);
+    log.listeners.add(listener);
+    return () => log.listeners.delete(listener);
+  },
+  /** The camera's MediaStream while it is on, else null. Video stays in the browser. */
+  stream: (projectId) => poseLog(projectId).stream,
 };

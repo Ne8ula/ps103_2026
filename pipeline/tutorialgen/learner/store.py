@@ -67,12 +67,14 @@ class SessionStore:
     def get(self, session_id: str) -> Session:
         return Session.model_validate_json((self._dir(session_id) / "session.json").read_text())
 
-    def start_step(self, session_id: str, step_id: str) -> Segment:
+    def start_step(self, session_id: str, step_id: str, members: list[str] | None = None,
+                   title: str | None = None) -> Segment:
         """A new attempt at ``step_id``. Earlier attempts and other steps stay on disk."""
         with self._lock(session_id):
             session = self.get(session_id)
             attempt = 1 + sum(s.step_id == step_id for s in session.segments)
-            segment = Segment(id=f"seg{len(session.segments) + 1:04d}", step_id=step_id, attempt=attempt, started_at=now_iso())
+            segment = Segment(id=f"seg{len(session.segments) + 1:04d}", step_id=step_id, attempt=attempt, started_at=now_iso(),
+                              members=members or [], title=title)
             session.segments.append(segment)
             self._save(session)
             return segment
@@ -107,6 +109,17 @@ class SessionStore:
             return []
         with open(path) as f:
             return [LearnerFrame.model_validate_json(line) for line in f if line.strip()]
+
+    def recent(self, session_id: str, seconds: float) -> tuple[Session, Segment | None, list[LearnerFrame]]:
+        """The newest ``seconds`` of the latest attempt, parsing only the end of its file."""
+        session = self.get(session_id)
+        segment = session.segments[-1] if session.segments else None
+        path = self._dir(session_id) / f"{segment.id}.jsonl" if segment else None
+        if path is None or not path.is_file():
+            return session, segment, []
+        lines = path.read_text().splitlines()[-int(seconds * 60) - 1:]
+        frames = [LearnerFrame.model_validate_json(x) for x in lines if x.strip()]
+        return session, segment, [f for f in frames if f.t >= segment.last_t - seconds]
 
     def delete(self, session_id: str) -> None:
         shutil.rmtree(self._dir(session_id))
