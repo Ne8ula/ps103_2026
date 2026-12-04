@@ -1,8 +1,6 @@
 import {chromium,expect} from '@playwright/test';
-import {readFile} from 'node:fs/promises';
 
 const base=process.env.BENCHMATE_URL||'http://127.0.0.1:5180';
-const examples=JSON.parse(await readFile(new URL('../web/src/demo/assets/chat-examples.json',import.meta.url),'utf8'));
 const browser=await chromium.launch({channel:process.env.BENCHMATE_BROWSER||'msedge'});
 try{
   for(const width of [1440,390]){
@@ -12,20 +10,41 @@ try{
     const dialog=page.getByRole('dialog');
     await page.route('**/api/tutorialgen/**',route=>route.abort());
     await page.goto(base+'/demo/#bench');
-    await button('Ask about this task').click();
-    for(const row of examples){
-      await dialog.locator('.dm-chat-prompt').filter({hasText:row.request.question}).click();
-      await expect(dialog.locator('.dm-chat-answer')).toContainText(row.response.answer);
-      await expect(dialog.locator('.dm-chat-answer small').first()).toContainText('Offline');
+    const sections=page.getByRole('toolbar',{name:'Step timeline'}).getByRole('button');
+    const search=dialog.getByRole('searchbox',{name:'Question about this task'});
+    const cases=[
+      ['Open the printer workspace','printer off',/power|turn off/i],
+      ['Position the drilling template','task is complete',/indentations|mark/i],
+      ['Drill the mounting holes','size drill bit',/1\/16/],
+      ['Clean the holes and rails','vacuum',/debris/i],
+      ['Fit the backing plate','torque',/outside the tutorial/i],
+      ['Mount and align the wiper','wiper binds',/hole/i],
+      ['Check the nozzle position','G-code test',/on/i],
+    ];
+    for(const [i,[title,query,answer]] of cases.entries()){
+      await sections.nth(i).click();
+      if(i===0) {
+        await button('Play guide').click();
+        await expect.poll(()=>page.locator('.dm-learn video:visible').evaluate(v=>!v.paused)).toBe(true);
+      }
+      await button('Ask about this task').click();
+      await expect.poll(()=>page.locator('.dm-learn video:visible').evaluate(v=>v.paused)).toBe(true);
+      await expect(dialog.getByRole('heading',{name:title,exact:true})).toBeVisible();
+      await expect(dialog.locator('.dm-chat-answer')).toHaveCount(0);
+      await expect(dialog.getByText(/hand[ -]?wash|scrubb?ing/i)).toHaveCount(0);
+      await search.fill('scrub');
+      await expect(dialog.locator('.dm-chat-prompt')).toHaveCount(0);
+      await search.fill(i===3?'drill bit':'vacuum');
+      await expect(dialog.locator('.dm-chat-prompt')).toHaveCount(0);
+      await search.fill(query);
+      await dialog.locator('.dm-chat-prompt').first().click();
+      await expect(dialog.locator('.dm-chat-answer')).toContainText(answer);
+      await button('Close chat').click();
     }
-    await button('Show all 26 questions').click();
-    await expect(dialog.locator('.dm-chat-prompt')).toHaveCount(26);
-    const search=dialog.getByRole('searchbox',{name:'Search recorded questions'});
-    await search.fill('torque');
-    await dialog.locator('.dm-chat-prompt').click();
-    await expect(dialog.locator('.dm-chat-answer')).toContainText('Outside the tutorial');
+    await sections.nth(3).click();
+    await button('Ask about this task').click();
     await search.fill('vacuum');
-    await dialog.locator('.dm-chat-prompt').click();
+    await search.press('Enter');
     const response=dialog.locator('.dm-chat-answer');
     await expect(response).toContainText(/debris/i);
     await response.locator('summary').click();
@@ -57,10 +76,6 @@ try{
       expect(payload.mentions[0].chapter).toContain('wiper');
       expect(payload.mentions[1].source_time).toBeGreaterThan(0);
       await expect(dialog.locator('.dm-chat-answer')).toHaveCount(1);
-      const jump=dialog.getByRole('button',{name:/Watch at/}).first();
-      await jump.click();
-      await expect(dialog).toBeVisible();
-      await expect.poll(()=>page.locator('.dm-edited-video video').evaluate(v=>!v.paused)).toBe(true);
       await input.fill('And the next part?');
       const follow=page.waitForRequest(req=>req.method()==='POST'&&req.url().endsWith('/chat'));
       await button('Send').click();
@@ -84,7 +99,7 @@ try{
       await button('Back to finalize').click();await button('Publish to Bench').click();
       await page.getByRole('button',{name:/X1C nozzle wiper install/}).click();
       await page.getByRole('link',{name:'Open in Bench'}).click();
-      await button('Ask about this task').click();await dialog.getByRole('button',{name:question,exact:true}).click();
+      await button('Ask about this task').click();await input.fill(question);await button('Send').click();
       await expect(dialog.locator('.dm-chat-answer')).toContainText(answer);
     }
     expect(errors).toEqual([]);await page.close();console.log('Chat verified at '+width+'px');

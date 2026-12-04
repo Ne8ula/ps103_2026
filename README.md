@@ -42,7 +42,7 @@ Run `npm test` and `npm run build`. With `npm run dev` running on 5180, `npm run
 
 ## Learner prototype
 
-On the public demo, open **Bench → Ask about this task** to search the 24 recorded X1C questions and two hand-washing examples from Yuchen’s chatbot evaluation. Select a question to read the recorded answer and its sources. **Watch at** opens the cited action when it survives the course edits. [Chatbot evaluation and API](https://github.com/Ne8ula/ps103_2026/pull/2)
+In Bench, select a task and open **Ask about this task**. The video pauses where you opened the chat. The public demo uses the selected task’s instructions, completion check, expert answers, and relevant recorded questions. For example, the drilling task covers bit sizes, and the cleanup task explains why to vacuum. **Watch at** replays a cited action in that task. [Chatbot evaluation and API](https://github.com/Ne8ula/ps103_2026/pull/2)
 
 Free-form questions use the Python service and a configured model. Type `@1:30` or select `@Chapter 2` to reference the edited guide. The client sends the question, conversation history, recording position and referenced moments to `/projects/{id}/chat`.
 

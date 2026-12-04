@@ -26,6 +26,7 @@ export function BenchView({ D: original, active, course:provided, preview=false,
   const D=useMemo(()=>benchData(course),[course]);
   const [command,setCommand]=useState(null);
   const [chatOpen,setChatOpen]=useState(false);
+  const [chatPosition,setChatPosition]=useState({index:0,time:0});
   const steps = D.after.steps.steps;
 
   const [idx, setIdx] = useState(0);
@@ -38,17 +39,23 @@ export function BenchView({ D: original, active, course:provided, preview=false,
   const select = useCallback((i, seek = true) => {
     const n = Math.max(0, Math.min(steps.length - 1, i));
     setIdx(n);
+    setNow(D.offsets[n].card);
     if(seek)setCommand({time:D.offsets[n].card,play:false});
   }, [D,steps.length]);
 
   const step = steps[idx];
+  function openTaskChat(){
+    setChatPosition({index:idx,time:now});
+    setCommand({time:now,play:false});
+    setChatOpen(true);
+  }
   const input = useStepInput(step, idx + 1, activity);
   const marked = steps.map((s) => { const a = activity.forStep(s.id); return a.photos.length + a.feedback.length > 0; });
   return (
     <div className={preview ? 'dm-learn dm-learner-grid' : 'dm-learn'}>
       <div className="dm-learn__main">
         <div className="dm-learn__player" role="region" aria-label="Guide video">
-          <EditedVideo course={course} data={D} active={active} command={command} onChat={()=>setChatOpen(true)} onClock={(t,i,source)=>{setNow(t);setIdx(i);setSourceTime(source);}}/>
+          <EditedVideo course={course} data={D} active={active} command={command} onChat={openTaskChat} onClock={(t,i,source)=>{setNow(t);setIdx(i);setSourceTime(source);}}/>
           <StepStrip weights={D.offsets.map((o) => (o ? o.end - o.card : 1))} titles={steps.map((s) => s.title)} current={idx} onSelect={select} marked={marked} />
         </div>
         {sourceTime!=null&&(course.tips||[]).filter(t=>t.start<=sourceTime&&t.end>sourceTime&&!t.hidden).map(t=><div className="bm-spoken" key={t.id}><strong>{t.kind} tip</strong> {t.label}<p>{t.quote}</p></div>)}
@@ -68,11 +75,11 @@ export function BenchView({ D: original, active, course:provided, preview=false,
             return { id: s.id, title: s.title, time: D.offsets[i]?.card, photos: a.photos.length, notes: a.feedback.length };
           })} />
         <div className="dm-side__chat">
-          <Button icon={MessageSquare} onClick={()=>setChatOpen(true)}>Ask about this task</Button>
+          <Button icon={MessageSquare} onClick={openTaskChat}>Ask about this task</Button>
         </div>
       </aside>
       <StepPager current={idx} total={steps.length} onSelect={select} />
-      <CourseChat open={chatOpen} onClose={()=>setChatOpen(false)} course={course} data={D} time={now} onJump={playAt}/>
+      <CourseChat key={JSON.stringify([course.id,course.steps[chatPosition.index]?.id])} open={chatOpen} onClose={()=>setChatOpen(false)} course={course} data={D} taskIndex={chatPosition.index} time={chatPosition.time} onJump={playAt}/>
     </div>
   );
 }

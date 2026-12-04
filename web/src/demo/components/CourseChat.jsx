@@ -1,13 +1,17 @@
 import {useEffect,useRef,useState} from 'react';
 import {AtSign,Send,X} from 'lucide-react';
 import {publicDemo,request,projectPath,post} from '../../../../src/studio/api.js';
-import examples from '../assets/chat-examples.json';
 import {anchorAt,chatProject,jumpForStep,mentionChoices,readMentions,sampleProject} from '../lib/chat.js';
-import {recordedQuestions,recordedSteps} from '../lib/recordedChat.js';
+import {questionsForTask,recordedSteps} from '../lib/recordedChat.js';
 import {fmt} from '../lib/format.js';
 import './course-chat.css';
 
-function Evidence({response,onJump,data,sourceSteps}){
+const words=text=>text.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
+const commonWords=new Set('a an the i do does did how what why can should is are my this in on of to for it and need use with here'.split(' '));
+function questionTerms(text){
+  return words(text).filter(word=>!commonWords.has(word));
+}
+function Evidence({response,onJump,data,sourceSteps,chapterIndex}){
   const citations=response.citations||[];
   const refs=[...new Set([...(response.step_refs||[]),...citations.map(c=>c.step_id).filter(Boolean)])];
   return <>
@@ -17,13 +21,13 @@ function Evidence({response,onJump,data,sourceSteps}){
       {citations.map(c=><blockquote key={c.chunk_id}><strong>{c.doc_name}{c.page!=null?' · p. '+c.page:''}</strong>{c.quote&&<p>{c.quote}</p>}</blockquote>)}
     </details>}
     {onJump&&refs.map(id=>{
-      const time=jumpForStep(id,data,sourceSteps,citations.find(c=>c.step_id===id)?.source_time);
+      const time=jumpForStep(id,data,sourceSteps,citations.find(c=>c.step_id===id)?.source_time,chapterIndex);
       return time!=null&&<button key={id} type="button" onClick={()=>onJump(time)}>Watch at {fmt(time)}</button>;
     })}
   </>;
 }
 
-export function CourseChat({open,onClose,course,data,time=0,onJump,onSave}){
+export function CourseChat({open,onClose,course,data,time=0,taskIndex=0,onJump,onSave}){
   const id=chatProject(course),path=projectPath(id)+'/chat';
   const dialog=useRef(null),input=useRef(null),lastMessage=useRef(null),offlineAnswer=useRef(null),pending=useRef(null);
   const [status,setStatus]=useState(null),[attempt,setAttempt]=useState(0),[demo,setDemo]=useState(false);
@@ -36,12 +40,16 @@ export function CourseChat({open,onClose,course,data,time=0,onJump,onSave}){
   const [saving,setSaving]=useState(false);
   const reviewedOnly=status?.generation_available===false;
   const offline=demo||status?.offline||(reviewedOnly&&!course.chatGuidance?.entries?.length);
-  const position=onSave?(data.offsets[chapter]?.clip||0):time;
+  const index=Math.min(onSave?chapter:taskIndex,course.steps.length-1);
+  const task=course.steps[index];
+  const position=onSave?data.offsets[index].clip:time;
   const sourceSteps=status?.steps||(id===sampleProject?recordedSteps:[]);
-  const terms=search.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const library=id===sampleProject?recordedQuestions:examples;
-  const matching=library.filter(row=>terms.every(term=>(row.course+' '+row.request.question).toLowerCase().includes(term)));
-  const visibleQuestions=terms.length||showAll?matching:matching.slice(0,4);
+  const terms=questionTerms(search);
+  const library=questionsForTask(course,id,index,data.kept[index],sourceSteps);
+  const matching=library.filter(row=>terms.every(term=>words(row.question).includes(term)));
+  const exact=matching.find(row=>words(row.question).join(' ')===words(search).join(' '));
+  const answerForQuery=exact||(terms.length&&matching.length===1?matching[0]:null);
+  const visibleQuestions=search.trim()||showAll?matching:matching.slice(0,4);
   const context=anchorAt(course,data,sourceSteps,position);
   const editing=tab==='guidance'&&onSave;
   const mention=/(?:^|\s)@([^@\n]*?)$/i.exec(draft.slice(0,caret));
@@ -94,7 +102,7 @@ export function CourseChat({open,onClose,course,data,time=0,onJump,onSave}){
     }catch(e){
       if(controller.signal.aborted)return;
       setDraft(text);setCaret(text.length);setError(e.message);
-      if(!e.status||e.status>=500||e.status===404){setStatus({offline:true});setExample(examples.find(x=>x.project===id&&x.request.question===text)||null);}
+      if(!e.status||e.status>=500||e.status===404){setStatus({offline:true});setExample(library.find(x=>x.question===text)||null);}
     }finally{if(!controller.signal.aborted)setBusy(false);}
   }
   async function save(){
@@ -107,14 +115,16 @@ export function CourseChat({open,onClose,course,data,time=0,onJump,onSave}){
       onSave({version,entries:clean});setEntries(clean);setSaved(true);setMessages([]);
     }catch(e){setError(e.message);}finally{setSaving(false);}
   }
-  const suggestions=reviewedOnly?[]:[...examples.filter(e=>e.project===id&&e.request.history.length===0).map(e=>e.request.question),
-    'What should I look for in this task?'];
-  const prompts=[...new Set([...originalEntries.map(e=>e.question),...suggestions])].slice(0,4);
+  const suggestions=reviewedOnly?[]:library.map(row=>row.question);
+  const prompts=[...new Set([...(onSave?originalEntries.map(e=>e.question):[]),...suggestions])].slice(0,4);
+  function changeChapter(next){
+    setChapter(next);setExample(null);setSearch('');setShowAll(false);setMessages([]);setDraft('');setError('');
+  }
   return <dialog ref={dialog} className="dm-chat" aria-label={onSave?'Studio chat workbench':'Ask about this task'}
     onCancel={e=>{e.preventDefault();onClose();}} onClick={e=>{if(e.target===dialog.current)onClose();}}>
     <section className="dm-chat-inner">
       <header className="dm-chat-head"><div><small>{onSave?'Expert Studio':course.title}</small>
-        <h2>{onSave?'Chat workbench':'Ask about this task'}</h2></div>
+        <h2>{onSave?'Chat workbench':task.title}</h2></div>
         <button type="button" aria-label="Close chat" onClick={onClose}><X size={20}/></button></header>
       {onSave&&<nav aria-label="Chat workbench"><button aria-pressed={!editing} onClick={()=>{setTab('test');setError('');}}>Test chat</button>
         <button disabled={busy} aria-pressed={!!editing} onClick={()=>{setTab('guidance');setError('');}}>Expert guidance</button></nav>}
@@ -128,20 +138,22 @@ export function CourseChat({open,onClose,course,data,time=0,onJump,onSave}){
           <button disabled={saving||!dirty} onClick={save}>{saving?'Saving…':'Save guidance'}</button></div>
         {saved&&<p role="status">Saved to this draft. Open Test chat to try it.</p>}
       </div>:<>
-      <div className="dm-chat-mode"><span>{offline?'Offline · recorded examples':status?(reviewedOnly?'Live · reviewed answers':status.provider==='fake'?'Local test model':'Live · project evidence'):'Connecting…'}</span>
+      <div className="dm-chat-mode"><span>{offline?'Answers from this guide':status?(reviewedOnly?'Live · reviewed answers':status.provider==='fake'?'Local test model':'Live · project evidence'):'Connecting…'}</span>
         {offline?(!publicDemo&&<button onClick={reconnect}>{demo&&!status?.offline?'Back to live chat':'Retry live chat'}</button>):<button disabled={busy} onClick={()=>{setDemo(true);setError('');}}>Offline examples</button>}</div>
       <div className="dm-chat-scroll">
-        {offline?<>{reviewedOnly&&!demo&&<p>Free-form chat needs a connected model. Explore the recorded examples below.</p>}<h3>Recorded questions</h3>
-          <input type="search" aria-label="Search recorded questions" placeholder="Search recorded questions" value={search} onChange={e=>{setSearch(e.target.value);setExample(null);}}/>
-          {visibleQuestions.map(x=><button className="dm-chat-prompt" key={x.project+x.request.question} onClick={()=>{setExample(x);setError('');}}>
-          <small>{x.course}</small>{x.request.question}</button>)}
-          {!matching.length&&<p>No recorded questions match your search.</p>}
-          {!terms.length&&library.length>4&&<button onClick={()=>setShowAll(!showAll)}>{showAll?'Show fewer questions':'Show all '+library.length+' questions'}</button>}
-          {example&&<article ref={offlineAnswer} className="dm-chat-answer"><small>Offline · {example.course}</small>
-            {example.request.history.map((h,i)=><p key={i}>Earlier question · {h.text}</p>)}<h3>{example.request.question}</h3>
-            <Evidence response={example.response} data={data} sourceSteps={sourceSteps} onJump={example.project===id?watch:null}/></article>}</>:
-        <>{onSave&&<label>Test chapter<select value={chapter} onChange={e=>setChapter(Number(e.target.value))}>
+        {onSave&&<label>Test chapter<select value={index} disabled={busy} onChange={e=>changeChapter(Number(e.target.value))}>
           {course.steps.map((s,i)=><option key={s.id} value={i}>{i+1}. {s.title}</option>)}</select></label>}
+        {offline?<><h3>Questions about this task</h3>
+          <form className="dm-chat-task-query" onSubmit={e=>{e.preventDefault();if(answerForQuery)setExample(answerForQuery);}}>
+            <input type="search" aria-label="Question about this task" placeholder="Ask about this task" value={search} onChange={e=>{setSearch(e.target.value);setExample(null);}}/>
+            <button disabled={!answerForQuery}>Show answer</button>
+          </form>
+          {visibleQuestions.map(x=><button className="dm-chat-prompt" key={x.question} onClick={()=>{setExample(x);setError('');}}>{x.question}</button>)}
+          {!matching.length&&<p>This task has no matching answer in the guide.</p>}
+          {!terms.length&&library.length>4&&<button onClick={()=>setShowAll(!showAll)}>{showAll?'Show fewer questions':'Show all '+library.length+' task questions'}</button>}
+          {example&&<article ref={offlineAnswer} className="dm-chat-answer"><h3>{example.question}</h3>
+            <Evidence response={example.response} data={data} sourceSteps={sourceSteps} onJump={watch} chapterIndex={index}/></article>}</>:
+        <>
         {reviewedOnly&&<p>Saved expert answers are available. Free-form answers need a connected model.</p>}
         <h3>Suggested questions</h3>{prompts.map(q=><button className="dm-chat-prompt" disabled={busy||!status} key={q} onClick={()=>send(q)}>{q}</button>)}
         {messages.map((m,i)=><article className="dm-chat-answer" key={i}><small>{m.chapter} · {fmt(m.time)}</small><h3>{m.question}</h3>

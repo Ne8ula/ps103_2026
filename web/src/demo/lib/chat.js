@@ -15,10 +15,11 @@ export function anchorAt(course,data,sourceSteps,time){
     step_id:sourceSteps.find(s=>s.start<=source&&s.end>source)?.id||null};
 }
 
-export function jumpForStep(id,data,sourceSteps,sourceTime=null){
+export function jumpForStep(id,data,sourceSteps,sourceTime=null,chapterIndex=null){
   const st=sourceSteps.find(s=>s.id===id);
   if(!st)return null;
   for(const [i,clips] of data.kept.entries()){
+    if(chapterIndex!=null&&i!==chapterIndex)continue;
     for(const [a,b,out,speed] of clips){
       const start=Math.max(st.start,sourceTime??st.start);
       if(a<st.end&&b>start)return data.offsets[i].clip+out+(Math.max(a,start)-a)/speed;
