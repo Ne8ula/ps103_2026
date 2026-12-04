@@ -19,6 +19,11 @@ Answering: one LLM call (``learner_chat``) over the top chunks with numbered sen
   valid, or states a number that is in no evidence shown, becomes "not covered" (the learner never
   sees an uncited claim as if it came from the documents);
 - step references must be steps of this tutorial; steps cited as evidence are added.
+
+With ``hand_session`` (the learner's camera, ``tutorialgen.learner``) the model also gets what their
+hands did on the step (prompts/learner_chat_hands.md). Such a question is not refused on the
+re-ranker score, an answer about the learner's own hands needs no citation (``from_hands``), and the
+call is not written to the LLM cache: deleting the camera session must leave no copy behind.
 """
 
 from __future__ import annotations
@@ -35,6 +40,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .answers import QUESTIONS, load_answers
 from .config import Config
+from .learner import UnknownSession, hand_context
 from .llm import CachedLLM, LLMRequest, make_provider
 from .llm.fake import fake_handler
 from .project import Project
@@ -47,14 +53,17 @@ from .rag.rerank import CrossEncoderReranker
 from .rag.text import numbers
 from .schemas import ComplianceReport, QuestionSet, Step, StepList
 from .schemas.compliance import DocChunk
+from .schemas.learner import HandContext
 
 log = logging.getLogger(__name__)
 
 TASK = "learner_chat"
+HANDS_TASK = "learner_chat_hands"
 STEPS = ("refine/steps.json", "draft/steps.json")
 INDEX_DIR = "compliance/index"
 CHAT_DIR = "chat"
 NOT_COVERED = "The tutorial and its documents do not cover this."
+NOT_CHECKED = "I could not check that answer against your hand data, so I am not showing it. Please ask again."
 
 
 class UnknownStep(ValueError):
@@ -73,6 +82,8 @@ class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     step_id: str | None = Field(default=None, description="the step the learner is on, e.g. s02")
     history: list[ChatTurn] = Field(default=[], max_length=40, description="earlier turns, oldest first")
+    hand_session: str | None = Field(default=None, max_length=40, description="the learner camera's session id "
+                                     "(web: learnerHands.sessionId); adds what their hands did on the step")
 
 
 class ChatCitation(BaseModel):
@@ -89,6 +100,10 @@ class ChatResponse(BaseModel):
     answerable: bool = Field(description="false: the tutorial and its documents do not cover the question")
     citations: list[ChatCitation]
     step_refs: list[str] = Field(description="video steps the answer points to, for jump-to-timestamp links")
+    hand_data: Literal["good", "partial", "poor", "no_data", "unavailable"] | None = Field(
+        default=None, description="tracking quality of the hand data the model was given; null: none was asked for; "
+                                  "unavailable: the session could not be read, answered without it")
+    from_hands: bool = Field(default=False, description="the answer says something about the learner's own hands")
 
 
 # ---- LLM output --------------------------------------------------------------------------------
@@ -111,6 +126,29 @@ def _fake_chat(req: LLMRequest) -> ChatOutput:
                       citations=[SentenceRef(chunk_id=first, sentence_ids=[1])] if first else [],
                       answer=f"[fake LLM] an answer to: {req.context.get('question', '')}",
                       step_refs=[req.context["step_id"]] if req.context.get("step_id") else [])
+
+
+class ChatWithHandsOutput(ChatOutput):
+    """Task 'learner_chat_hands'."""
+
+    used_hand_data: bool = Field(description="true if the answer says something taken from the learner's hand data")
+
+
+@fake_handler(HANDS_TASK)
+def _fake_chat_hands(req: LLMRequest) -> ChatWithHandsOutput:
+    return ChatWithHandsOutput(answerable=True, citations=[], used_hand_data=True,
+                               answer=f"[fake LLM] about your hands: {req.context.get('question', '')}",
+                               step_refs=[req.context["step_id"]] if req.context.get("step_id") else [])
+
+
+class _Unsaved:
+    """An LLM call that leaves nothing on disk (for prompts holding the learner's hand data)."""
+
+    def __init__(self, provider):
+        self.provider = provider
+
+    def call(self, request: LLMRequest):
+        return self.provider.generate(request), None
 
 
 # ---- settings ----------------------------------------------------------------------------------
@@ -264,15 +302,35 @@ def retrieve(ready: _Ready, question: str, step: Step | None, s: ChatSettings) -
     return lift_to_parents(hits, ready.parents, top_k=s.top_k)
 
 
-def chat_request(req: ChatRequest, ready: _Ready, hits: list[Hit], step: Step | None, s: ChatSettings) -> LLMRequest:
+def learner_hands(project: Project, req: ChatRequest, config: Config) -> tuple[HandContext | None, str | None]:
+    """(what the learner's hands did, ``ChatResponse.hand_data``). A session that cannot be read (deleted,
+    or recorded on another server) does not fail the question."""
+    if not req.hand_session:
+        return None, None
+    try:
+        ctx = hand_context(project, req.hand_session, req.step_id, config)
+    except (UnknownSession, LookupError) as exc:
+        log.info("chat: answering without hand data: %s", exc)
+        return None, "unavailable"
+    return ctx, ctx.quality
+
+
+def chat_request(req: ChatRequest, ready: _Ready, hits: list[Hit], step: Step | None, s: ChatSettings,
+                 hands: HandContext | None = None) -> LLMRequest:
     prompt = load_prompt(TASK)
     turns = req.history[-s.history_turns:]
     history = "\n".join(f"{t.role}: {t.text}" for t in turns) or "(none)"
     on = f"{step.id} {step.title}: {step.instruction}" if step else "no particular step"
+    task, schema, system, version = TASK, ChatOutput, prompt.system, prompt.version
+    user = prompt.render(scope=ready.scope, step=on, history=history, question=req.question,
+                         chunks="\n\n".join(format_chunk(h.chunk) for h in hits))
+    if hands is not None:
+        extra = load_prompt(HANDS_TASK)
+        task, schema = HANDS_TASK, ChatWithHandsOutput
+        system, version = f"{system}\n\n{extra.system}", f"{version}+{extra.version}"
+        user = f"{user}\n\n{extra.render(hands=hands.text)}"
     return LLMRequest(
-        task=TASK, system=prompt.system, schema=ChatOutput, prompt_version=prompt.version,
-        user=prompt.render(scope=ready.scope, step=on, history=history, question=req.question,
-                           chunks="\n\n".join(format_chunk(h.chunk) for h in hits)),
+        task=task, system=system, schema=schema, prompt_version=version, user=user,
         context={"question": req.question, "step_id": step.id if step else None,
                  "first_chunk": hits[0].chunk.id if hits else None},
     )
@@ -288,29 +346,39 @@ def answer_question(project: Project, req: ChatRequest, config: Config | None = 
     steps = {st.id: st for st in ready.steps}
     if req.step_id is not None and req.step_id not in steps:
         raise UnknownStep(req.step_id)
-    step = steps.get(req.step_id) if req.step_id else None
+    hands, hand_data = learner_hands(project, req, config)
+    step = steps.get(req.step_id or (hands.step_id if hands else None))
 
     hits = retrieve(ready, req.question, step, s)
-    if not hits or (ready.reranker is not None and hits[0].score < s.refuse_below):
-        return ChatResponse(answer=NOT_COVERED, answerable=False, citations=[], step_refs=[])
+    # "am I holding it right?" matches no document well: with hand data, the model decides
+    weak = ready.reranker is not None and bool(hits) and hits[0].score < s.refuse_below
+    if not hits or (weak and hands is None):
+        return ChatResponse(answer=NOT_COVERED, answerable=False, citations=[], step_refs=[], hand_data=hand_data)
 
     if llm is None:
-        llm = CachedLLM(make_provider(config), project.path(f"{CHAT_DIR}/llm_cache"))
-    out, _ = llm.call(chat_request(req, ready, hits, step, s))
+        provider = make_provider(config)
+        llm = CachedLLM(provider, project.path(f"{CHAT_DIR}/llm_cache")) if hands is None else _Unsaved(provider)
+    out, _ = llm.call(chat_request(req, ready, hits, step, s, hands))
+    from_hands = hands is not None and getattr(out, "used_hand_data", False)
 
     shown = Shown()
     for h in hits:
         shown.add(h.chunk)
     resolved = resolve_citations(out.citations, shown)
     evidence = " ".join(h.chunk.text for h in hits) + " " + req.question + " " + " ".join(steps)
+    if from_hands:
+        evidence += " " + hands.text
     answer = out.answer.strip()
-    if out.answerable and (not resolved.citations or numbers(answer) - numbers(evidence)):
-        why = "no valid citation" if not resolved.citations else f"numbers not in the evidence {sorted(numbers(answer) - numbers(evidence))}"
-        log.info("chat: answer withheld (%s): %r", why, answer[:120])
-        return ChatResponse(answer=NOT_COVERED, answerable=False, citations=[], step_refs=[])
+    grounded = bool(resolved.citations) or from_hands
+    if out.answerable and (not grounded or numbers(answer) - numbers(evidence)):
+        why = "no valid citation" if not grounded else f"numbers not in the evidence {sorted(numbers(answer) - numbers(evidence))}"
+        log.info("chat: answer withheld (%s): %r", why, "(about the learner's hands)" if hands else answer[:120])
+        return ChatResponse(answer=NOT_CHECKED if from_hands else NOT_COVERED, answerable=False, citations=[],
+                            step_refs=[], hand_data=hand_data)
     if not out.answerable:
         return ChatResponse(answer=answer or NOT_COVERED, answerable=False, citations=[],
-                            step_refs=[x for x in out.step_refs if x in steps])
+                            step_refs=[x for x in out.step_refs if x in steps], hand_data=hand_data,
+                            from_hands=from_hands)
 
     by_chunk: dict[str, ChatCitation] = {}      # one citation per chunk: separate sentence runs joined
     for c in resolved.citations:
@@ -323,7 +391,9 @@ def answer_question(project: Project, req: ChatRequest, config: Config | None = 
     citations = list(by_chunk.values())
     refs = list(dict.fromkeys([x for x in out.step_refs if x in steps] +
                               [c.step_id for c in citations if c.step_id in steps]))
-    return ChatResponse(answer=answer, answerable=True, citations=citations, step_refs=refs)
+    return ChatResponse(answer=answer, answerable=True, citations=citations, step_refs=refs, hand_data=hand_data,
+                        from_hands=from_hands)
 
 
-__all__ = ["ChatCitation", "ChatRequest", "ChatResponse", "ChatSettings", "ChatTurn", "UnknownStep", "answer_question"]
+__all__ = ["ChatCitation", "ChatRequest", "ChatResponse", "ChatSettings", "ChatTurn", "ChatWithHandsOutput",
+           "UnknownStep", "answer_question"]

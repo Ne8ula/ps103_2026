@@ -1,6 +1,6 @@
 # Learner Vision: Hand Data For The Learner Chat
 
-The learner side has two parts. This one is **vision**: the learner practises in front of their camera, sees their hands with a live skeleton overlay, and their hand poses are recorded per step. The **chat** is built separately (`tutorialgen/chat.py`). This page is the contract between them.
+The learner side has two parts. This one is **vision**: the learner practises in front of their camera, sees their hands with a live skeleton overlay, and their hand poses are recorded per step. The **chat** (`tutorialgen/chat.py`, `POST /projects/{id}/chat`) takes those poses as extra evidence. This page is the contract between them.
 
 ## What Happens
 
@@ -10,40 +10,50 @@ The learner side has two parts. This one is **vision**: the learner practises in
 
 **Video never leaves the browser.** Only landmarks are stored, under `<project>/learner/` (gitignored), and the learner can delete them from the panel.
 
-## Using It From The Chat
+## Asking With Hand Data
 
-Python, in the same process as the API:
-
-```python
-from tutorialgen.learner import hand_context, UnknownSession
-
-ctx = hand_context(project, session_id, step_id="s04")   # step_id None = the step started last
-ctx.text        # ready to put in the prompt
-ctx.quality     # "good" | "partial" | "poor" | "no_data"
-```
-
-Or over HTTP: `GET /projects/{id}/learner/sessions/{session_id}/hand-context?step_id=s04` returns the same object (schema `tutorialgen/schemas/learner.py`, also in `/docs`).
-
-In the web app, get the session id after flushing the newest poses:
+A chat UI adds one field to the question:
 
 ```js
 import { learnerHands } from '../../vision';
 
-const handSession = await learnerHands.sessionId(D.project_id);   // null if the camera was never on
-// send it with the question, e.g. { question, step_id, history, hand_session: handSession }
+const hand_session = await learnerHands.sessionId(D.project_id);   // sends the newest poses first; null if the camera was never on
+await fetch(`/api/projects/${D.project_id}/chat`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ question, step_id, history, hand_session }) });
 ```
 
-## Suggested Change In `chat.py`
+The response has two extra fields:
 
-`chat.py` lives on `rag/scope-review-local-llm`, so nothing there has been edited. To use the hands:
+| Field | Meaning |
+|---|---|
+| `hand_data` | Tracking quality of the hand data the model got: `good`, `partial`, `poor`, `no_data`; `null` if no session was sent; `unavailable` if it could not be read (the question is then answered without it) |
+| `from_hands` | The answer says something about the learner's own hands. Such statements carry no citation, so a UI should show them as "from your camera", not as documented |
 
-1. Add `hand_session: str | None = None` to `ChatRequest`.
-2. When set, call `hand_context(project, req.hand_session, req.step_id)` and put `ctx.text` in the prompt as its own section (not as a citable document).
-3. Adjust the two guards, or they will block the questions this is for:
-   - **Retrieval refusal.** "Am I holding it right?" matches no document well, so a re-ranker score below `refuse_below` would refuse it before the LLM sees the hand data. Skip that refusal when hand data exists.
-   - **Citation requirement.** An answer about the learner's own hands has no document sentence to cite. Either allow `answerable` with hand data as the evidence, or add a citation type for it.
-   - **Number check.** Add `ctx.text` to the evidence string, so times and percentages in it are allowed.
-4. In the prompt, tell the model what the data can and cannot show (the text ends with that line), and to say so when `quality` is `poor` or `no_data`.
+Without `step_id`, the step the learner started last on camera is used.
+
+## What Changes In `chat.py` With A Hand Session
+
+Without `hand_session` the request to the model is byte-for-byte what it was, so cached and replayed answers and the chat eval are unaffected. With it:
+
+- The hand context is added after the evidence, with extra rules in `prompts/learner_chat_hands.md`, and the output schema gains `used_hand_data`.
+- A low re-ranker score no longer refuses the question without a model call.
+- An answer taken from the hand data needs no citation. Instructions, settings and safety still do. This rests on the model setting `used_hand_data` honestly: code cannot check a sentence about hands against the documents.
+- The number check also accepts numbers from the hand data, but only for such answers. The model is asked to describe amounts in words; if it states a number found nowhere, the learner is told the answer could not be checked.
+- The call is **not** written to `<project>/chat/llm_cache/`, so deleting the camera session leaves no copy on the server. These questions cannot be replayed.
+
+The hand text is sent to the configured language model. On Gemini's free tier that content is used to improve Google's products: use it only for tests with public footage, not with real learners.
+
+## Using The Hand Context Elsewhere
+
+```python
+from tutorialgen.learner import hand_context
+
+ctx = hand_context(project, session_id, step_id="s04")   # step_id None = the step started last
+ctx.text        # plain text for a prompt
+ctx.quality     # "good" | "partial" | "poor" | "no_data"
+```
+
+Or over HTTP: `GET /projects/{id}/learner/sessions/{session_id}/hand-context?step_id=s04` returns the same object (schema `tutorialgen/schemas/learner.py`, also in `/docs`).
 
 ## What The Context Contains
 
@@ -84,6 +94,8 @@ This data cannot show what is held, temperatures, forces, or whether the result 
 ```
 
 A slow device is handled: motion windows widen to the actual frame rate, and under 5 frames per second `quality` is at most `partial` and the text says movement is rough.
+
+Long practice stays quick to describe: the last seconds use every frame, and older stretches are sampled in one-second runs spread evenly (`learner.older_frames`, `summary_frames`, `run_frames`). On test footage, shares from 300 sampled frames stayed within about 6 percentage points of analysing every frame, with the same dominant grips. A six-minute session took about 2 s to describe on a laptop CPU (7.8 s before sampling).
 
 ## Run It
 

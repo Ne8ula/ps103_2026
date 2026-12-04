@@ -39,5 +39,8 @@ soldering_raw.mov
 # Learner camera sessions (hand landmarks of real people): never commit them
 pipeline/projects/*/learner/
 pipeline/demo/capture/home/*/learner/
+# Learner chat working folders: rebuilt on demand, and the cached prompts quote the documents
+pipeline/projects/*/chat/
+pipeline/demo/capture/home/*/chat/
 # MediaPipe web assets copied into the web app by web/scripts/setup-mediapipe.mjs
 web/public/mediapipe/

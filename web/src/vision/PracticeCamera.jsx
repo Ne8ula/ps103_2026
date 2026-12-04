@@ -68,7 +68,7 @@ export function PracticeCamera({ projectId, step, number, total, active = true, 
         </label>
       )}
 
-      <p className="vx__privacy">Video stays in this browser. Only hand positions are sent, and they're kept so the assistant can look back at earlier steps.</p>
+      <p className="vx__privacy">Video stays in this browser. Only hand positions are sent, and they're kept so the assistant can look back at earlier steps. When you ask a question, a text description of your hands goes to the assistant's AI model.</p>
 
       {(on || cam.server.sent > 0) && (
         <Disclosure summary="What the assistant sees about your hands">
