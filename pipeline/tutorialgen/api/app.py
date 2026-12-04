@@ -232,7 +232,7 @@ def create_app(settings: ApiSettings | None = None, jobs: JobManager | None = No
                 m = Project(d).manifest
             except (OSError, ValueError):
                 continue
-                out.append(ProjectSummary(id=m.id, name=m.name, equipment_profile=m.equipment_profile, created_at=m.created_at, video=m.video, documents=len(m.documents),
+            out.append(ProjectSummary(id=m.id, name=m.name, equipment_profile=m.equipment_profile, created_at=m.created_at, video=m.video, documents=len(m.documents),
                                       stages={n: s.status for n, s in m.stages.items()}, active_run_id=jobs.active_run(m.id)))
         return sorted(out, key=lambda s: s.created_at, reverse=True)
 

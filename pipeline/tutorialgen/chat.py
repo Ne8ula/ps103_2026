@@ -27,6 +27,7 @@ import json
 import hashlib
 import logging
 import os
+import re
 import threading
 import time
 from dataclasses import dataclass
@@ -42,12 +43,12 @@ from .llm import CachedLLM, LLMRequest, LLMSettings, _resolve, make_provider
 from .llm.base import LLMError
 from .llm.fake import fake_handler
 from .project import Project
-from .repair_sources import REPORT as REPAIR_REPORT
+from .repair_sources import REPORT as REPAIR_REPORT, enrich
 from .prompts import load_prompt
 from .rag import (DocSource, EmbeddingSettings, Hit, HybridRetriever, Index, format_chunk,
                   lift_to_parents, load_or_build_index, make_embedder, split_children)
 from .rag.index import embed_text
-from .rag.notes import SentenceRef, Shown, resolve_citations
+from .rag.notes import SentenceRef, Shown, chunk_sentences, resolve_citations
 from .rag.rerank import CrossEncoderReranker
 from .rag.text import numbers
 from .schemas import ComplianceReport, QuestionSet, Step, StepList
@@ -75,7 +76,9 @@ class ChatTurn(BaseModel):
 
 class VideoAnchor(BaseModel):
     step_id: str | None = None
-    source_time: float = Field(ge=0, allow_inf_nan=False)
+    member_ids: list[str] = Field(default_factory=list, max_length=256)
+    recording_time: float | None = Field(default=None, ge=0, allow_inf_nan=False)
+    source_time: float = Field(ge=0, allow_inf_nan=False, description="Seconds in the unedited ingested video excerpt")
     chapter: str = Field(max_length=300)
 
 
@@ -114,6 +117,7 @@ class ChatRequest(BaseModel):
 class ChatCitation(BaseModel):
     source: Literal["document", "tutorial", "expert", "official", "community"]
     url: str | None = None
+    source_type: str | None = None
     doc_name: str
     page: int | None = None
     quote: str = Field(description="the cited sentences, verbatim")
@@ -155,6 +159,8 @@ def _fake_chat(req: LLMRequest) -> ChatOutput:
 
 
 class ChatSettings(BaseModel):
+    quote_local_answers: bool = True
+    local_extractive: bool = False
     top_k: int = 5                  # evidence chunks shown to the LLM
     candidates: int = 60            # fused candidates re-ranked (children and steps/answers)
     refuse_below: float = -3.0      # best re-ranker score under which nothing is retrieved worth answering from
@@ -276,7 +282,7 @@ def prepare(project: Project, config: Config, version: str | None = None) -> _Re
     extra = [step_chunk(st) for st in steps] + expert_chunks(project)
     report = json.loads(project.path(REPAIR_REPORT).read_text(encoding="utf-8")) if project.exists(REPAIR_REPORT) else {}
     repair_refs = {}
-    for ref in report.get("sources", []):
+    for ref in enrich(report)["sources"]:
         if ref.get("kind") not in ("official", "community") or not ref.get("excerpt", "").strip():
             continue
         url = urlsplit(ref.get("url", ""))
@@ -284,7 +290,8 @@ def prepare(project: Project, config: Config, version: str | None = None) -> _Re
             continue
         chunk_id = f"repair:{ref['id']}"
         repair_refs[chunk_id] = ref
-        label = "Official Bambu Lab guidance" if ref["kind"] == "official" else "Community repair"
+        label = {"official":"Official Bambu Lab guidance", "creator":"Mod creator instructions"}.get(
+            ref.get("source_type",ref["kind"]), "Community repair")
         extra.append(DocChunk(id=chunk_id, doc_id=chunk_id, doc_name=ref["title"],
                               section=label, text=ref["excerpt"]))
     if version:
@@ -321,16 +328,20 @@ def _source(chunk_id: str) -> Literal["document", "tutorial", "expert"]:
     return "tutorial" if chunk_id.startswith("step:") else "expert" if chunk_id.startswith("expert:") else "document"
 
 
-def retrieve(ready: _Ready, question: str, step: Step | None, s: ChatSettings, anchor_ids=()) -> list[Hit]:
+def retrieve(ready: _Ready, question: str, step: Step | None, s: ChatSettings, anchor_ids=(), *,
+             limit_actions=False, reference_type=None) -> list[Hit]:
     query = f"{question} (current step: {step.title})" if step else question
     hits = ready.retriever.search([query], s.candidates)[0]
     step_ids = set(anchor_ids)
     if step:
         step_ids.add(step.id)
-    if step_ids:
-        allowed = {f"repair:{ref_id}" for sid in step_ids for ref_id in ready.repair_by_step.get(sid, [])}
-        hits = [h for h in hits if h.chunk.id not in ready.repair_refs or h.chunk.id in allowed]
-    if ready.reranker is not None:
+    allowed = {f"repair:{ref_id}" for sid in step_ids for ref_id in ready.repair_by_step.get(sid, [])}
+    hits = [h for h in hits if h.chunk.id not in ready.repair_refs or h.chunk.id in allowed]
+    if limit_actions:
+        hits = [h for h in hits if not h.chunk.id.startswith("step:") or h.chunk.id[5:] in step_ids]
+    if reference_type:
+        hits = [h for h in hits if (r:=ready.repair_refs.get(h.chunk.id)) and r.get("source_type",r["kind"])==reference_type]
+    if ready.reranker is not None and hits:
         hits = ready.reranker.rerank(query, hits)
     return lift_to_parents(hits, ready.parents, top_k=s.top_k)
 
@@ -342,6 +353,8 @@ def chat_request(req: ChatRequest, ready: _Ready, hits: list[Hit], step: Step | 
     on = f"{step.id} {step.title}: {step.instruction}" if step else "no particular step"
     for kind, anchor in ([("Watching", req.playback)] if req.playback else []) + [("Mention", a) for a in req.mentions]:
         on += f"\n{kind}: {anchor.chapter} at source time {anchor.source_time:.2f}s"
+        if anchor.recording_time is not None:
+            on += f" (original recording {anchor.recording_time:.2f}s)"
     return LLMRequest(
         task=TASK, system=prompt.system, schema=ChatOutput, prompt_version=prompt.version,
         user=prompt.render(scope=ready.scope, step=on, history=history, question=req.question,
@@ -351,7 +364,51 @@ def chat_request(req: ChatRequest, ready: _Ready, hits: list[Hit], step: Step | 
     )
 
 
-def answer_question(project: Project, req: ChatRequest, config: Config | None = None, llm=None) -> ChatResponse:
+class PassageSelection(BaseModel):
+    sentences: list[int] = Field(description="Numbers of the passages that directly answer this question, or an empty list")
+
+
+class SourceQuote(BaseModel):
+    quote: str = Field(description="Verbatim words that answer the question. Empty when the passage does not say.")
+
+
+def quote_reference(llm, req, chunk):
+    request = LLMRequest(task="reference_quote",schema=SourceQuote,prompt_version="1",
+        system="Copy the words from this source that directly answer the question, or return an empty string. Do not paraphrase.",
+        user=json.dumps({"question":req.question,"history":[t.model_dump() for t in req.history[-6:]],
+                         "source":chunk.doc_name,"passage":chunk.text}))
+    selected,key = llm.call(request)
+    phrase = selected.quote.strip().casefold().rstrip(".")
+    for i,line in enumerate(chunk_sentences(chunk),1):
+        if phrase and re.search(r"(?<!\w)"+re.escape(phrase)+r"(?!\w)",line.casefold()):
+            return ChatOutput(answerable=True,answer=line,step_refs=[],
+                              citations=[SentenceRef(chunk_id=chunk.id,sentence_ids=[i])]),key
+    return ChatOutput(answerable=False,answer="",citations=[],step_refs=[]),key
+
+
+def select_passages(llm, req, hits):
+    passages = []
+    for hit in hits:
+        chunk = hit.chunk
+        for i, sentence in enumerate(chunk_sentences(chunk), 1):
+            if sentence.endswith("?"):
+                continue
+            passages.append((chunk,i,sentence))
+    evidence = "\n".join(f"{n}. [{c.doc_name}, {c.section or c.id}] {s}" for n,(c,i,s) in enumerate(passages,1))
+    request = LLMRequest(task="learner_passages",schema=PassageSelection,prompt_version="1",
+        system="Select up to three numbered passages that directly answer the learner. Output [] when the requested information is missing. A related topic alone is insufficient. Distinguish factory instructions and the modification. The learner will see exactly the selected text.",
+        user=f"{req.model_dump_json(exclude_none=True)}\nEvidence:\n{evidence}")
+    result,key = llm.call(request)
+    refs, lines = [], []
+    for n in dict.fromkeys(result.sentences):
+        if 1<=n<=len(passages) and len(refs)<3:
+            chunk,i,line = passages[n-1]
+            refs.append(SentenceRef(chunk_id=chunk.id,sentence_ids=[i]))
+            lines.append(line)
+    return ChatOutput(answerable=bool(refs),citations=refs,answer=" ".join(lines),step_refs=[]),key
+
+
+def answer_question(project: Project, req: ChatRequest, config: Config | None = None, llm=None, *, trace=None) -> ChatResponse:
     """Raises UnknownStep for an unknown ``step_id`` and LookupError when there is nothing to answer from."""
     config = config or project.config()
     s = config.section("chat", ChatSettings)
@@ -376,7 +433,7 @@ def answer_question(project: Project, req: ChatRequest, config: Config | None = 
         raise UnknownStep(req.step_id)
     step = steps.get(req.step_id) if req.step_id else None
 
-    anchors = [*req.mentions, *([req.playback] if req.playback else [])]
+    anchors = req.mentions or ([req.playback] if req.playback else [])
     located = {}
     timed_cues = {}
     for anchor in anchors:
@@ -390,13 +447,37 @@ def answer_question(project: Project, req: ChatRequest, config: Config | None = 
                     cues.append(phase.caption)
                     timed_cues.setdefault(target.id, []).append((phase.caption,phase.start))
     query = " ".join([req.question, *(steps[i].title for i in located), *(c for cues in located.values() for c in cues)])
-    hits = retrieve(ready, query, step, s, located)
+    scoped = {sid for anchor in (req.mentions or anchors) for sid in [anchor.step_id,*anchor.member_ids] if sid in steps}
+    if not req.mentions and step:
+        scoped.add(step.id)
+    for sid in scoped:
+        for ref_id in ready.repair_by_step.get(sid, []):
+            ref = ready.repair_refs.get(f"repair:{ref_id}", {})
+            if ref.get("question","").casefold() == req.question.strip().casefold():
+                return ChatResponse(answer=ref["excerpt"],answerable=True,step_refs=[],citations=[
+                    ChatCitation(source=ref["kind"],source_type=ref.get("source_type"),doc_name=ref["title"],
+                                 url=ref["url"],quote=ref["excerpt"],chunk_id=f"repair:{ref_id}")])
+    target_step = steps.get(req.mentions[0].step_id) if req.mentions else step
+    reference_type = None
+    if anchors:
+        # A request about a particular guide needs that guide's passage. Comparisons need both procedures.
+        creator = re.search(r"\b(?:creator|steinwipe) (?:guide|manual)\b",req.question,re.I)
+        factory = re.search(r"\b(?:factory|bambu(?: lab)?) (?:guide|manual)\b",req.question,re.I)
+        if creator and not factory:
+            reference_type = "creator"
+    hits = retrieve(ready, query, target_step, s, scoped or located, limit_actions=bool(anchors),
+                    reference_type=reference_type)
+    if trace is not None:
+        trace["retrieved"] = [{"id": h.chunk.id, "score": h.score,
+                               "sha256": hashlib.sha256(h.chunk.text.encode()).hexdigest()} for h in hits]
     if not hits or (ready.reranker is not None and hits[0].score < s.refuse_below):
         return ChatResponse(answer=NOT_COVERED, answerable=False, citations=[], step_refs=[])
 
     # Make the actual cited moments available even if retrieval selected a different chapter.
     anchored_hits = []
     for ident, captions in located.items():
+        if reference_type:
+            continue
         chunk = step_chunk(steps[ident])
         if captions:
             chunk.text += " " + ". ".join(dict.fromkeys(captions)) + "."
@@ -405,13 +486,22 @@ def answer_question(project: Project, req: ChatRequest, config: Config | None = 
     hits = anchored_hits + hits
     if llm is None:
         llm = CachedLLM(make_provider(config), project.path(f"{CHAT_DIR}/llm_cache"))
-    out, _ = llm.call(chat_request(req, ready, hits, step, s))
+    if reference_type and len(hits)==1 and isinstance(llm,CachedLLM) and llm.provider.name=="ollama":
+        out,key = quote_reference(llm,req,hits[0].chunk)
+    elif s.local_extractive and isinstance(llm, CachedLLM) and llm.provider.name=="ollama":
+        out, key = select_passages(llm, req, hits)
+    else:
+        out, key = llm.call(chat_request(req, ready, hits, step, s))
+    if trace is not None:
+        trace["shown"] = [h.chunk.id for h in hits]
+        trace["model_output"] = out.model_dump()
+        trace["served_by"] = json.loads((llm.cache_dir / f"{key}.json").read_text()).get("served_by")
 
     shown = Shown()
     for h in hits:
         shown.add(h.chunk)
     resolved = resolve_citations(out.citations, shown)
-    evidence = " ".join(h.chunk.text for h in hits) + " " + req.question + " " + " ".join(steps)
+    evidence = " ".join(c.quote for c in resolved.citations)
     answer = out.answer.strip()
     if out.answerable and (not resolved.citations or numbers(answer) - numbers(evidence)):
         why = "no valid citation" if not resolved.citations else f"numbers not in the evidence {sorted(numbers(answer) - numbers(evidence))}"
@@ -421,6 +511,13 @@ def answer_question(project: Project, req: ChatRequest, config: Config | None = 
         return ChatResponse(answer=NOT_COVERED, answerable=False, citations=[],
                             step_refs=[x for x in out.step_refs if x in steps])
 
+    # Small local models sometimes reverse a cited instruction when paraphrasing (e.g. power on/off).
+    # Keep their answerability decision and show the passages they actually selected.
+    if isinstance(llm,CachedLLM) and llm.provider.name=="ollama" and s.quote_local_answers:
+        answer = " ".join(s for s in resolved.sentences if not s.rstrip().endswith("?")).strip()
+        if not answer:
+            return ChatResponse(answer=NOT_COVERED,answerable=False,citations=[],step_refs=[])
+
     by_chunk: dict[str, ChatCitation] = {}      # one citation per chunk: separate sentence runs joined
     for c in resolved.citations:
         if (have := by_chunk.get(c.chunk_id)) is not None:
@@ -429,7 +526,7 @@ def answer_question(project: Project, req: ChatRequest, config: Config | None = 
         ref = ready.repair_refs.get(c.chunk_id)
         src = ref["kind"] if ref else _source(c.chunk_id)
         by_chunk[c.chunk_id] = ChatCitation(source=src, doc_name=c.doc_name, page=c.page, quote=c.quote, chunk_id=c.chunk_id,
-                                            url=ref["url"] if ref else None,
+                                            url=ref["url"] if ref else None, source_type=ref.get("source_type") if ref else None,
                                             step_id=c.chunk_id.removeprefix("step:") if src == "tutorial" else None)
     citations = list(by_chunk.values())
     for citation in citations:

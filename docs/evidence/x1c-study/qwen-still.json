@@ -1,0 +1,1173 @@
+{
+  "tasks": [
+    {
+      "title": "Prepare Work Area and Remove Obstructions",
+      "start": 5.4,
+      "end": 137.26,
+      "motion": null,
+      "focus": "",
+      "recording_start": 2945.4,
+      "recording_end": 3077.26,
+      "members": [
+        "s01",
+        "s02",
+        "s03",
+        "s04"
+      ]
+    },
+    {
+      "title": "Mark and Drill Initial Hole Locations",
+      "start": 137.26,
+      "end": 193.333,
+      "motion": null,
+      "focus": "",
+      "recording_start": 3077.26,
+      "recording_end": 3133.333,
+      "members": [
+        "s04",
+        "s05"
+      ]
+    },
+    {
+      "title": "Enlarge and Deburr Holes for Fitment",
+      "start": 193.333,
+      "end": 393.32,
+      "motion": null,
+      "focus": "",
+      "recording_start": 3133.333,
+      "recording_end": 3333.32,
+      "members": [
+        "s06",
+        "s07",
+        "s08",
+        "s09",
+        "s10"
+      ]
+    },
+    {
+      "title": "Install Backing Plate and Wiper Assembly",
+      "start": 393.32,
+      "end": 463.36,
+      "motion": null,
+      "focus": "",
+      "recording_start": 3333.32,
+      "recording_end": 3403.36,
+      "members": [
+        "s10",
+        "s11",
+        "s12",
+        "s13"
+      ]
+    },
+    {
+      "title": "Verify Mechanical Alignment of Wiper System",
+      "start": 463.36,
+      "end": 543.14,
+      "motion": null,
+      "focus": "",
+      "recording_start": 3403.36,
+      "recording_end": 3483.14,
+      "members": [
+        "s13",
+        "s14",
+        "s15",
+        "s16",
+        "s17",
+        "s18"
+      ]
+    },
+    {
+      "title": "Test Wiper Functionality with Nozzle Clearance",
+      "start": 543.14,
+      "end": 701.82,
+      "motion": null,
+      "focus": "",
+      "recording_start": 3483.14,
+      "recording_end": 3641.82,
+      "members": [
+        "s18",
+        "s19",
+        "s20",
+        "s21",
+        "s22"
+      ]
+    },
+    {
+      "title": "Calibrate and Validate Final Operation",
+      "start": 701.82,
+      "end": 808.07,
+      "motion": null,
+      "focus": "",
+      "recording_start": 3641.82,
+      "recording_end": 3748.07,
+      "members": [
+        "s22"
+      ]
+    }
+  ],
+  "calls": [
+    {
+      "interval": [
+        5.4,
+        49.4
+      ],
+      "media_interval": [
+        1.4000000000000004,
+        53.4
+      ],
+      "frames": [
+        27.4
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 52.733,
+            "title": "Push the printer toolhead aside"
+          },
+          {
+            "start": 128.267,
+            "title": "Examine the 3D-printed drill template"
+          },
+          {
+            "start": 157.067,
+            "title": "Drill pilot holes into the frame"
+          },
+          {
+            "start": 193.333,
+            "title": "Enlarge pilot holes to 1/8 inch"
+          },
+          {
+            "start": 222.133,
+            "title": "Deburr the printer part"
+          },
+          {
+            "start": 302.733,
+            "title": "Vacuum printer debris"
+          },
+          {
+            "start": 362.6,
+            "title": "Position backing plate and wiper"
+          },
+          {
+            "start": 383.933,
+            "title": "Thread center screw loosely and align plate"
+          },
+          {
+            "start": 408.4,
+            "title": "Tighten the center screw"
+          },
+          {
+            "start": 426.867,
+            "title": "Verify Backing Plate Installation"
+          },
+          {
+            "start": 449.733,
+            "title": "Test Fit Wiper in Backing Plate"
+          },
+          {
+            "start": 474.933,
+            "title": "Verify wiper alignment"
+          },
+          {
+            "start": 485.933,
+            "title": "Enlarge wiper mounting holes"
+          },
+          {
+            "start": 504.0,
+            "title": "Position and tighten the wiper plate"
+          },
+          {
+            "start": 522.267,
+            "title": "Confirm wiper assembly replacement without recalibration"
+          },
+          {
+            "start": 542.4,
+            "title": "Perform the original X-axis wipe cycle"
+          },
+          {
+            "start": 560.733,
+            "title": "Perform a wiper nub scrubbing motion"
+          },
+          {
+            "start": 581.8,
+            "title": "Verify nozzle clearance with wiper nubs"
+          },
+          {
+            "start": 592.467,
+            "title": "Understand the Nozzle Wiper Update"
+          },
+          {
+            "start": 649.867,
+            "title": "Calibrate Nozzle Position via G-Code"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        49.4,
+        95.333
+      ],
+      "media_interval": [
+        45.4,
+        99.333
+      ],
+      "frames": [
+        72.37
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 72.4,
+            "title": "Push the printer toolhead aside"
+          },
+          {
+            "start": 128.267,
+            "title": "Examine the 3D-printed drill template"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        95.333,
+        139.333
+      ],
+      "media_interval": [
+        91.333,
+        143.333
+      ],
+      "frames": [
+        117.33
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 128.267,
+            "title": "Drill Pilot Holes into the Frame"
+          },
+          {
+            "start": 193.333,
+            "title": "Enlarge Pilot Holes to 1/8 inch"
+          },
+          {
+            "start": 222.133,
+            "title": "Deburr the Printer Part"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        139.333,
+        179.067
+      ],
+      "media_interval": [
+        135.333,
+        183.067
+      ],
+      "frames": [
+        159.2
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 159.2,
+            "title": "Drill Pilot Holes into the Frame"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        179.067,
+        223.067
+      ],
+      "media_interval": [
+        175.067,
+        227.067
+      ],
+      "frames": [
+        201.07
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 175.067,
+            "title": "Drill Pilot Holes into the Frame"
+          },
+          {
+            "start": 223.067,
+            "title": "Enlarge Pilot Holes to 1/8 inch"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        223.067,
+        267.067
+      ],
+      "media_interval": [
+        219.067,
+        271.067
+      ],
+      "frames": [
+        245.07
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 267.067,
+            "title": "Deburr the printer part"
+          },
+          {
+            "start": 302.733,
+            "title": "Vacuum printer debris"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        267.067,
+        311.067
+      ],
+      "media_interval": [
+        263.067,
+        315.067
+      ],
+      "frames": [
+        289.07
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 289.1,
+            "title": "Deburr the printer part"
+          },
+          {
+            "start": 362.6,
+            "title": "Position backing plate and wiper"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        311.067,
+        355.067
+      ],
+      "media_interval": [
+        307.067,
+        359.067
+      ],
+      "frames": [
+        333.07
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 362.6,
+            "title": "Position Backing Plate and Wiper"
+          },
+          {
+            "start": 474.933,
+            "title": "Verify wiper alignment"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        355.067,
+        399.067
+      ],
+      "media_interval": [
+        351.067,
+        403.067
+      ],
+      "frames": [
+        377.07
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 408.4,
+            "title": "Tighten the Center Screw and Align Plate"
+          },
+          {
+            "start": 426.867,
+            "title": "Verify Backing Plate Installation"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        399.067,
+        448.867
+      ],
+      "media_interval": [
+        395.067,
+        452.867
+      ],
+      "frames": [
+        423.97
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 426.867,
+            "title": "Verify Backing Plate Installation"
+          },
+          {
+            "start": 449.733,
+            "title": "Test Fit Wiper in Backing Plate"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        448.867,
+        496.933
+      ],
+      "media_interval": [
+        444.867,
+        500.933
+      ],
+      "frames": [
+        472.9
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 472.9,
+            "title": "Verify wiper alignment"
+          },
+          {
+            "start": 485.933,
+            "title": "Enlarge wiper mounting holes"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        496.933,
+        544.267
+      ],
+      "media_interval": [
+        492.933,
+        548.267
+      ],
+      "frames": [
+        520.6
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 542.4,
+            "title": "Confirm wiper assembly replacement without recalibration"
+          },
+          {
+            "start": 560.733,
+            "title": "Perform the original X-axis wipe cycle"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        544.267,
+        582.733
+      ],
+      "media_interval": [
+        540.267,
+        586.733
+      ],
+      "frames": [
+        563.5
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 560.733,
+            "title": "Perform the original X-axis wipe cycle"
+          },
+          {
+            "start": 581.8,
+            "title": "Perform a wiper nub scrubbing motion"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        582.733,
+        626.733
+      ],
+      "media_interval": [
+        578.733,
+        630.733
+      ],
+      "frames": [
+        604.73
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": []
+      }
+    },
+    {
+      "interval": [
+        626.733,
+        671.867
+      ],
+      "media_interval": [
+        622.733,
+        675.867
+      ],
+      "frames": [
+        649.3
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 649.867,
+            "title": "Calibrate Nozzle Position via G-Code"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        671.867,
+        715.867
+      ],
+      "media_interval": [
+        667.867,
+        719.867
+      ],
+      "frames": [
+        693.87
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 693.9,
+            "title": "Initiate Nozzle Calibration via G-Code"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        715.867,
+        759.867
+      ],
+      "media_interval": [
+        711.867,
+        763.867
+      ],
+      "frames": [
+        737.87
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 759.867,
+            "title": "Calibrate Nozzle Position via G-Code"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        759.867,
+        803.867
+      ],
+      "media_interval": [
+        755.867,
+        807.867
+      ],
+      "frames": [
+        781.87
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 759.867,
+            "title": "Calibrate Nozzle Position via G-Code"
+          },
+          {
+            "start": 803.867,
+            "title": "Verify Calibration Completion"
+          }
+        ]
+      }
+    },
+    {
+      "interval": [
+        803.867,
+        808.07
+      ],
+      "media_interval": [
+        799.867,
+        808.07
+      ],
+      "frames": [
+        805.97
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "cuts": [
+          {
+            "start": 806.0,
+            "title": "Initiate Calibration Sequence via G-Code"
+          }
+        ]
+      }
+    },
+    {
+      "stage": "group",
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "chapters": [
+          {
+            "title": "Prepare Work Area and Remove Obstructions",
+            "first_action": "s01"
+          },
+          {
+            "title": "Mark and Drill Initial Hole Locations",
+            "first_action": "s04"
+          },
+          {
+            "title": "Enlarge and Deburr Holes for Fitment",
+            "first_action": "s06"
+          },
+          {
+            "title": "Install Backing Plate and Wiper Assembly",
+            "first_action": "s10"
+          },
+          {
+            "title": "Verify Mechanical Alignment of Wiper System",
+            "first_action": "s14"
+          },
+          {
+            "title": "Test Wiper Functionality with Nozzle Clearance",
+            "first_action": "s20"
+          },
+          {
+            "title": "Calibrate and Validate Final Operation",
+            "first_action": "s22"
+          }
+        ]
+      }
+    },
+    {
+      "stage": "locate",
+      "task": "Mark and Drill Initial Hole Locations",
+      "range": [
+        53.266999999999996,
+        193.333
+      ],
+      "timestamps": [
+        53.27,
+        57.27,
+        61.27,
+        65.27,
+        69.27,
+        70.03,
+        73.27,
+        77.27,
+        81.27,
+        85.27,
+        89.27,
+        93.27,
+        97.27,
+        101.27,
+        105.27,
+        109.27,
+        111.44,
+        113.27,
+        117.27,
+        117.42,
+        121.27,
+        123.68,
+        125.27,
+        128.267,
+        129.27,
+        133.27,
+        137.26,
+        137.27,
+        141.27,
+        145.27,
+        149.27,
+        153.27,
+        157.27,
+        161.27,
+        165.27,
+        169.27,
+        173.27,
+        177.27,
+        179.98,
+        181.27,
+        185.27,
+        189.27,
+        191.98,
+        193.27
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "reason": "The task 'Mark and Drill Initial Hole Locations' begins with the expert physically preparing to mark holes. The narration at timestamp 137.26 says: \"and mark these holes. I have fireball. No going back. Any last words? I'll bring...\" This is immediately followed by visual action (as per window observation) starting at 137.267, where the expert begins drilling pilot holes into the frame \u2014 which aligns with marking and drilling initial hole locations. The prior narration up to 137.26 does not indicate physical action toward this task; it's only a verbal setup. The first actual physical action is at 137.267, corresponding to timestamp option [26].",
+        "timestamp_id": 26
+      }
+    },
+    {
+      "stage": "locate",
+      "task": "Enlarge and Deburr Holes for Fitment",
+      "range": [
+        137.35999999999999,
+        283.33299999999997
+      ],
+      "timestamps": [
+        137.36,
+        141.36,
+        145.36,
+        149.36,
+        153.36,
+        157.36,
+        161.36,
+        165.36,
+        169.36,
+        173.36,
+        177.36,
+        179.98,
+        181.36,
+        185.36,
+        189.36,
+        191.98,
+        193.333,
+        193.36,
+        197.36,
+        201.36,
+        205.36,
+        209.36,
+        213.36,
+        217.36,
+        221.36,
+        225.36,
+        228.72,
+        229.36,
+        233.36,
+        236.54,
+        237.36,
+        241.36,
+        245.36,
+        249.36,
+        253.36,
+        257.36,
+        261.36,
+        265.36,
+        269.36,
+        273.36,
+        277.36,
+        281.36
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "reason": "The new task 'Enlarge and Deburr Holes for Fitment' begins with the physical action of enlarging pilot holes to 1/8 inch, which is narrated at timestamp 193.333s as \"Enlarge Pilot Holes to 1/8 inch\" in the window_observations. This is also confirmed by the speech: '[192.0-228.5s] \"...We'll open the holes up to one-eighth.\"' \u2014 indicating that this is the first physical action toward the new task. The cut at 193.333s marks the transition and aligns with both narration and visual observation.",
+        "timestamp_id": 16
+      }
+    },
+    {
+      "stage": "locate",
+      "task": "Install Backing Plate and Wiper Assembly",
+      "range": [
+        308.933,
+        473.933
+      ],
+      "timestamps": [
+        308.93,
+        312.93,
+        314.26,
+        316.93,
+        319.36,
+        320.93,
+        324.93,
+        325.72,
+        328.93,
+        332.93,
+        336.93,
+        340.93,
+        344.93,
+        348.93,
+        349.01,
+        352.93,
+        356.93,
+        360.93,
+        364.93,
+        368.93,
+        369.41,
+        372.93,
+        376.93,
+        378.04,
+        380.93,
+        383.64,
+        383.933,
+        384.93,
+        388.93,
+        392.93,
+        393.32,
+        396.93,
+        400.93,
+        401.62,
+        404.93,
+        408.64,
+        408.93,
+        412.93,
+        414.02,
+        416.93,
+        417.52,
+        420.93,
+        421.92,
+        424.93,
+        425.92,
+        428.93,
+        432.93,
+        436.62,
+        436.93,
+        440.93,
+        442.18,
+        444.93,
+        448.93,
+        451.48,
+        452.93,
+        456.93,
+        460.93,
+        463.36,
+        464.93,
+        468.84,
+        468.93,
+        472.93,
+        473.42
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "reason": "The first physical action toward installing the backing plate and wiper assembly is narrated at [393.3-401.6s]: \"we'll leave it loose and then we'll line up two outside holes and this will make sure that it's level...\" This indicates the beginning of the new task, as the expert starts physically engaging with the components by threading in the center screw to hold the plate in place. The timestamp 393.32 corresponds to option [30], which is the closest integer ID to the onset of this physical action.",
+        "timestamp_id": 30
+      }
+    },
+    {
+      "stage": "locate",
+      "task": "Verify Mechanical Alignment of Wiper System",
+      "range": [
+        399.933,
+        564.933
+      ],
+      "timestamps": [
+        399.93,
+        401.62,
+        403.93,
+        407.93,
+        408.64,
+        411.93,
+        414.02,
+        415.93,
+        417.52,
+        419.93,
+        421.92,
+        423.93,
+        425.92,
+        427.93,
+        431.93,
+        435.93,
+        436.62,
+        439.93,
+        442.18,
+        443.93,
+        447.93,
+        451.48,
+        451.93,
+        455.93,
+        459.93,
+        463.36,
+        463.93,
+        467.93,
+        468.84,
+        471.93,
+        473.42,
+        474.933,
+        475.93,
+        479.14,
+        479.93,
+        482.68,
+        483.93,
+        486.26,
+        487.93,
+        491.14,
+        491.93,
+        495.93,
+        496.44,
+        499.93,
+        502.54,
+        503.93,
+        506.78,
+        507.93,
+        511.93,
+        512.16,
+        515.93,
+        518.4,
+        519.93,
+        521.96,
+        523.93,
+        527.93,
+        528.04,
+        531.93,
+        534.04,
+        535.93,
+        538.64,
+        539.93,
+        543.14,
+        543.93,
+        547.93,
+        551.93,
+        553.82,
+        555.93,
+        559.93,
+        560.48,
+        563.93
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "reason": "The expert begins the new task 'Verify Mechanical Alignment of Wiper System' with the physical action of placing the spare wiper onto the backing plate to test fit and alignment. This is narrated at 463.93s: \"I'm just going to put this spare wiper that I have here on here and we'll just make sure everything fits nice.\" The preceding narration (e.g., about screw sizes or drilling) refers to completed steps, while the action of placing the wiper marks the start of verifying alignment \u2014 the new task. This is the first physical action toward the goal.",
+        "timestamp_id": 25
+      }
+    },
+    {
+      "stage": "locate",
+      "task": "Test Wiper Functionality with Nozzle Clearance",
+      "range": [
+        506.79999999999995,
+        649.867
+      ],
+      "timestamps": [
+        506.8,
+        510.8,
+        512.16,
+        514.8,
+        518.4,
+        518.8,
+        521.96,
+        522.8,
+        526.8,
+        528.04,
+        530.8,
+        534.04,
+        534.8,
+        538.64,
+        538.8,
+        542.8,
+        543.14,
+        546.8,
+        550.8,
+        553.82,
+        554.8,
+        558.8,
+        560.48,
+        562.8,
+        566.66,
+        566.8,
+        570.8,
+        571.16,
+        574.8,
+        576.36,
+        578.8,
+        581.8,
+        582.52,
+        582.8,
+        586.8,
+        587.02,
+        590.8,
+        594.74,
+        594.8,
+        598.36,
+        598.8,
+        602.8,
+        603.34,
+        606.8,
+        607.86,
+        610.8,
+        612.64,
+        614.8,
+        617.36,
+        618.8,
+        622.8,
+        623.98,
+        626.8,
+        630.16,
+        630.8,
+        634.8,
+        635.0,
+        638.16,
+        638.8,
+        642.8,
+        646.6,
+        646.8
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "reason": "The new task 'Test Wiper Functionality with Nozzle Clearance' begins when the expert starts describing the **new wiper behavior** \u2014 specifically, moving from discussing past methods to explaining the current, simplified procedure. The first physical action toward this goal is implied by the narration starting at 543.1s: \"Speaking of that, so the original the original wipe cycle did a couple things...\" This marks the transition into describing **what will happen next** \u2014 the new wiper functionality \u2014 which is the start of the task. The first specific physical action (e.g., moving or adjusting) doesn't occur until later, but the narration at 543.1s signals the beginning of the new task's context and intent. The timestamp option closest to this onset is [16, 543.14].",
+        "timestamp_id": 16
+      }
+    },
+    {
+      "stage": "locate",
+      "task": "Calibrate and Validate Final Operation",
+      "range": [
+        574.867,
+        739.867
+      ],
+      "timestamps": [
+        574.87,
+        576.36,
+        578.87,
+        582.52,
+        582.87,
+        586.87,
+        587.02,
+        590.87,
+        594.74,
+        594.87,
+        598.36,
+        598.87,
+        602.87,
+        603.34,
+        606.87,
+        607.86,
+        610.87,
+        612.64,
+        614.87,
+        617.36,
+        618.87,
+        622.87,
+        623.98,
+        626.87,
+        630.16,
+        630.87,
+        634.87,
+        635.0,
+        638.16,
+        638.87,
+        642.87,
+        646.6,
+        646.87,
+        649.867,
+        650.87,
+        651.1,
+        654.87,
+        655.24,
+        658.68,
+        658.87,
+        662.87,
+        666.87,
+        670.87,
+        670.9,
+        674.87,
+        678.87,
+        679.66,
+        682.87,
+        686.87,
+        688.92,
+        690.87,
+        694.87,
+        698.87,
+        701.82,
+        702.87,
+        706.87,
+        707.02,
+        710.87,
+        714.87,
+        718.87,
+        722.87,
+        726.87,
+        730.55,
+        730.87,
+        734.87,
+        734.93,
+        738.87
+      ],
+      "served_by": "qwen3-vl:8b-instruct",
+      "output": {
+        "reason": "The expert begins the new task 'Calibrate and Validate Final Operation' with a specific physical action: at timestamp 701.82s (option 53), the narrator says, \"we want to home the X and the Y so that'll be G28 X...\", which is immediately followed by visual observation of the expert interacting with the touchscreen to input commands \u2014 this constitutes the first physical action toward the new task. Prior timestamps involve discussion or setup but no direct initiation of calibration actions.",
+        "timestamp_id": 53
+      }
+    }
+  ],
+  "detector": "qwen-still",
+  "excerpt_start": 2940.0,
+  "chapter_score": {
+    "predicted": 4,
+    "true_positives": 1,
+    "precision": 0.25,
+    "recall": 0.167,
+    "f1": 0.2,
+    "mean_abs_error_s": 0.26,
+    "matched": [
+      [
+        137.26,
+        137.0
+      ]
+    ],
+    "missed": [
+      110.0,
+      291.0,
+      349.0,
+      436.0,
+      670.0
+    ],
+    "extra": [
+      393.32,
+      463.36,
+      701.82
+    ],
+    "moves": [
+      [
+        393.32,
+        349.0
+      ],
+      [
+        463.36,
+        436.0
+      ],
+      [
+        701.82,
+        670.0
+      ]
+    ],
+    "insert": [
+      110.0,
+      291.0
+    ],
+    "delete": []
+  }
+}

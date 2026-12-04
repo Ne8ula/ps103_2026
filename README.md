@@ -18,6 +18,8 @@ With the demo running and FFmpeg and ffprobe on your PATH, `npm run test:video-e
 
 ### Learner tasks and motion studies
 
+In Studio’s project list, **Review experimental X1C chapters** opens the Qwen proposal and **Review corrected X1C guide** opens the version aligned to the human timestamps. Each saves as its own draft. The original published sample remains available. The [X1C evaluation report](docs/evidence/x1c-study/REPORT.md) includes the guides, citation audit, model availability and reproduction commands.
+
 The X1C guide groups the 22 captured actions into seven main tasks. Each has a replayable, scrubbable motion study. Five also have an illustrated movement diagram, with the recorded motion available for comparison. The learner video uses the original camera image. Spoken tips appear below the player at their source times and can be replayed from the glossary. The sample outline and excerpts are reviewed examples. Rebuild its visuals with `python pipeline/demo/build_learner_sample.py` from a pipeline environment.
 
 New recordings use the configured text model to group actions, select a phase and supported movement illustration, and identify spoken remarks by transcript segment. The offline provider uses deterministic grouping and cue matching. The renderer supplies recorded motion for other actions. The generated guide lives in `render/tutorial.json` and its image sequences in `render/visuals/`. An expert can approve the outline at once, or review footage to rename tasks, adjust a focal label, or hide a diagram or glossary entry before private preview.

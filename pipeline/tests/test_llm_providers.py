@@ -120,7 +120,7 @@ def test_overloaded_model_falls_back_to_next(monkeypatch, tmp_path):
     ], bodies)
     assert p.generate(request(tmp_path)).title == "Rinse"
     assert [b["model"] for b in bodies] == ["gemini-3.6-flash", "gemini-3.5-flash"]
-    assert p.served_by == "gemini-3.5-flash" and p.label == "gemini:gemini-3.6-flash"
+    assert p.served_by == "m" and p.requested_variant == "gemini-3.5-flash" and p.label == "gemini:gemini-3.6-flash"
 
     bodies.clear()
     p.queue.extend([httpx.Response(503, json={}), httpx.Response(429, json={}),

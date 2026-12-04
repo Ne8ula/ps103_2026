@@ -1,0 +1,278 @@
+{
+  "set": "x1c-context",
+  "project": "demo/capture/home/x1c-wiper-mod-livestream-a21371",
+  "llm": "ollama:llama3.2:latest",
+  "setup_seconds": 1.2,
+  "rows": [
+    {
+      "id": "context-1",
+      "q": "Which two printed components does the SteinWipe guide include?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "This release contains the two printed components every SteinWipe hardware installation needs: the V3 hole locating template and the V2 rear backing plate.",
+      "cited": [
+        "repair:mod"
+      ],
+      "step_refs": [],
+      "seconds": 0.0,
+      "citations": [
+        {
+          "source": "community",
+          "url": "https://leckiestein.com/pages/project-documentation/manual-steinwipe-hole-template-v-3-rear-backing-plate-v-2",
+          "source_type": "creator",
+          "doc_name": "SteinWipe mounting template and backing plate",
+          "quote": "This release contains the two printed components every SteinWipe hardware installation needs: the V3 hole locating template and the V2 rear backing plate.",
+          "chunk_id": "repair:mod"
+        }
+      ],
+      "trace": {},
+      "request": {
+        "question": "Which two printed components does the SteinWipe guide include?",
+        "step_id": "s03",
+        "playback": {
+          "step_id": "s03",
+          "member_ids": [
+            "s03",
+            "s04"
+          ],
+          "source_time": 83.0,
+          "chapter": "Position the drilling template"
+        }
+      },
+      "gold_cited": true,
+      "keyword": true
+    },
+    {
+      "id": "context-2",
+      "q": "When does the factory guide say to replace the wiper?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "Replace the Nozzle Wiper when it is deformed or cracked.",
+      "cited": [
+        "repair:wiper"
+      ],
+      "step_refs": [],
+      "seconds": 0.0,
+      "citations": [
+        {
+          "source": "official",
+          "url": "https://wiki.bambulab.com/en/x1/maintenance/replace-nozzle-wiper",
+          "source_type": "official",
+          "doc_name": "Factory nozzle wiper replacement",
+          "quote": "Replace the Nozzle Wiper when it is deformed or cracked.",
+          "chunk_id": "repair:wiper"
+        }
+      ],
+      "trace": {},
+      "request": {
+        "question": "When does the factory guide say to replace the wiper?",
+        "step_id": "s13",
+        "playback": {
+          "step_id": "s13",
+          "source_time": 460.0,
+          "chapter": "Mount and align the wiper"
+        }
+      },
+      "gold_cited": true,
+      "keyword": true
+    },
+    {
+      "id": "context-3",
+      "q": "What holds the template and backing plate together during printing?",
+      "refuse": true,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 3.58,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s08",
+            "score": 3.405332088470459,
+            "sha256": "8e8c66ab818b4db316fdf1097c4039f5b218fcf9485ea7a5ff17f1840c52b38b"
+          },
+          {
+            "id": "expert:q001",
+            "score": -2.2807235717773438,
+            "sha256": "e627305eb8d32f5c8f45d2729768e65f3085577a13492aa4b4313f0bf42c0a6f"
+          },
+          {
+            "id": "d01:1",
+            "score": -5.415427207946777,
+            "sha256": "3b49c8c21a05485cb404e98fec1d1551542d199c4c45f7ffdc7bf4d755c15885"
+          },
+          {
+            "id": "expert:q010",
+            "score": -5.631287097930908,
+            "sha256": "33d464c61b762c811242c7d7f0ea69c9736c6c0ff7d6f0a0aa53c0a5d33ce1bd"
+          },
+          {
+            "id": "expert:q003",
+            "score": -7.163095474243164,
+            "sha256": "e58921e1a8609f3a994232f7a76151cd2dcc39c31a22916dfdc01abd70f49d7f"
+          }
+        ],
+        "shown": [
+          "step:s08",
+          "expert:q001",
+          "d01:1",
+          "expert:q010",
+          "expert:q003"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [],
+          "answer": "To clarify differences from the single-screw factory wiper, the two M3x8 screws hold the wiper plate. One M3x6 center screw holds the backing plate.",
+          "step_refs": [
+            "s08"
+          ]
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "What holds the template and backing plate together during printing?",
+        "step_id": "s08",
+        "playback": {
+          "step_id": "s08",
+          "source_time": 320.0,
+          "chapter": "Clean the holes and rails"
+        }
+      }
+    },
+    {
+      "id": "context-4",
+      "q": "Which printed parts are included in the referenced creator guide?",
+      "refuse": false,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 2.5,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "repair:mod",
+            "score": 1.4606033563613892,
+            "sha256": "081d68094ab3f73720c1a090ef3be81e15fff2ec82ab2dbbc154ab5ac2cb35ad"
+          }
+        ],
+        "shown": [
+          "repair:mod"
+        ],
+        "model_output": {
+          "answerable": false,
+          "citations": [],
+          "answer": "",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "Which printed parts are included in the referenced creator guide?",
+        "step_id": "s03",
+        "playback": {
+          "step_id": "s08",
+          "source_time": 320.0,
+          "chapter": "Clean the holes and rails"
+        },
+        "mentions": [
+          {
+            "step_id": "s03",
+            "member_ids": [
+              "s03",
+              "s04"
+            ],
+            "source_time": 85.0,
+            "chapter": "Position the drilling template"
+          }
+        ]
+      },
+      "gold_cited": false,
+      "gold_retrieved": true,
+      "keyword": false
+    },
+    {
+      "id": "context-5",
+      "q": "Which drill bit comes next at the referenced time?",
+      "refuse": false,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 2.68,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s06",
+            "score": 4.641114234924316,
+            "sha256": "8ce0aa04ddba625d973514cd76ac5e45496dd31f559baa815c24f08b4d6a2716"
+          },
+          {
+            "id": "expert:q002",
+            "score": 0.9954902529716492,
+            "sha256": "16e8bed40d8c4df77bcda8560a392631ffd56b1c2fdd85c9115513cb3db29c89"
+          },
+          {
+            "id": "expert:q010",
+            "score": -1.6685035228729248,
+            "sha256": "33d464c61b762c811242c7d7f0ea69c9736c6c0ff7d6f0a0aa53c0a5d33ce1bd"
+          },
+          {
+            "id": "expert:q009",
+            "score": -5.574087142944336,
+            "sha256": "0ce21da6f68383623d9f1cc307a7f424b534587607f273b21d8b58ab29dfbeda"
+          },
+          {
+            "id": "repair:mod",
+            "score": -6.845216751098633,
+            "sha256": "081d68094ab3f73720c1a090ef3be81e15fff2ec82ab2dbbc154ab5ac2cb35ad"
+          }
+        ],
+        "shown": [
+          "step:s06",
+          "expert:q002",
+          "expert:q010",
+          "expert:q009",
+          "repair:mod"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [],
+          "answer": "Use an 1/8-inch drill bit.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "Which drill bit comes next at the referenced time?",
+        "step_id": "s06",
+        "history": [
+          {
+            "role": "user",
+            "text": "Which bit do I use for the pilot holes?"
+          }
+        ],
+        "playback": {
+          "step_id": "s08",
+          "source_time": 320.0,
+          "chapter": "Clean the holes and rails"
+        },
+        "mentions": [
+          {
+            "step_id": "s06",
+            "recording_time": 3140.0,
+            "source_time": 200.0,
+            "chapter": "Drill the mounting holes"
+          }
+        ]
+      },
+      "gold_cited": false,
+      "gold_retrieved": true,
+      "keyword": false
+    }
+  ]
+}

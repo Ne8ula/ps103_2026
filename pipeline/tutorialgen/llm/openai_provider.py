@@ -31,4 +31,5 @@ class OpenAIProvider(LLMProvider):
         parsed = response.output_parsed
         if parsed is None:
             raise LLMError(f"{self.label} returned no parsable output for {request.task}")
+        self.served_by = response.model
         return parsed

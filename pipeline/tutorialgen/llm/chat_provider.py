@@ -70,7 +70,7 @@ class ChatProvider(LLMProvider):
         for i, model in enumerate(models):
             try:
                 result = self._generate_with(request, model)
-                self.served_by = model
+                self.requested_variant = model
                 return result
             # Free-tier quotas are per model, so a 429 that outlasts the SDK's retries also moves on.
             except (InternalServerError, APITimeoutError, APIConnectionError, RateLimitError) as exc:
@@ -93,6 +93,7 @@ class ChatProvider(LLMProvider):
                     model=model, messages=self._messages(request), response_format=request.schema)
                 parsed = completion.choices[0].message.parsed
                 if parsed is not None:
+                    self.served_by = completion.model
                     return parsed
                 log.warning("%s:%s returned no parsed output for %s; retrying in JSON mode", self.name, model, request.task)
             except BadRequestError as exc:
@@ -110,7 +111,9 @@ class ChatProvider(LLMProvider):
                 model=model, messages=messages, response_format={"type": "json_object"})
             text = (completion.choices[0].message.content or "").strip().removeprefix("```json").removesuffix("```")
             try:
-                return request.schema.model_validate_json(text)
+                parsed = request.schema.model_validate_json(text)
+                self.served_by = completion.model
+                return parsed
             except ValidationError as exc:
                 if attempt:
                     raise LLMError(f"{self.name}:{model} returned invalid JSON for {request.task}: {exc}") from exc

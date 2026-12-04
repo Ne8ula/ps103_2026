@@ -8,7 +8,7 @@ export function projectFromArtifacts({id, title, meta, steps, edl, compliance, q
   const edits = new Map((edl?.steps || []).map(s => [s.step_id, s.units]));
   const notes = new Map((compliance?.steps || []).map(s => [s.step_id, s.notes]));
   return {
-    id, title, duration: meta.duration, video, revision: 0,
+    id, title, duration: meta.duration, excerptStart:meta.excerpt_start||0, video, revision: 0,
     steps: steps.steps.map(s => ({
       id: s.id, sourceId: s.id, start: s.start, end: s.end,
       title: s.title, instruction: s.instruction, details: s.details || [],

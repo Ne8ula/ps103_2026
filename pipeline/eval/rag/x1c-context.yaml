@@ -1,0 +1,35 @@
+name: x1c-context
+project: demo/capture/home/x1c-wiper-mod-livestream-a21371
+questions:
+  - id: context-1
+    q: Which two printed components does the SteinWipe guide include?
+    step: s03
+    playback: {chapter: Position the drilling template, step_id: s03, source_time: 83, member_ids: [s03, s04]}
+    sources: ["repair:mod"]
+    answer_any: ["V3"]
+  - id: context-2
+    q: When does the factory guide say to replace the wiper?
+    step: s13
+    playback: {chapter: Mount and align the wiper, step_id: s13, source_time: 460}
+    sources: ["repair:wiper"]
+    answer_any: ["cracked"]
+  - id: context-3
+    q: What holds the template and backing plate together during printing?
+    step: s08
+    playback: {chapter: Clean the holes and rails, step_id: s08, source_time: 320}
+    refuse: true
+  - id: context-4
+    q: Which printed parts are included in the referenced creator guide?
+    step: s03
+    playback: {chapter: Clean the holes and rails, step_id: s08, source_time: 320}
+    mentions: [{chapter: Position the drilling template, step_id: s03, source_time: 85, member_ids: [s03, s04]}]
+    sources: ["repair:mod"]
+    answer_any: ["V3"]
+  - id: context-5
+    q: Which drill bit comes next at the referenced time?
+    step: s06
+    history: ["Which bit do I use for the pilot holes?"]
+    playback: {chapter: Clean the holes and rails, step_id: s08, source_time: 320}
+    mentions: [{chapter: Drill the mounting holes, step_id: s06, source_time: 200, recording_time: 3140}]
+    sources: ["expert:q002", "step:s06"]
+    answer_any: ["1/8"]

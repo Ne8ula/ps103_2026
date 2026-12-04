@@ -50,6 +50,7 @@ from ..schemas.media import Transcript
 
 
 class RenderConfig(BaseModel):
+    chapter_detector: Literal["outline", "qwen-sequence", "qwen-still", "gemini-video", "gemini-still"] = "outline"
     bake_annotations: bool = False       # enable only for a standalone annotated presentation
     include_cards: bool = False           # intro, per-step title cards and outro
     intro_seconds: float = 2.5
@@ -222,14 +223,16 @@ def run(ctx: StageContext) -> None:
     transcript = _load_optional(p, "transcript/transcript.json", Transcript)
     guide = build_guide(steps.steps, transcript.segments if transcript else [], p.path(meta.video_path),
                         p.stage_dir("render") / "visuals", ctx.llm)
+    if cfg.chapter_detector != "outline":
+        from ..render.chapters import detect
+        guide.update(detect(p, steps.steps, cfg.chapter_detector))
+    if p.exists("draft/repair-sources.json"):
+        from ..repair_sources import REPORT, enrich
+        report = json.loads(p.path(REPORT).read_text(encoding="utf-8"))
+        if report:
+            guide["research"] = enrich(report)
     if p.manifest.equipment_profile == "x1c":
-        import json
-        from ..repair_sources import REPORT
         from ..render.cad import add_cad_studies
-        if p.exists(REPORT):
-            report = json.loads(p.path(REPORT).read_text())
-            guide["research"] = {**report, "sources": [
-                {k: v for k, v in r.items() if k != "excerpt"} for r in report.get("sources", [])]}
         add_cad_studies(p, guide, p.stage_dir("render") / "visuals")
     for edit in edits.values():
         for unit in edit.units:
@@ -537,6 +540,13 @@ def to_markdown(t: Tutorial, meta: VideoMeta, have_questions: bool = True) -> st
         out += ["## Learner tasks", ""]
         for i, task in enumerate(t.learner_guide["tasks"],1):
             out.append(f"{i}. {task['title']} ({', '.join(task['members'])})")
+            research = t.learner_guide.get("research", {})
+            ids = {rid for sid in task["members"] for rid in research.get("by_step",{}).get(sid,[])}
+            for ref in research.get("sources",[]):
+                if ref["id"] in ids and ref.get("excerpt"):
+                    label = {"creator":"Mod creator", "official":"Bambu Lab", "community":"Community repair"}.get(
+                        ref.get("source_type",ref["kind"]),ref["kind"])
+                    out.append(f"   - {label} · {ref['excerpt']} [{ref['title']}]({ref['url']})")
         if t.learner_guide["tips"]:
             out += ["", "## Spoken tips", ""]
             for tip in t.learner_guide["tips"]:

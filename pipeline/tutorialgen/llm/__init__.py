@@ -100,6 +100,7 @@ class CachedLLM:
                 {
                     "task": request.task,
                     "provider": self.provider.label,
+                    "requested_variant": getattr(self.provider, "requested_variant", self.provider.model),
                     "prompt_version": request.prompt_version,
                     "served_by": getattr(self.provider, "served_by", None) or self.provider.model,
                     "system": request.system,

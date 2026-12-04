@@ -21,7 +21,7 @@ function Evidence({response,onJump,data,sourceSteps,chapterIndex}){
     {citations.length>0&&<details><summary>Sources ({citations.length})</summary>
       {citations.map(c=><blockquote key={c.chunk_id}>
         {c.url && ['official','community'].includes(c.source)
-          ? <><small>{sourceKind[c.source]}</small> <a href={c.url} target="_blank" rel="noreferrer">{c.doc_name}</a></>
+          ? <><small>{sourceKind[c.source_type||c.source]}</small> <a href={c.url} target="_blank" rel="noreferrer">{c.doc_name}</a></>
           : <strong>{c.doc_name}{c.page!=null?' · p. '+c.page:''}</strong>}
         {c.quote&&<p>{c.quote}</p>}
       </blockquote>)}

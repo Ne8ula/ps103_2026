@@ -1,0 +1,339 @@
+{
+  "set": "x1c-context",
+  "project": "demo/capture/home/x1c-wiper-mod-livestream-a21371",
+  "llm": "ollama:llama3.2:latest",
+  "setup_seconds": 0.8,
+  "rows": [
+    {
+      "id": "context-1",
+      "q": "Which two printed components does the SteinWipe guide include?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "This release contains the two printed components every SteinWipe hardware installation needs: the V3 hole locating template and the V2 rear backing plate.",
+      "cited": [
+        "repair:mod"
+      ],
+      "step_refs": [],
+      "seconds": 0.0,
+      "citations": [
+        {
+          "source": "community",
+          "url": "https://leckiestein.com/pages/project-documentation/manual-steinwipe-hole-template-v-3-rear-backing-plate-v-2",
+          "source_type": "creator",
+          "doc_name": "SteinWipe mounting template and backing plate",
+          "quote": "This release contains the two printed components every SteinWipe hardware installation needs: the V3 hole locating template and the V2 rear backing plate.",
+          "chunk_id": "repair:mod"
+        }
+      ],
+      "trace": {},
+      "request": {
+        "question": "Which two printed components does the SteinWipe guide include?",
+        "step_id": "s03",
+        "playback": {
+          "step_id": "s03",
+          "member_ids": [
+            "s03",
+            "s04"
+          ],
+          "source_time": 83.0,
+          "chapter": "Position the drilling template"
+        }
+      },
+      "gold_cited": true,
+      "keyword": true
+    },
+    {
+      "id": "context-2",
+      "q": "When does the factory guide say to replace the wiper?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "Replace the Nozzle Wiper when it is deformed or cracked.",
+      "cited": [
+        "repair:wiper"
+      ],
+      "step_refs": [],
+      "seconds": 0.0,
+      "citations": [
+        {
+          "source": "official",
+          "url": "https://wiki.bambulab.com/en/x1/maintenance/replace-nozzle-wiper",
+          "source_type": "official",
+          "doc_name": "Factory nozzle wiper replacement",
+          "quote": "Replace the Nozzle Wiper when it is deformed or cracked.",
+          "chunk_id": "repair:wiper"
+        }
+      ],
+      "trace": {},
+      "request": {
+        "question": "When does the factory guide say to replace the wiper?",
+        "step_id": "s13",
+        "playback": {
+          "step_id": "s13",
+          "source_time": 460.0,
+          "chapter": "Mount and align the wiper"
+        }
+      },
+      "gold_cited": true,
+      "keyword": true
+    },
+    {
+      "id": "context-3",
+      "q": "What holds the template and backing plate together during printing?",
+      "refuse": true,
+      "answerable": true,
+      "answer": "Hold the drill template against the printer frame using one hand.",
+      "cited": [
+        "step:s04"
+      ],
+      "step_refs": [
+        "s04"
+      ],
+      "seconds": 3.33,
+      "citations": [
+        {
+          "source": "tutorial",
+          "doc_name": "tutorial",
+          "quote": "Hold the drill template against the printer frame using one hand.",
+          "chunk_id": "step:s04",
+          "step_id": "s04"
+        }
+      ],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s08",
+            "score": 3.405332088470459,
+            "sha256": "8e8c66ab818b4db316fdf1097c4039f5b218fcf9485ea7a5ff17f1840c52b38b"
+          },
+          {
+            "id": "step:s09",
+            "score": 0.337642103433609,
+            "sha256": "8e599b7a502f71861931bfa770d9cbb58e5ba46dff4194f43501587eca466654"
+          },
+          {
+            "id": "step:s10",
+            "score": -1.5998423099517822,
+            "sha256": "c57e2a8fc3df72bc133a98a2111847c44c0b5a423ac5a5c89635de25ff68efb4"
+          },
+          {
+            "id": "expert:q001",
+            "score": -2.2807235717773438,
+            "sha256": "e627305eb8d32f5c8f45d2729768e65f3085577a13492aa4b4313f0bf42c0a6f"
+          },
+          {
+            "id": "step:s04",
+            "score": -2.5522255897521973,
+            "sha256": "d227fe63a825d4d3a0bbb5da175f92b1c32d904fc83e5359bd80305c798b1761"
+          }
+        ],
+        "shown": [
+          "step:s08",
+          "step:s09",
+          "step:s10",
+          "expert:q001",
+          "step:s04"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "step:s04",
+              "sentence_ids": [
+                3
+              ]
+            }
+          ],
+          "answer": "",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "What holds the template and backing plate together during printing?",
+        "step_id": "s08",
+        "playback": {
+          "step_id": "s08",
+          "source_time": 320.0,
+          "chapter": "Clean the holes and rails"
+        }
+      }
+    },
+    {
+      "id": "context-4",
+      "q": "Which printed parts are included in the referenced creator guide?",
+      "refuse": false,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 3.25,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s03",
+            "score": 1.22201406955719,
+            "sha256": "665281b5090e218f5a3569d7468957805bf52b782f3abe1e20dd5ffcfcbc6589"
+          },
+          {
+            "id": "step:s08",
+            "score": -0.4662685990333557,
+            "sha256": "8e8c66ab818b4db316fdf1097c4039f5b218fcf9485ea7a5ff17f1840c52b38b"
+          },
+          {
+            "id": "repair:mod",
+            "score": -1.0013211965560913,
+            "sha256": "081d68094ab3f73720c1a090ef3be81e15fff2ec82ab2dbbc154ab5ac2cb35ad"
+          },
+          {
+            "id": "step:s04",
+            "score": -2.823078155517578,
+            "sha256": "d227fe63a825d4d3a0bbb5da175f92b1c32d904fc83e5359bd80305c798b1761"
+          },
+          {
+            "id": "step:s07",
+            "score": -4.3532586097717285,
+            "sha256": "547f435c61e4b754bbb2dbae56466942e8c0889cff21d87be160f88ccfd49a5e"
+          }
+        ],
+        "shown": [
+          "step:s03",
+          "step:s08",
+          "repair:mod",
+          "step:s04",
+          "step:s07"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [],
+          "answer": "The V3 hole locating template and the V2 rear backing plate are included in this release of the guide.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "Which printed parts are included in the referenced creator guide?",
+        "step_id": "s03",
+        "playback": {
+          "step_id": "s08",
+          "source_time": 320.0,
+          "chapter": "Clean the holes and rails"
+        },
+        "mentions": [
+          {
+            "step_id": "s03",
+            "member_ids": [
+              "s03",
+              "s04"
+            ],
+            "source_time": 85.0,
+            "chapter": "Position the drilling template"
+          }
+        ]
+      },
+      "gold_cited": false,
+      "keyword": false,
+      "gold_retrieved": true
+    },
+    {
+      "id": "context-5",
+      "q": "Which drill bit comes next at the referenced time?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "Hold the drill firmly with both hands for stability.",
+      "cited": [
+        "step:s05"
+      ],
+      "step_refs": [
+        "s05"
+      ],
+      "seconds": 3.18,
+      "citations": [
+        {
+          "source": "tutorial",
+          "doc_name": "tutorial",
+          "quote": "Hold the drill firmly with both hands for stability.",
+          "chunk_id": "step:s05",
+          "step_id": "s05"
+        }
+      ],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s06",
+            "score": 3.261431932449341,
+            "sha256": "8ce0aa04ddba625d973514cd76ac5e45496dd31f559baa815c24f08b4d6a2716"
+          },
+          {
+            "id": "step:s05",
+            "score": 3.0105504989624023,
+            "sha256": "1b0a88f07023623ba14516a384de84efe274335a03696600e45fcc93933271a9"
+          },
+          {
+            "id": "expert:q002",
+            "score": -0.9812187552452087,
+            "sha256": "16e8bed40d8c4df77bcda8560a392631ffd56b1c2fdd85c9115513cb3db29c89"
+          },
+          {
+            "id": "step:s04",
+            "score": -1.9043443202972412,
+            "sha256": "d227fe63a825d4d3a0bbb5da175f92b1c32d904fc83e5359bd80305c798b1761"
+          },
+          {
+            "id": "step:s15",
+            "score": -2.329725742340088,
+            "sha256": "31576a8caa93f4993dd5cd8c6e1fb8df9b708826333356eaf305edabad5f00a1"
+          }
+        ],
+        "shown": [
+          "step:s06",
+          "step:s08",
+          "step:s05",
+          "expert:q002",
+          "step:s04",
+          "step:s15"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "step:s05",
+              "sentence_ids": [
+                3
+              ]
+            }
+          ],
+          "answer": "Hold the drill securely with one hand while positioning the bit over the target hole.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "Which drill bit comes next at the referenced time?",
+        "step_id": "s06",
+        "history": [
+          {
+            "role": "user",
+            "text": "Which bit do I use for the pilot holes?"
+          }
+        ],
+        "playback": {
+          "step_id": "s08",
+          "source_time": 320.0,
+          "chapter": "Clean the holes and rails"
+        },
+        "mentions": [
+          {
+            "step_id": "s06",
+            "recording_time": 3140.0,
+            "source_time": 200.0,
+            "chapter": "Drill the mounting holes"
+          }
+        ]
+      },
+      "gold_cited": false,
+      "keyword": false,
+      "gold_retrieved": true
+    }
+  ]
+}

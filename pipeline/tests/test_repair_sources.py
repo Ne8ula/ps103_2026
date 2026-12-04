@@ -46,3 +46,13 @@ def test_optional_mesh_roundtrip_and_precedence(monkeypatch):
         sheet = cv2.imread(str(dest / study["file"]))
         assert sheet.shape[:2] == (224*cad.GRID, 384*cad.GRID)
         assert not np.array_equal(sheet[:224, :384], sheet[-224:, -384:])
+
+
+def test_failed_lookup_reuses_passage_only_for_matching_current_steps():
+    prior = {"sources":[{"kind":"community","id":"r1","title":"Forum report","url":"https://example.org/report",
+                         "excerpt":"Captured passage","topic":"belt"}]}
+    report = {"checks":[{"topic":"belt","kind":"community","status":"unavailable"}],
+              "sources":[],"by_step":{"new":[],"other":[]}}
+    segments = [SimpleNamespace(id="new",summary="Inspect the belt"),SimpleNamespace(id="other",summary="Lift glass")]
+    result = sources.enrich(report,segments,previous=prior)
+    assert result["sources"]==prior["sources"] and result["by_step"]=={"new":["r1"],"other":[]}

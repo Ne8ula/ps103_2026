@@ -8,7 +8,9 @@ Write:
   order of sub-actions). Empty if none.
 - tools and materials: only those named in the narration or clearly visible in the frames, as short
   labels (1-3 words, e.g. "soap", "paper towel").
-- expected_result: what the learner should see when the step is done, or null if not evident.
+- expected_result: the visible or narrated completion check, or null if the evidence leaves it unclear.
+- If the expert shows a mistake or describes its telltale sign, include that sign in details.
+  Preserve qualifications such as "only if it binds." Leave a missing_info question for an unresolved check.
 - cautions: only cautions stated in the narration or obvious from what is shown (e.g. a blade).
 - confidence: 0-1, how well the evidence supports your description.
 - missing_info: everything a learner would need but the evidence does not state.

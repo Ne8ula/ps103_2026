@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {anchorAt,jumpForStep,readMentions} from '../web/src/demo/lib/chat.js';
+import {applyLearnerPlan} from '../src/studio/learnerPlan.js';
+import {playbackRanges} from '../src/studio/model.js';
 
 // Two reordered chapters. The first contains a cut and a double-speed segment.
 const course={steps:[{title:'Fit the plate'},{title:'Prepare the workspace'}]};
@@ -21,4 +23,17 @@ test('chat citations seek to the retained action and omit a wholly removed step'
   assert.equal(jumpForStep('s04',timeline,steps,30),4);
   assert.equal(jumpForStep('s04',timeline,steps),2);
   assert.equal(jumpForStep('s03',timeline,steps),null);
+});
+
+test('a predicted chapter may split a fine action without duplicating playback',()=>{
+  const fine={sourceId:'s1',id:'s1',start:10,end:30,title:'Align',instruction:'Align the part.',
+    captions:[{start:10,end:30,caption:'Align'}],units:[{id:'edit',start:10,end:30,speed:2,action:'speed'}]};
+  const result=applyLearnerPlan({steps:[fine]},{tasks:[
+    {title:'Position',start:10,end:21,members:['s1']},{title:'Check',start:21,end:30,members:['s1']}]});
+  assert.deepEqual(result.steps.map(s=>playbackRanges(s)),[[{start:10,end:21,speed:2}],[{start:21,end:30,speed:2}]]);
+  assert.notEqual(result.steps[0].id,result.steps[1].id);
+  assert.equal(result.fineActions[0].end,30);
+  const anchor=anchorAt({...course,excerptStart:2940},timeline,steps,4);
+  assert.equal(anchor.recording_time,2970);
+  assert.deepEqual(anchor.member_ids,['s02','s04']);
 });

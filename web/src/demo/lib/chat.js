@@ -11,7 +11,8 @@ export function anchorAt(course,data,sourceSteps,time){
   const relative=Math.max(0,time-data.offsets[index].clip);
   const [a,b,offset,speed]=kept.find(([a,b,out,rate])=>relative<out+(b-a)/rate)||kept.at(-1);
   const source=Math.min(b-.0001,a+Math.max(0,relative-offset)*speed);
-  return {chapter:chapter.title,source_time:Math.max(0,source),
+  const member_ids=sourceSteps.filter(s=>kept.some(([lo,hi])=>lo<s.end&&hi>s.start)).map(s=>s.id);
+  return {chapter:chapter.title,source_time:Math.max(0,source),recording_time:(course.excerptStart||0)+Math.max(0,source),member_ids,
     step_id:sourceSteps.find(s=>s.start<=source&&s.end>source)?.id||null};
 }
 

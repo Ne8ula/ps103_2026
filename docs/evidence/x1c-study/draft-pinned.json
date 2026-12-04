@@ -1,0 +1,185 @@
+{
+  "arm": "pinned",
+  "status": "blocked",
+  "inputs": [
+    {
+      "step": "s01",
+      "chapter": "Open the printer workspace",
+      "start": 5.4,
+      "end": 52.733,
+      "evidence_hash": "draft_step-f558813025cbf2bcc141",
+      "recorded_served_by": "gemini-3-flash-preview"
+    },
+    {
+      "step": "s02",
+      "chapter": "Open the printer workspace",
+      "start": 52.733,
+      "end": 73.333,
+      "evidence_hash": "draft_step-e7466a1ee879c1618512",
+      "recorded_served_by": "gemini-3-flash-preview"
+    },
+    {
+      "step": "s03",
+      "chapter": "Position the drilling template",
+      "start": 73.333,
+      "end": 128.267,
+      "evidence_hash": "draft_step-ff38b32beee306210048",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s04",
+      "chapter": "Position the drilling template",
+      "start": 128.267,
+      "end": 157.067,
+      "evidence_hash": "draft_step-900f912c49074cb48d6d",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s05",
+      "chapter": "Drill the mounting holes",
+      "start": 157.067,
+      "end": 193.333,
+      "evidence_hash": "draft_step-b3578718aa2472dad175",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s06",
+      "chapter": "Drill the mounting holes",
+      "start": 193.333,
+      "end": 222.133,
+      "evidence_hash": "draft_step-be435c4fa1fc05462ac4",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s07",
+      "chapter": "Clean the holes and rails",
+      "start": 222.133,
+      "end": 302.733,
+      "evidence_hash": "draft_step-6e599efd034abbf46409",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s08",
+      "chapter": "Clean the holes and rails",
+      "start": 302.733,
+      "end": 362.6,
+      "evidence_hash": "draft_step-fef1b423c4bdc2267bb3",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s09",
+      "chapter": "Fit the backing plate",
+      "start": 362.6,
+      "end": 383.933,
+      "evidence_hash": "draft_step-3f468b65bc673181fbf6",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s10",
+      "chapter": "Fit the backing plate",
+      "start": 383.933,
+      "end": 408.4,
+      "evidence_hash": "draft_step-87d311de2138f06347ec",
+      "recorded_served_by": "gemini-3-flash-preview"
+    },
+    {
+      "step": "s11",
+      "chapter": "Fit the backing plate",
+      "start": 408.4,
+      "end": 426.867,
+      "evidence_hash": "draft_step-f34621dc61431ac9daa5",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s12",
+      "chapter": "Fit the backing plate",
+      "start": 426.867,
+      "end": 449.733,
+      "evidence_hash": "draft_step-461c5586026c92599cba",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s13",
+      "chapter": "Mount and align the wiper",
+      "start": 449.733,
+      "end": 474.933,
+      "evidence_hash": "draft_step-87f46542dfd666552966",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s14",
+      "chapter": "Mount and align the wiper",
+      "start": 474.933,
+      "end": 485.933,
+      "evidence_hash": "draft_step-4b3b47b8d661aaa57916",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s15",
+      "chapter": "Mount and align the wiper",
+      "start": 485.933,
+      "end": 504.0,
+      "evidence_hash": "draft_step-413afb668e155606543a",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s16",
+      "chapter": "Mount and align the wiper",
+      "start": 504.0,
+      "end": 522.267,
+      "evidence_hash": "draft_step-684b1ef8e8214ea92325",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s17",
+      "chapter": "Mount and align the wiper",
+      "start": 522.267,
+      "end": 542.4,
+      "evidence_hash": "draft_step-83a5749e090f37900409",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s18",
+      "chapter": "Mount and align the wiper",
+      "start": 542.4,
+      "end": 560.733,
+      "evidence_hash": "draft_step-1ee35516d35441a7fdc4",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s19",
+      "chapter": "Mount and align the wiper",
+      "start": 560.733,
+      "end": 581.8,
+      "evidence_hash": "draft_step-768373213601f82c6b87",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s20",
+      "chapter": "Mount and align the wiper",
+      "start": 581.8,
+      "end": 592.467,
+      "evidence_hash": "draft_step-5d23032980361b409681",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s21",
+      "chapter": "Mount and align the wiper",
+      "start": 592.467,
+      "end": 649.867,
+      "evidence_hash": "draft_step-2d8cb95bf5a0cc9d8cf1",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    },
+    {
+      "step": "s22",
+      "chapter": "Check the nozzle position",
+      "start": 649.867,
+      "end": 808.07,
+      "evidence_hash": "draft_step-950a9ff8787b9b230b42",
+      "recorded_served_by": "gemini-3.1-flash-lite"
+    }
+  ],
+  "calls": [],
+  "steps": [],
+  "reason": "gemini: set GEMINI_API_KEY to use this provider"
+}

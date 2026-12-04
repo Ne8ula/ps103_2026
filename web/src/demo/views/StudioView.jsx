@@ -72,6 +72,12 @@ export function StudioView({ D, openRaw, active }) {
       <div className="dm-studio" ref={top}>
         <section className="dm-create__panel">
           <ProjectsScreen projects={st.projects} total={items.all.length} highlight={highlight} onOpen={openProject} onNew={newProject} onDelete={remove} onImport={()=>setLibrary(true)} />
+          {[['qwen-sequence','Review experimental X1C chapters'],['corrected','Review corrected X1C guide']].map(([detector,label])=><Button key={detector} variant="secondary" onClick={()=>{
+            const id='experimental-x1c-'+detector;
+            if(!st.projects.get(id))st.projects.save(id,{name:label.slice(7),detector,
+              status:'draft',step:4,reached:4,applied:'done',annotated:true,materials:[],decisions:{},createdAt:Date.now()});
+            openProject(id);setScreen('editor');
+          }}>{label}</Button>)}
         </section>
         {library&&<PipelinePanel onOpen={importRecording} onClose={()=>setLibrary(false)}/>}
       </div>

@@ -1,0 +1,431 @@
+{
+  "detector": "qwen-sequence",
+  "excerpt_start": 2940.0,
+  "tasks": [
+    {
+      "title": "Prepare Work Area and Remove Obstructions",
+      "start": 5.4,
+      "end": 137.26,
+      "motion": null,
+      "focus": "",
+      "recording_start": 2945.4,
+      "recording_end": 3077.26,
+      "members": [
+        "s01",
+        "s02",
+        "s03",
+        "s04"
+      ]
+    },
+    {
+      "title": "Mark and Drill Initial Hole Locations",
+      "start": 137.26,
+      "end": 228.72,
+      "motion": null,
+      "focus": "",
+      "recording_start": 3077.26,
+      "recording_end": 3168.72,
+      "members": [
+        "s04",
+        "s05",
+        "s06",
+        "s07"
+      ]
+    },
+    {
+      "title": "Enlarge and Deburr Holes for Fitment",
+      "start": 228.72,
+      "end": 383.933,
+      "motion": null,
+      "focus": "",
+      "recording_start": 3168.72,
+      "recording_end": 3323.933,
+      "members": [
+        "s07",
+        "s08",
+        "s09"
+      ]
+    },
+    {
+      "title": "Install Backing Plate and Wiper Assembly",
+      "start": 383.933,
+      "end": 468.84,
+      "motion": null,
+      "focus": "",
+      "recording_start": 3323.933,
+      "recording_end": 3408.84,
+      "members": [
+        "s10",
+        "s11",
+        "s12",
+        "s13"
+      ]
+    },
+    {
+      "title": "Verify Mechanical Alignment of Wiper System",
+      "start": 468.84,
+      "end": 581.8,
+      "motion": null,
+      "focus": "",
+      "recording_start": 3408.84,
+      "recording_end": 3521.8,
+      "members": [
+        "s13",
+        "s14",
+        "s15",
+        "s16",
+        "s17",
+        "s18",
+        "s19"
+      ]
+    },
+    {
+      "title": "Test Wiper Functionality with Nozzle Clearance",
+      "start": 581.8,
+      "end": 701.82,
+      "motion": null,
+      "focus": "",
+      "recording_start": 3521.8,
+      "recording_end": 3641.82,
+      "members": [
+        "s20",
+        "s21",
+        "s22"
+      ]
+    },
+    {
+      "title": "Calibrate and Validate Final Operation",
+      "start": 701.82,
+      "end": 808.07,
+      "motion": null,
+      "focus": "",
+      "recording_start": 3641.82,
+      "recording_end": 3748.07,
+      "members": [
+        "s22"
+      ]
+    }
+  ],
+  "research": {
+    "sources": [
+      {
+        "id": "cover",
+        "kind": "official",
+        "title": "Bambu Lab X1C top cover",
+        "url": "https://wiki.bambulab.com/x1/manual/unboxing-x1/unboxing_x1c-combo-11-steps.pdf"
+      },
+      {
+        "id": "wiper",
+        "kind": "official",
+        "title": "Factory nozzle wiper replacement",
+        "url": "https://wiki.bambulab.com/en/x1/maintenance/replace-nozzle-wiper",
+        "excerpt": "Replace the Nozzle Wiper when it is deformed or cracked.",
+        "source_type": "official",
+        "question": "When does the factory guide say to replace the wiper?"
+      },
+      {
+        "id": "mod",
+        "kind": "community",
+        "title": "SteinWipe mounting template and backing plate",
+        "url": "https://leckiestein.com/pages/project-documentation/manual-steinwipe-hole-template-v-3-rear-backing-plate-v-2",
+        "excerpt": "This release contains the two printed components every SteinWipe hardware installation needs: the V3 hole locating template and the V2 rear backing plate.",
+        "source_type": "creator",
+        "question": "Which two printed components does the SteinWipe guide include?"
+      }
+    ],
+    "by_step": {
+      "s01": [
+        "cover"
+      ],
+      "s02": [
+        "cover"
+      ],
+      "s03": [
+        "mod"
+      ],
+      "s04": [
+        "mod"
+      ],
+      "s05": [
+        "mod"
+      ],
+      "s06": [
+        "mod"
+      ],
+      "s09": [
+        "mod"
+      ],
+      "s10": [
+        "mod"
+      ],
+      "s11": [
+        "mod"
+      ],
+      "s12": [
+        "mod"
+      ],
+      "s13": [
+        "mod",
+        "wiper"
+      ],
+      "s14": [
+        "mod",
+        "wiper"
+      ],
+      "s15": [
+        "mod",
+        "wiper"
+      ],
+      "s16": [
+        "mod",
+        "wiper"
+      ]
+    }
+  },
+  "fine_actions": [
+    {
+      "id": "s01",
+      "title": "Clear and remove the glass top cover",
+      "start": 5.4,
+      "end": 52.733,
+      "instruction": "Clear all loose objects from the top of the 3D printer and lift the glass cover away.",
+      "tools": [
+        "3D printer",
+        "glass top cover",
+        "tripod"
+      ],
+      "expected_result": "The top of the 3D printer is open and clear of obstructions."
+    },
+    {
+      "id": "s02",
+      "title": "Push the printer toolhead aside",
+      "start": 52.733,
+      "end": 73.333,
+      "instruction": "Manually slide the printer toolhead to the back or side of the enclosure while the printer is powered off. This clears the central workspace for upcoming tasks.",
+      "tools": [
+        "3D printer"
+      ],
+      "expected_result": "The central area of the printer bed is unobstructed by the toolhead."
+    },
+    {
+      "id": "s03",
+      "title": "Examine the 3D-printed drill template",
+      "start": 73.333,
+      "end": 128.267,
+      "instruction": "Inspect the 3D-printed template to ensure the guide holes are clear and fit the drill bit correctly.",
+      "tools": [
+        "drill bit"
+      ],
+      "expected_result": "A 3D-printed template with unobstructed, usable guide holes."
+    },
+    {
+      "id": "s04",
+      "title": "Position template and mark hole locations",
+      "start": 128.267,
+      "end": 157.067,
+      "instruction": "Place the drill template into the printer frame and use the drill bit to mark the hole locations.",
+      "tools": [
+        "drill bit"
+      ],
+      "expected_result": "Indentations are marked on the printer frame at the correct positions."
+    },
+    {
+      "id": "s05",
+      "title": "Drill pilot holes into the frame",
+      "start": 157.067,
+      "end": 193.333,
+      "instruction": "Use the power drill to create 1/16-inch pilot holes through the template at the previously marked locations on the printer frame, then open them up to 1/8 inch.",
+      "tools": [
+        "power drill",
+        "1/16-inch drill bit",
+        "1/8-inch drill bit"
+      ],
+      "expected_result": "Clean pilot holes drilled into the designated points on the frame, enlarged to 1/8 inch."
+    },
+    {
+      "id": "s06",
+      "title": "Enlarge pilot holes to 1/8 inch",
+      "start": 193.333,
+      "end": 222.133,
+      "instruction": "Insert a 1/8-inch drill bit into your drill and enlarge the previously created 1/16-inch pilot holes.",
+      "tools": [
+        "drill",
+        "1/8-inch drill bit"
+      ],
+      "expected_result": "The pilot holes should be enlarged to 1/8-inch in diameter."
+    },
+    {
+      "id": "s07",
+      "title": "Deburr the printer part",
+      "start": 222.133,
+      "end": 302.733,
+      "instruction": "Use a manual deburring tool to remove excess burrs from the printed part holes to ensure the wiper sits correctly.",
+      "tools": [
+        "manual deburring tool"
+      ],
+      "expected_result": "The holes on the printed part are smooth and free of burrs, allowing the wiper component to seat properly."
+    },
+    {
+      "id": "s08",
+      "title": "Vacuum printer debris",
+      "start": 302.733,
+      "end": 362.6,
+      "instruction": "Vacuum the printer rails and the bottom of the printer case to remove filament debris.",
+      "tools": [
+        "portable vacuum"
+      ],
+      "expected_result": "A clean interior of the printer with no loose filament bits on the rails or at the bottom of the case."
+    },
+    {
+      "id": "s09",
+      "title": "Position backing plate and wiper",
+      "start": 362.6,
+      "end": 383.933,
+      "instruction": "Insert the backing plate and wiper assembly into the printer and prepare the center screw for installation.",
+      "tools": [
+        "tape"
+      ],
+      "expected_result": "The backing plate and wiper assembly are positioned correctly within the printer cavity."
+    },
+    {
+      "id": "s10",
+      "title": "Thread center screw loosely and align plate",
+      "start": 383.933,
+      "end": 408.4,
+      "instruction": "Thread the center screw into the backing plate just enough to hold it in place. Align the two outside holes to ensure the plate is level before tightening.",
+      "tools": [
+        "hex driver"
+      ],
+      "expected_result": "The center screw holds the plate but allows it to pivot, with the outside holes aligned to their mounting points."
+    },
+    {
+      "id": "s11",
+      "title": "Tighten the center screw",
+      "start": 408.4,
+      "end": 426.867,
+      "instruction": "Tighten the M3x6 center screw until it is snug. Ensure you do not over-tighten, as this will bend the plate and cause misalignment for the outer screws.",
+      "tools": [
+        "hex driver"
+      ],
+      "expected_result": "The center screw is secured without the metal plate appearing bent or warped."
+    },
+    {
+      "id": "s12",
+      "title": "Verify Backing Plate Installation",
+      "start": 426.867,
+      "end": 449.733,
+      "instruction": "Confirm the backing plate is correctly installed and note the specific screw sizes used for different positions.",
+      "tools": [
+        "screwdriver"
+      ],
+      "expected_result": "The backing plate is secured with the correct screws at the center and outer positions."
+    },
+    {
+      "id": "s13",
+      "title": "Test Fit Wiper in Backing Plate",
+      "start": 449.733,
+      "end": 474.933,
+      "instruction": "Insert the spare wiper into the backing plate hole to verify it is centered and moves freely.",
+      "tools": [
+        "spare wiper"
+      ],
+      "expected_result": "The wiper should fit centrally in the hole with a small amount of movement possible on all sides."
+    },
+    {
+      "id": "s14",
+      "title": "Verify wiper alignment",
+      "start": 474.933,
+      "end": 485.933,
+      "instruction": "Test the wiper fit by ensuring it can move slightly in all directions within the hole without binding.",
+      "tools": [],
+      "expected_result": "Before the outer screws are tightened, the wiper component is correctly aligned if it shifts slightly side to side to show the holes are centered. Once tightened, it must be firm with no play."
+    },
+    {
+      "id": "s15",
+      "title": "Enlarge wiper mounting holes",
+      "start": 485.933,
+      "end": 504.0,
+      "instruction": "If the wiper binds, remove it and carefully enlarge the mounting holes to improve the fit.",
+      "tools": [
+        "drill",
+        "drill bit"
+      ],
+      "expected_result": "The wiper moves freely without binding in the mounting holes."
+    },
+    {
+      "id": "s16",
+      "title": "Position and tighten the wiper plate",
+      "start": 504.0,
+      "end": 522.267,
+      "instruction": "Position the wiper plate against the top surface and push it to the side to avoid stressing the mounting screws before tightening.",
+      "tools": [
+        "screwdriver"
+      ],
+      "expected_result": "The wiper plate is correctly positioned and secured without stress on the mounting hardware."
+    },
+    {
+      "id": "s17",
+      "title": "Confirm wiper assembly replacement without recalibration",
+      "start": 522.267,
+      "end": 542.4,
+      "instruction": "Replace the wiper by removing the mounting screws and reattaching the new wiper plate. This action maintains position accuracy so that no further recalibration is needed.",
+      "tools": [
+        "screwdriver"
+      ],
+      "expected_result": "The wiper assembly is securely reattached with its original alignment, eliminating the need for system calibration."
+    },
+    {
+      "id": "s18",
+      "title": "Perform the original X-axis wipe cycle",
+      "start": 542.4,
+      "end": 560.733,
+      "instruction": "Demonstrate the side-to-side X-axis sweeping motion originally used in the printer's wipe cycle.",
+      "tools": [
+        "3D printer"
+      ],
+      "expected_result": "A side-to-side sweeping motion along the X-axis."
+    },
+    {
+      "id": "s19",
+      "title": "Perform a wiper nub scrubbing motion",
+      "start": 560.733,
+      "end": 581.8,
+      "instruction": "Manually guide the toolhead to perform a side-to-side scrubbing motion between each of the wiper nubs.",
+      "tools": [
+        "toolhead"
+      ],
+      "expected_result": null
+    },
+    {
+      "id": "s20",
+      "title": "Verify nozzle clearance with wiper nubs",
+      "start": 581.8,
+      "end": 592.467,
+      "instruction": "Visually inspect the nozzle tip's alignment relative to the wiper nubs. Ensure the nozzle clears the nubs to prevent accidental damage.",
+      "tools": [],
+      "expected_result": null
+    },
+    {
+      "id": "s21",
+      "title": "Understand the Nozzle Wiper Update",
+      "start": 592.467,
+      "end": 649.867,
+      "instruction": "Observe the improved nozzle scrubbing movement. The updated wiper routine now performs a three-stage sweep across the nozzle.",
+      "tools": [
+        "nozzle wiper"
+      ],
+      "expected_result": null
+    },
+    {
+      "id": "s22",
+      "title": "Calibrate Nozzle Position via G-Code",
+      "start": 649.867,
+      "end": 808.07,
+      "instruction": "Use the printer's touchscreen console to home the axes and send G-code commands to verify the nozzle position.",
+      "tools": [
+        "printer touchscreen"
+      ],
+      "expected_result": "The printer axes are homed and the nozzle is positioned at the correct coordinate."
+    }
+  ]
+}

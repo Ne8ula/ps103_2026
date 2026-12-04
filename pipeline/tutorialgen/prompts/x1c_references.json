@@ -1,0 +1,20 @@
+[
+  {
+    "id": "mod",
+    "kind": "community",
+    "source_type": "creator",
+    "title": "SteinWipe mounting template and backing plate",
+    "url": "https://leckiestein.com/pages/project-documentation/manual-steinwipe-hole-template-v-3-rear-backing-plate-v-2",
+    "question": "Which two printed components does the SteinWipe guide include?",
+    "excerpt": "This release contains the two printed components every SteinWipe hardware installation needs: the V3 hole locating template and the V2 rear backing plate."
+  },
+  {
+    "id": "wiper",
+    "kind": "official",
+    "source_type": "official",
+    "title": "Factory nozzle wiper replacement",
+    "url": "https://wiki.bambulab.com/en/x1/maintenance/replace-nozzle-wiper",
+    "question": "When does the factory guide say to replace the wiper?",
+    "excerpt": "Replace the Nozzle Wiper when it is deformed or cracked."
+  }
+]

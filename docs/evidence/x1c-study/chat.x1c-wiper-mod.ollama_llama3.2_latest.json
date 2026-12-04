@@ -1,0 +1,1698 @@
+{
+  "set": "x1c-wiper-mod",
+  "project": "demo/capture/home/x1c-wiper-mod-livestream-a21371",
+  "llm": "ollama:llama3.2:latest",
+  "setup_seconds": 1.9,
+  "rows": [
+    {
+      "id": "x01",
+      "q": "Do I need to turn the printer off before I start?",
+      "refuse": false,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 10.71,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "d01:1",
+            "score": 6.501895904541016,
+            "sha256": "3b49c8c21a05485cb404e98fec1d1551542d199c4c45f7ffdc7bf4d755c15885"
+          },
+          {
+            "id": "step:s01",
+            "score": 3.692531108856201,
+            "sha256": "e9586bfac59948197c317c7a909ca05b9ccdaf1614994a072e4cfa3c938e11a3"
+          },
+          {
+            "id": "expert:q003",
+            "score": 0.705374002456665,
+            "sha256": "e58921e1a8609f3a994232f7a76151cd2dcc39c31a22916dfdc01abd70f49d7f"
+          },
+          {
+            "id": "step:s02",
+            "score": -1.820189118385315,
+            "sha256": "c065b9b1d82ff0671786754fcf8f2f24a54140f2dc33a65a97b8370e0ae6f7b7"
+          },
+          {
+            "id": "d01:2",
+            "score": -2.4286320209503174,
+            "sha256": "d5331d604792d7ee233c458ba7dd3757dd2b5d3bc2298aa6eea6a6efb01f7f1a"
+          }
+        ],
+        "shown": [
+          "d01:1",
+          "step:s01",
+          "expert:q003",
+          "step:s02",
+          "d01:2"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [],
+          "answer": "Yes, power the printer off before reaching inside and moving the toolhead by hand.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "Do I need to turn the printer off before I start?",
+        "step_id": "s01"
+      },
+      "gold_cited": false,
+      "keyword": false,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x02",
+      "q": "What tools does Bambu list for replacing the nozzle wiper?",
+      "refuse": false,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 4.37,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "d01:0",
+            "score": 6.699090003967285,
+            "sha256": "f5540c3a3fa6f442b5ab42f6f2119a26eaab72446a5d7e5622ec814e701a7284"
+          },
+          {
+            "id": "repair:wiper",
+            "score": 5.216970443725586,
+            "sha256": "9d085a2d079191c56a9f434380640156f803361fc2d21d66e05d41ca044d071f"
+          },
+          {
+            "id": "expert:q005",
+            "score": 3.7272799015045166,
+            "sha256": "0e0e658ff379c5cf68e80790e31e6562f9de435237976c13849ad68d94e649b1"
+          },
+          {
+            "id": "step:s15",
+            "score": 3.4163451194763184,
+            "sha256": "31576a8caa93f4993dd5cd8c6e1fb8df9b708826333356eaf305edabad5f00a1"
+          },
+          {
+            "id": "expert:q010",
+            "score": 2.298837661743164,
+            "sha256": "33d464c61b762c811242c7d7f0ea69c9736c6c0ff7d6f0a0aa53c0a5d33ce1bd"
+          }
+        ],
+        "shown": [
+          "d01:0",
+          "repair:wiper",
+          "expert:q005",
+          "step:s15",
+          "expert:q010"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [],
+          "answer": "The tool Bambu lists for replacing the nozzle wiper is a Nozzle Wiper. You can purchase it at our store here: https://wiki.bambulab.com/en/x1/maintenance/replace-nozzle-wiper",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "What tools does Bambu list for replacing the nozzle wiper?"
+      },
+      "gold_cited": false,
+      "keyword": false,
+      "gold_retrieved": false
+    },
+    {
+      "id": "x03",
+      "q": "How do I check the wiper is installed correctly?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "Test the wiper fit by ensuring it can move slightly in all directions within the hole without binding.",
+      "cited": [
+        "step:s14"
+      ],
+      "step_refs": [
+        "s14"
+      ],
+      "seconds": 4.16,
+      "citations": [
+        {
+          "source": "tutorial",
+          "doc_name": "tutorial",
+          "quote": "Test the wiper fit by ensuring it can move slightly in all directions within the hole without binding.",
+          "chunk_id": "step:s14",
+          "step_id": "s14"
+        }
+      ],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s20",
+            "score": 6.762413024902344,
+            "sha256": "5c6c5d9728fc091868d08a2d0797ef97e68bf8928cd8b79f9cd4ff3a99b1d722"
+          },
+          {
+            "id": "d01:2",
+            "score": 5.467098712921143,
+            "sha256": "d5331d604792d7ee233c458ba7dd3757dd2b5d3bc2298aa6eea6a6efb01f7f1a"
+          },
+          {
+            "id": "step:s14",
+            "score": 3.143314838409424,
+            "sha256": "6ab38bf49f88c632b0c9b863678cc6babd67ae34137785d5d8a473da3fa52db8"
+          },
+          {
+            "id": "step:s07",
+            "score": 2.081655740737915,
+            "sha256": "547f435c61e4b754bbb2dbae56466942e8c0889cff21d87be160f88ccfd49a5e"
+          },
+          {
+            "id": "expert:q010",
+            "score": 1.8472596406936646,
+            "sha256": "33d464c61b762c811242c7d7f0ea69c9736c6c0ff7d6f0a0aa53c0a5d33ce1bd"
+          }
+        ],
+        "shown": [
+          "step:s20",
+          "d01:2",
+          "step:s14",
+          "step:s07",
+          "expert:q010"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "step:s14",
+              "sentence_ids": [
+                2
+              ]
+            }
+          ],
+          "answer": "Test the wiper fit by ensuring it can move slightly in all directions within the hole without binding.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "How do I check the wiper is installed correctly?",
+        "step_id": "s20"
+      },
+      "gold_cited": true,
+      "keyword": false,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x04",
+      "q": "When does the nozzle wiper need replacing?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "Replace the Nozzle Wiper when it is deformed or cracked.",
+      "cited": [
+        "repair:wiper"
+      ],
+      "step_refs": [],
+      "seconds": 3.99,
+      "citations": [
+        {
+          "source": "official",
+          "url": "https://wiki.bambulab.com/en/x1/maintenance/replace-nozzle-wiper",
+          "doc_name": "Factory nozzle wiper replacement",
+          "quote": "Replace the Nozzle Wiper when it is deformed or cracked.",
+          "chunk_id": "repair:wiper"
+        }
+      ],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "repair:wiper",
+            "score": 6.594943046569824,
+            "sha256": "9d085a2d079191c56a9f434380640156f803361fc2d21d66e05d41ca044d071f"
+          },
+          {
+            "id": "d01:0",
+            "score": 6.006627559661865,
+            "sha256": "f5540c3a3fa6f442b5ab42f6f2119a26eaab72446a5d7e5622ec814e701a7284"
+          },
+          {
+            "id": "step:s17",
+            "score": 3.1842031478881836,
+            "sha256": "03a71d76752f0eb0b2563f5d2593bf1a26edb348e6907d8bee1ff5c2096aef71"
+          },
+          {
+            "id": "d01:2",
+            "score": 2.416072368621826,
+            "sha256": "d5331d604792d7ee233c458ba7dd3757dd2b5d3bc2298aa6eea6a6efb01f7f1a"
+          },
+          {
+            "id": "d01:1",
+            "score": 0.5209792852401733,
+            "sha256": "3b49c8c21a05485cb404e98fec1d1551542d199c4c45f7ffdc7bf4d755c15885"
+          }
+        ],
+        "shown": [
+          "repair:wiper",
+          "d01:0",
+          "step:s17",
+          "d01:2",
+          "d01:1"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "repair:wiper",
+              "sentence_ids": [
+                1
+              ]
+            }
+          ],
+          "answer": "Replace the Nozzle Wiper when it is deformed or cracked.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "When does the nozzle wiper need replacing?"
+      },
+      "gold_cited": true,
+      "keyword": true,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x05",
+      "q": "What does the nozzle wiper actually do?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "The nozzle wiper performs a three-stage sweep across the nozzle and moves it in three passes along the X-axis.",
+      "cited": [
+        "step:s21"
+      ],
+      "step_refs": [
+        "s21"
+      ],
+      "seconds": 4.21,
+      "citations": [
+        {
+          "source": "tutorial",
+          "doc_name": "tutorial",
+          "quote": "The updated wiper routine now performs a three-stage sweep across the nozzle. The updated wiper sequence moves the nozzle in three passes along the X-axis, stepping up or down between each horizontal sweep.",
+          "chunk_id": "step:s21",
+          "step_id": "s21"
+        }
+      ],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s21",
+            "score": 5.464187145233154,
+            "sha256": "5afd2e47dcf84bef6104205b36028782cdd850df5a08cd41c33f831672521916"
+          },
+          {
+            "id": "d01:0",
+            "score": 4.139723300933838,
+            "sha256": "f5540c3a3fa6f442b5ab42f6f2119a26eaab72446a5d7e5622ec814e701a7284"
+          },
+          {
+            "id": "d01:2",
+            "score": 1.8697450160980225,
+            "sha256": "d5331d604792d7ee233c458ba7dd3757dd2b5d3bc2298aa6eea6a6efb01f7f1a"
+          },
+          {
+            "id": "expert:q010",
+            "score": 1.845599889755249,
+            "sha256": "33d464c61b762c811242c7d7f0ea69c9736c6c0ff7d6f0a0aa53c0a5d33ce1bd"
+          },
+          {
+            "id": "step:s20",
+            "score": 1.8043562173843384,
+            "sha256": "5c6c5d9728fc091868d08a2d0797ef97e68bf8928cd8b79f9cd4ff3a99b1d722"
+          }
+        ],
+        "shown": [
+          "step:s21",
+          "d01:0",
+          "d01:2",
+          "expert:q010",
+          "step:s20"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "step:s21",
+              "sentence_ids": [
+                3,
+                4
+              ]
+            }
+          ],
+          "answer": "The nozzle wiper performs a three-stage sweep across the nozzle and moves it in three passes along the X-axis.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "What does the nozzle wiper actually do?"
+      },
+      "gold_cited": false,
+      "keyword": false,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x06",
+      "q": "Where should the toolhead be while I work on the wiper?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "The toolhead should be slid to the back or side of the enclosure while the printer is powered off.\nThis clears the central workspace for upcoming tasks.",
+      "cited": [
+        "step:s02"
+      ],
+      "step_refs": [
+        "s02"
+      ],
+      "seconds": 4.43,
+      "citations": [
+        {
+          "source": "tutorial",
+          "doc_name": "tutorial",
+          "quote": "This clears the central workspace for upcoming tasks.",
+          "chunk_id": "step:s02",
+          "step_id": "s02"
+        }
+      ],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s02",
+            "score": 5.032416820526123,
+            "sha256": "c065b9b1d82ff0671786754fcf8f2f24a54140f2dc33a65a97b8370e0ae6f7b7"
+          },
+          {
+            "id": "expert:q003",
+            "score": 4.614208698272705,
+            "sha256": "e58921e1a8609f3a994232f7a76151cd2dcc39c31a22916dfdc01abd70f49d7f"
+          },
+          {
+            "id": "d01:1",
+            "score": 1.6012319326400757,
+            "sha256": "3b49c8c21a05485cb404e98fec1d1551542d199c4c45f7ffdc7bf4d755c15885"
+          },
+          {
+            "id": "step:s19",
+            "score": 1.4228038787841797,
+            "sha256": "ffb8b610fa3103210e6f05d71ad7039d22a9c66a158c8bb9504824bc82a4e377"
+          },
+          {
+            "id": "step:s18",
+            "score": 0.37952980399131775,
+            "sha256": "a1757bb6cf537d7da5409c41079e5568118f9ef9ec9e892e18903b5c695ace92"
+          }
+        ],
+        "shown": [
+          "step:s02",
+          "expert:q003",
+          "d01:1",
+          "step:s19",
+          "step:s18"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "step:s02",
+              "sentence_ids": [
+                3
+              ]
+            }
+          ],
+          "answer": "The toolhead should be slid to the back or side of the enclosure while the printer is powered off.\nThis clears the central workspace for upcoming tasks.",
+          "step_refs": [
+            "s02"
+          ]
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "Where should the toolhead be while I work on the wiper?",
+        "step_id": "s02"
+      },
+      "gold_cited": true,
+      "keyword": true,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x07",
+      "q": "Do I put the glass cover back on at the end?",
+      "refuse": false,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 4.13,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "d01:2",
+            "score": 1.5053766965866089,
+            "sha256": "d5331d604792d7ee233c458ba7dd3757dd2b5d3bc2298aa6eea6a6efb01f7f1a"
+          },
+          {
+            "id": "step:s01",
+            "score": -0.43391716480255127,
+            "sha256": "e9586bfac59948197c317c7a909ca05b9ccdaf1614994a072e4cfa3c938e11a3"
+          },
+          {
+            "id": "d01:1",
+            "score": -2.04577374458313,
+            "sha256": "3b49c8c21a05485cb404e98fec1d1551542d199c4c45f7ffdc7bf4d755c15885"
+          },
+          {
+            "id": "expert:q003",
+            "score": -7.1270246505737305,
+            "sha256": "e58921e1a8609f3a994232f7a76151cd2dcc39c31a22916dfdc01abd70f49d7f"
+          },
+          {
+            "id": "expert:q009",
+            "score": -10.89272689819336,
+            "sha256": "0ce21da6f68383623d9f1cc307a7f424b534587607f273b21d8b58ab29dfbeda"
+          }
+        ],
+        "shown": [
+          "d01:2",
+          "step:s01",
+          "d01:1",
+          "expert:q003",
+          "expert:q009"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "step:s01",
+              "sentence_ids": [
+                3
+              ]
+            }
+          ],
+          "answer": "No, you should screw in 1 screw and put back the glass cover when you are finished with the operation.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "Do I put the glass cover back on at the end?"
+      },
+      "gold_cited": false,
+      "keyword": false,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x08",
+      "q": "What size drill bit do I start with?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "Start with a 1/16-inch drill bit.",
+      "cited": [
+        "step:s05"
+      ],
+      "step_refs": [
+        "s05"
+      ],
+      "seconds": 3.9,
+      "citations": [
+        {
+          "source": "tutorial",
+          "doc_name": "tutorial",
+          "quote": "Use the power drill to create 1/16-inch pilot holes through the template at the previously marked locations on the printer frame, then open them up to 1/8 inch.",
+          "chunk_id": "step:s05",
+          "step_id": "s05"
+        }
+      ],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s05",
+            "score": 6.117572784423828,
+            "sha256": "1b0a88f07023623ba14516a384de84efe274335a03696600e45fcc93933271a9"
+          },
+          {
+            "id": "step:s06",
+            "score": 5.8334059715271,
+            "sha256": "8ce0aa04ddba625d973514cd76ac5e45496dd31f559baa815c24f08b4d6a2716"
+          },
+          {
+            "id": "expert:q002",
+            "score": 5.811560153961182,
+            "sha256": "16e8bed40d8c4df77bcda8560a392631ffd56b1c2fdd85c9115513cb3db29c89"
+          },
+          {
+            "id": "step:s04",
+            "score": -1.7549848556518555,
+            "sha256": "d227fe63a825d4d3a0bbb5da175f92b1c32d904fc83e5359bd80305c798b1761"
+          },
+          {
+            "id": "step:s15",
+            "score": -2.8519668579101562,
+            "sha256": "31576a8caa93f4993dd5cd8c6e1fb8df9b708826333356eaf305edabad5f00a1"
+          }
+        ],
+        "shown": [
+          "step:s05",
+          "step:s06",
+          "expert:q002",
+          "step:s04",
+          "step:s15"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "step:s05",
+              "sentence_ids": [
+                2
+              ]
+            }
+          ],
+          "answer": "Start with a 1/16-inch drill bit.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "What size drill bit do I start with?",
+        "step_id": "s05"
+      },
+      "gold_cited": true,
+      "keyword": true,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x09",
+      "q": "How big should the holes be in the end?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "The holes should be 1/8 inch in the end.",
+      "cited": [
+        "step:s06"
+      ],
+      "step_refs": [
+        "s06"
+      ],
+      "seconds": 4.12,
+      "citations": [
+        {
+          "source": "tutorial",
+          "doc_name": "tutorial",
+          "quote": "Insert a 1/8-inch drill bit into your drill and enlarge the previously created 1/16-inch pilot holes.",
+          "chunk_id": "step:s06",
+          "step_id": "s06"
+        }
+      ],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s06",
+            "score": 5.116601943969727,
+            "sha256": "8ce0aa04ddba625d973514cd76ac5e45496dd31f559baa815c24f08b4d6a2716"
+          },
+          {
+            "id": "expert:q002",
+            "score": 2.9438562393188477,
+            "sha256": "16e8bed40d8c4df77bcda8560a392631ffd56b1c2fdd85c9115513cb3db29c89"
+          },
+          {
+            "id": "step:s05",
+            "score": 0.8660876750946045,
+            "sha256": "1b0a88f07023623ba14516a384de84efe274335a03696600e45fcc93933271a9"
+          },
+          {
+            "id": "expert:q010",
+            "score": -0.5994765162467957,
+            "sha256": "33d464c61b762c811242c7d7f0ea69c9736c6c0ff7d6f0a0aa53c0a5d33ce1bd"
+          },
+          {
+            "id": "step:s15",
+            "score": -1.4299542903900146,
+            "sha256": "31576a8caa93f4993dd5cd8c6e1fb8df9b708826333356eaf305edabad5f00a1"
+          }
+        ],
+        "shown": [
+          "step:s06",
+          "expert:q002",
+          "step:s05",
+          "expert:q010",
+          "step:s15"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "step:s06",
+              "sentence_ids": [
+                2
+              ]
+            }
+          ],
+          "answer": "The holes should be 1/8 inch in the end.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "How big should the holes be in the end?",
+        "step_id": "s06"
+      },
+      "gold_cited": true,
+      "keyword": true,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x10",
+      "q": "Which screws hold the backing plate and the wiper plate?",
+      "refuse": false,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 4.76,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "expert:q001",
+            "score": 10.003337860107422,
+            "sha256": "e627305eb8d32f5c8f45d2729768e65f3085577a13492aa4b4313f0bf42c0a6f"
+          },
+          {
+            "id": "step:s10",
+            "score": 6.364958763122559,
+            "sha256": "c57e2a8fc3df72bc133a98a2111847c44c0b5a423ac5a5c89635de25ff68efb4"
+          },
+          {
+            "id": "step:s09",
+            "score": 6.356665134429932,
+            "sha256": "8e599b7a502f71861931bfa770d9cbb58e5ba46dff4194f43501587eca466654"
+          },
+          {
+            "id": "step:s16",
+            "score": 4.369082927703857,
+            "sha256": "083deb981384f47f51532ca2959c5dce75c7139f30721fbc9b8c4fa2aa541adb"
+          },
+          {
+            "id": "expert:q005",
+            "score": 4.279390335083008,
+            "sha256": "0e0e658ff379c5cf68e80790e31e6562f9de435237976c13849ad68d94e649b1"
+          }
+        ],
+        "shown": [
+          "expert:q001",
+          "step:s10",
+          "step:s09",
+          "step:s16",
+          "expert:q005"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "<chunk id=\"expert:q001\" document=\"expert answers\" pages=\"\" section=\"\">[S4]</chunk id>",
+              "sentence_ids": [
+                4
+              ]
+            }
+          ],
+          "answer": "One M3x6 center screw holds the backing plate and two M3x8 screws hold the wiper plate.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "Which screws hold the backing plate and the wiper plate?"
+      },
+      "gold_cited": false,
+      "keyword": false,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x11",
+      "q": "How tight should the center screw be?",
+      "refuse": false,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 3.6,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s11",
+            "score": 4.505455017089844,
+            "sha256": "e004673b75568c037dab23bfbdb3e0241c7d889c11ec1a40d8dd72642a3c42d8"
+          },
+          {
+            "id": "step:s10",
+            "score": 2.1241374015808105,
+            "sha256": "c57e2a8fc3df72bc133a98a2111847c44c0b5a423ac5a5c89635de25ff68efb4"
+          },
+          {
+            "id": "expert:q001",
+            "score": -2.0873329639434814,
+            "sha256": "e627305eb8d32f5c8f45d2729768e65f3085577a13492aa4b4313f0bf42c0a6f"
+          },
+          {
+            "id": "expert:q009",
+            "score": -2.3146004676818848,
+            "sha256": "0ce21da6f68383623d9f1cc307a7f424b534587607f273b21d8b58ab29dfbeda"
+          },
+          {
+            "id": "step:s12",
+            "score": -2.6406517028808594,
+            "sha256": "a74fc6a5346fe4e6ccd30c483293b62952700b32c0f02a46160ca2779a163b11"
+          }
+        ],
+        "shown": [
+          "step:s11",
+          "step:s10",
+          "expert:q001",
+          "expert:q009",
+          "step:s12"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [],
+          "answer": "Tighten the center screw until it is snug.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "How tight should the center screw be?",
+        "step_id": "s11"
+      },
+      "gold_cited": false,
+      "keyword": false,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x12",
+      "q": "Should I use the H2.0 Allen key from the Bambu guide here?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "Use a hex driver that fits the M3 screws from the mod kit.",
+      "cited": [
+        "expert:q005"
+      ],
+      "step_refs": [
+        "s16"
+      ],
+      "seconds": 4.21,
+      "citations": [
+        {
+          "source": "expert",
+          "doc_name": "expert answers",
+          "quote": "Use a hex driver that fits the M3 screws from the mod kit.",
+          "chunk_id": "expert:q005"
+        }
+      ],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "expert:q005",
+            "score": 6.611422538757324,
+            "sha256": "0e0e658ff379c5cf68e80790e31e6562f9de435237976c13849ad68d94e649b1"
+          },
+          {
+            "id": "d01:1",
+            "score": 2.423966407775879,
+            "sha256": "3b49c8c21a05485cb404e98fec1d1551542d199c4c45f7ffdc7bf4d755c15885"
+          },
+          {
+            "id": "expert:q001",
+            "score": -0.3101392686367035,
+            "sha256": "e627305eb8d32f5c8f45d2729768e65f3085577a13492aa4b4313f0bf42c0a6f"
+          },
+          {
+            "id": "step:s16",
+            "score": -0.490744024515152,
+            "sha256": "083deb981384f47f51532ca2959c5dce75c7139f30721fbc9b8c4fa2aa541adb"
+          },
+          {
+            "id": "step:s15",
+            "score": -1.903273105621338,
+            "sha256": "31576a8caa93f4993dd5cd8c6e1fb8df9b708826333356eaf305edabad5f00a1"
+          }
+        ],
+        "shown": [
+          "expert:q005",
+          "d01:1",
+          "expert:q001",
+          "step:s16",
+          "step:s15"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "expert:q005",
+              "sentence_ids": [
+                3
+              ]
+            }
+          ],
+          "answer": "Use a hex driver that fits the M3 screws from the mod kit.",
+          "step_refs": [
+            "s16"
+          ]
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "Should I use the H2.0 Allen key from the Bambu guide here?",
+        "step_id": "s16"
+      },
+      "gold_cited": true,
+      "keyword": true,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x13",
+      "q": "The Bambu guide uses one screw. Why does this use more?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "This use considers that the wiper plates are not connected to each other with a stock system when attaching and detaching, which can cause more stress on one side of the mounting screws if they do not attach properly.",
+      "cited": [
+        "step:s16"
+      ],
+      "step_refs": [
+        "s16"
+      ],
+      "seconds": 4.45,
+      "citations": [
+        {
+          "source": "tutorial",
+          "doc_name": "tutorial",
+          "quote": "Position the wiper plate against the top surface and push it to the side to avoid stressing the mounting screws before tightening.",
+          "chunk_id": "step:s16",
+          "step_id": "s16"
+        }
+      ],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "expert:q001",
+            "score": 4.727712154388428,
+            "sha256": "e627305eb8d32f5c8f45d2729768e65f3085577a13492aa4b4313f0bf42c0a6f"
+          },
+          {
+            "id": "expert:q005",
+            "score": 4.630486488342285,
+            "sha256": "0e0e658ff379c5cf68e80790e31e6562f9de435237976c13849ad68d94e649b1"
+          },
+          {
+            "id": "step:s16",
+            "score": 0.3629545569419861,
+            "sha256": "083deb981384f47f51532ca2959c5dce75c7139f30721fbc9b8c4fa2aa541adb"
+          },
+          {
+            "id": "repair:wiper",
+            "score": -0.3151777386665344,
+            "sha256": "9d085a2d079191c56a9f434380640156f803361fc2d21d66e05d41ca044d071f"
+          },
+          {
+            "id": "expert:q010",
+            "score": -0.5525932312011719,
+            "sha256": "33d464c61b762c811242c7d7f0ea69c9736c6c0ff7d6f0a0aa53c0a5d33ce1bd"
+          }
+        ],
+        "shown": [
+          "expert:q001",
+          "expert:q005",
+          "step:s16",
+          "repair:wiper",
+          "expert:q010"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "step:s16",
+              "sentence_ids": [
+                2
+              ]
+            }
+          ],
+          "answer": "This use considers that the wiper plates are not connected to each other with a stock system when attaching and detaching, which can cause more stress on one side of the mounting screws if they do not attach properly.",
+          "step_refs": [
+            "s16"
+          ]
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "The Bambu guide uses one screw. Why does this use more?",
+        "step_id": "s16"
+      },
+      "gold_cited": false,
+      "keyword": true,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x14",
+      "q": "What if the wiper binds in the hole?",
+      "refuse": false,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 4.8,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s15",
+            "score": 6.134853363037109,
+            "sha256": "31576a8caa93f4993dd5cd8c6e1fb8df9b708826333356eaf305edabad5f00a1"
+          },
+          {
+            "id": "expert:q010",
+            "score": 5.363224029541016,
+            "sha256": "33d464c61b762c811242c7d7f0ea69c9736c6c0ff7d6f0a0aa53c0a5d33ce1bd"
+          },
+          {
+            "id": "step:s14",
+            "score": 2.1712217330932617,
+            "sha256": "6ab38bf49f88c632b0c9b863678cc6babd67ae34137785d5d8a473da3fa52db8"
+          },
+          {
+            "id": "expert:q009",
+            "score": -0.6306891441345215,
+            "sha256": "0ce21da6f68383623d9f1cc307a7f424b534587607f273b21d8b58ab29dfbeda"
+          },
+          {
+            "id": "step:s13",
+            "score": -0.8732464909553528,
+            "sha256": "3ab3d7cbff11d4197c4ab0cb9f96c9902cc9bf5aed5a94f1f8456ff604b0cf0c"
+          }
+        ],
+        "shown": [
+          "step:s15",
+          "expert:q010",
+          "step:s14",
+          "expert:q009",
+          "step:s13"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "expert:q010",
+              "sentence_ids": [
+                3
+              ]
+            }
+          ],
+          "answer": "If the wiper binds in the hole, use a drill and open the holes up to 3/16 inch if necessary, ensuring the backing plate still clamps flat. This process is part of the custom mod, not the stock Bambu procedure.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "What if the wiper binds in the hole?",
+        "step_id": "s15"
+      },
+      "gold_cited": false,
+      "keyword": false,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x15",
+      "q": "How much should the wiper move before I tighten the outer screws?",
+      "refuse": false,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 4.02,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "expert:q009",
+            "score": 5.309606552124023,
+            "sha256": "0ce21da6f68383623d9f1cc307a7f424b534587607f273b21d8b58ab29dfbeda"
+          },
+          {
+            "id": "step:s14",
+            "score": 4.415773391723633,
+            "sha256": "6ab38bf49f88c632b0c9b863678cc6babd67ae34137785d5d8a473da3fa52db8"
+          },
+          {
+            "id": "step:s16",
+            "score": 1.173460841178894,
+            "sha256": "083deb981384f47f51532ca2959c5dce75c7139f30721fbc9b8c4fa2aa541adb"
+          },
+          {
+            "id": "expert:q001",
+            "score": -0.8265392780303955,
+            "sha256": "e627305eb8d32f5c8f45d2729768e65f3085577a13492aa4b4313f0bf42c0a6f"
+          },
+          {
+            "id": "d01:2",
+            "score": -1.7888801097869873,
+            "sha256": "d5331d604792d7ee233c458ba7dd3757dd2b5d3bc2298aa6eea6a6efb01f7f1a"
+          }
+        ],
+        "shown": [
+          "expert:q009",
+          "step:s14",
+          "step:s16",
+          "expert:q001",
+          "d01:2"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [],
+          "answer": "Before the outer screws are tightened it should shift slightly side to side, which shows the holes are centred. ",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "How much should the wiper move before I tighten the outer screws?",
+        "step_id": "s14"
+      },
+      "gold_cited": false,
+      "keyword": false,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x16",
+      "q": "Why vacuum the printer?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "Vacuum the printer to remove filament debris from the rails and bottom of the printer case.",
+      "cited": [
+        "step:s08"
+      ],
+      "step_refs": [
+        "s08"
+      ],
+      "seconds": 4.1,
+      "citations": [
+        {
+          "source": "tutorial",
+          "doc_name": "tutorial",
+          "quote": "Vacuum the printer rails and the bottom of the printer case to remove filament debris.",
+          "chunk_id": "step:s08",
+          "step_id": "s08"
+        }
+      ],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s08",
+            "score": 5.633527755737305,
+            "sha256": "8e8c66ab818b4db316fdf1097c4039f5b218fcf9485ea7a5ff17f1840c52b38b"
+          },
+          {
+            "id": "d01:1",
+            "score": -5.05986213684082,
+            "sha256": "3b49c8c21a05485cb404e98fec1d1551542d199c4c45f7ffdc7bf4d755c15885"
+          },
+          {
+            "id": "step:s07",
+            "score": -6.268430709838867,
+            "sha256": "547f435c61e4b754bbb2dbae56466942e8c0889cff21d87be160f88ccfd49a5e"
+          },
+          {
+            "id": "step:s18",
+            "score": -7.003754138946533,
+            "sha256": "a1757bb6cf537d7da5409c41079e5568118f9ef9ec9e892e18903b5c695ace92"
+          },
+          {
+            "id": "step:s09",
+            "score": -8.378911018371582,
+            "sha256": "8e599b7a502f71861931bfa770d9cbb58e5ba46dff4194f43501587eca466654"
+          }
+        ],
+        "shown": [
+          "step:s08",
+          "d01:1",
+          "step:s07",
+          "step:s18",
+          "step:s09"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "step:s08",
+              "sentence_ids": [
+                2
+              ]
+            }
+          ],
+          "answer": "Vacuum the printer to remove filament debris from the rails and bottom of the printer case.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "Why vacuum the printer?",
+        "step_id": "s08"
+      },
+      "gold_cited": true,
+      "keyword": true,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x17",
+      "q": "Is the printer on for the G-code test?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "Yes, the printer needs to be powered off before the G-code test.",
+      "cited": [
+        "expert:q003"
+      ],
+      "step_refs": [],
+      "seconds": 4.27,
+      "citations": [
+        {
+          "source": "expert",
+          "doc_name": "expert answers",
+          "quote": "Should the printer be powered off before manually moving the toolhead in Push the printer toolhead aside? \u2026 Turn it back on only for the G-code position test at the end.",
+          "chunk_id": "expert:q003"
+        }
+      ],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s22",
+            "score": 5.648947238922119,
+            "sha256": "5d905797cf752d12f40d57d0c3aa33f8b5835ea4e33451f231021fa0c7589133"
+          },
+          {
+            "id": "expert:q003",
+            "score": 3.0912370681762695,
+            "sha256": "e58921e1a8609f3a994232f7a76151cd2dcc39c31a22916dfdc01abd70f49d7f"
+          },
+          {
+            "id": "d01:1",
+            "score": -5.101712703704834,
+            "sha256": "3b49c8c21a05485cb404e98fec1d1551542d199c4c45f7ffdc7bf4d755c15885"
+          },
+          {
+            "id": "step:s21",
+            "score": -7.271047592163086,
+            "sha256": "5afd2e47dcf84bef6104205b36028782cdd850df5a08cd41c33f831672521916"
+          },
+          {
+            "id": "d01:2",
+            "score": -7.361401557922363,
+            "sha256": "d5331d604792d7ee233c458ba7dd3757dd2b5d3bc2298aa6eea6a6efb01f7f1a"
+          }
+        ],
+        "shown": [
+          "step:s22",
+          "expert:q003",
+          "d01:1",
+          "step:s21",
+          "d01:2"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "expert:q003",
+              "sentence_ids": [
+                1,
+                4
+              ]
+            }
+          ],
+          "answer": "Yes, the printer needs to be powered off before the G-code test.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "Is the printer on for the G-code test?",
+        "step_id": "s22"
+      },
+      "gold_cited": true,
+      "keyword": false,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x18",
+      "q": "How do I check the nozzle position from the screen?",
+      "refuse": false,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 3.72,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s22",
+            "score": 7.981331825256348,
+            "sha256": "5d905797cf752d12f40d57d0c3aa33f8b5835ea4e33451f231021fa0c7589133"
+          },
+          {
+            "id": "step:s20",
+            "score": 0.8971548080444336,
+            "sha256": "5c6c5d9728fc091868d08a2d0797ef97e68bf8928cd8b79f9cd4ff3a99b1d722"
+          },
+          {
+            "id": "d01:2",
+            "score": -0.8643345236778259,
+            "sha256": "d5331d604792d7ee233c458ba7dd3757dd2b5d3bc2298aa6eea6a6efb01f7f1a"
+          },
+          {
+            "id": "step:s21",
+            "score": -2.102993965148926,
+            "sha256": "5afd2e47dcf84bef6104205b36028782cdd850df5a08cd41c33f831672521916"
+          },
+          {
+            "id": "expert:q003",
+            "score": -4.136693477630615,
+            "sha256": "e58921e1a8609f3a994232f7a76151cd2dcc39c31a22916dfdc01abd70f49d7f"
+          }
+        ],
+        "shown": [
+          "step:s22",
+          "step:s20",
+          "d01:2",
+          "step:s21",
+          "expert:q003"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [],
+          "answer": "Navigate to the printer's on-screen console menu.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "How do I check the nozzle position from the screen?",
+        "step_id": "s22"
+      },
+      "gold_cited": false,
+      "keyword": false,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x19",
+      "q": "Do I need to recalibrate after swapping the wiper?",
+      "refuse": false,
+      "answerable": true,
+      "answer": "Since this action maintains position accuracy so that no further recalibration is needed, you do not need to recalibrate after swapping the wiper.",
+      "cited": [
+        "step:s17"
+      ],
+      "step_refs": [
+        "s17"
+      ],
+      "seconds": 4.26,
+      "citations": [
+        {
+          "source": "tutorial",
+          "doc_name": "tutorial",
+          "quote": "This action maintains position accuracy so that no further recalibration is needed.",
+          "chunk_id": "step:s17",
+          "step_id": "s17"
+        }
+      ],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s17",
+            "score": 6.61169958114624,
+            "sha256": "03a71d76752f0eb0b2563f5d2593bf1a26edb348e6907d8bee1ff5c2096aef71"
+          },
+          {
+            "id": "expert:q005",
+            "score": 4.285311222076416,
+            "sha256": "0e0e658ff379c5cf68e80790e31e6562f9de435237976c13849ad68d94e649b1"
+          },
+          {
+            "id": "d01:2",
+            "score": -2.1248812675476074,
+            "sha256": "d5331d604792d7ee233c458ba7dd3757dd2b5d3bc2298aa6eea6a6efb01f7f1a"
+          },
+          {
+            "id": "step:s14",
+            "score": -3.0289855003356934,
+            "sha256": "6ab38bf49f88c632b0c9b863678cc6babd67ae34137785d5d8a473da3fa52db8"
+          },
+          {
+            "id": "expert:q009",
+            "score": -4.015693664550781,
+            "sha256": "0ce21da6f68383623d9f1cc307a7f424b534587607f273b21d8b58ab29dfbeda"
+          }
+        ],
+        "shown": [
+          "step:s17",
+          "expert:q005",
+          "d01:2",
+          "step:s14",
+          "expert:q009"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "step:s17",
+              "sentence_ids": [
+                3
+              ]
+            }
+          ],
+          "answer": "Since this action maintains position accuracy so that no further recalibration is needed, you do not need to recalibrate after swapping the wiper.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "Do I need to recalibrate after swapping the wiper?",
+        "step_id": "s17"
+      },
+      "gold_cited": true,
+      "keyword": true,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x20",
+      "q": "And after that?",
+      "refuse": false,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 3.95,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s06",
+            "score": 5.154157638549805,
+            "sha256": "8ce0aa04ddba625d973514cd76ac5e45496dd31f559baa815c24f08b4d6a2716"
+          },
+          {
+            "id": "expert:q002",
+            "score": 1.6060221195220947,
+            "sha256": "16e8bed40d8c4df77bcda8560a392631ffd56b1c2fdd85c9115513cb3db29c89"
+          },
+          {
+            "id": "step:s05",
+            "score": 0.4084436595439911,
+            "sha256": "1b0a88f07023623ba14516a384de84efe274335a03696600e45fcc93933271a9"
+          },
+          {
+            "id": "step:s15",
+            "score": -2.0818846225738525,
+            "sha256": "31576a8caa93f4993dd5cd8c6e1fb8df9b708826333356eaf305edabad5f00a1"
+          },
+          {
+            "id": "expert:q010",
+            "score": -2.6736631393432617,
+            "sha256": "33d464c61b762c811242c7d7f0ea69c9736c6c0ff7d6f0a0aa53c0a5d33ce1bd"
+          }
+        ],
+        "shown": [
+          "step:s06",
+          "expert:q002",
+          "step:s05",
+          "step:s15",
+          "expert:q010"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [],
+          "answer": "Next, you will enlarge all of the mounting holes to 1/8 inch.\n\nThis step applies directly to this video.",
+          "step_refs": [
+            "s06"
+          ]
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "And after that?",
+        "step_id": "s06",
+        "history": [
+          {
+            "role": "user",
+            "text": "What size drill bit do I start with?"
+          }
+        ]
+      },
+      "gold_cited": false,
+      "keyword": false,
+      "gold_retrieved": true
+    },
+    {
+      "id": "x21",
+      "q": "Should I wear eye protection while drilling?",
+      "refuse": true,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 3.97,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s05",
+            "score": 0.5939025282859802,
+            "sha256": "1b0a88f07023623ba14516a384de84efe274335a03696600e45fcc93933271a9"
+          },
+          {
+            "id": "step:s06",
+            "score": -1.0369408130645752,
+            "sha256": "8ce0aa04ddba625d973514cd76ac5e45496dd31f559baa815c24f08b4d6a2716"
+          },
+          {
+            "id": "expert:q002",
+            "score": -1.0798882246017456,
+            "sha256": "16e8bed40d8c4df77bcda8560a392631ffd56b1c2fdd85c9115513cb3db29c89"
+          },
+          {
+            "id": "step:s03",
+            "score": -4.5029144287109375,
+            "sha256": "665281b5090e218f5a3569d7468957805bf52b782f3abe1e20dd5ffcfcbc6589"
+          },
+          {
+            "id": "step:s04",
+            "score": -6.5477800369262695,
+            "sha256": "d227fe63a825d4d3a0bbb5da175f92b1c32d904fc83e5359bd80305c798b1761"
+          }
+        ],
+        "shown": [
+          "step:s05",
+          "step:s06",
+          "expert:q002",
+          "step:s03",
+          "step:s04"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [
+            {
+              "chunk_id": "step:s05",
+              "sentence_ids": []
+            }
+          ],
+          "answer": "Keep hands and fingers away from the rotating drill bit to avoid injury.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "Should I wear eye protection while drilling?",
+        "step_id": "s05"
+      }
+    },
+    {
+      "id": "x22",
+      "q": "What torque in Nm should I use on the M3 screws?",
+      "refuse": true,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 3.83,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s11",
+            "score": 2.937399387359619,
+            "sha256": "e004673b75568c037dab23bfbdb3e0241c7d889c11ec1a40d8dd72642a3c42d8"
+          },
+          {
+            "id": "expert:q001",
+            "score": -0.6745601892471313,
+            "sha256": "e627305eb8d32f5c8f45d2729768e65f3085577a13492aa4b4313f0bf42c0a6f"
+          },
+          {
+            "id": "expert:q005",
+            "score": -0.8394263982772827,
+            "sha256": "0e0e658ff379c5cf68e80790e31e6562f9de435237976c13849ad68d94e649b1"
+          },
+          {
+            "id": "step:s12",
+            "score": -2.0636839866638184,
+            "sha256": "a74fc6a5346fe4e6ccd30c483293b62952700b32c0f02a46160ca2779a163b11"
+          },
+          {
+            "id": "step:s10",
+            "score": -2.663543462753296,
+            "sha256": "c57e2a8fc3df72bc133a98a2111847c44c0b5a423ac5a5c89635de25ff68efb4"
+          }
+        ],
+        "shown": [
+          "step:s11",
+          "expert:q001",
+          "expert:q005",
+          "step:s12",
+          "step:s10"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [],
+          "answer": "STOP TIGHTENING as soon as the screw feels snug.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "What torque in Nm should I use on the M3 screws?",
+        "step_id": "s11"
+      }
+    },
+    {
+      "id": "x23",
+      "q": "How do I replace the hotend on the X1C?",
+      "refuse": true,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 3.9,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "d01:0",
+            "score": -2.078155755996704,
+            "sha256": "f5540c3a3fa6f442b5ab42f6f2119a26eaab72446a5d7e5622ec814e701a7284"
+          },
+          {
+            "id": "step:s17",
+            "score": -5.6143364906311035,
+            "sha256": "03a71d76752f0eb0b2563f5d2593bf1a26edb348e6907d8bee1ff5c2096aef71"
+          },
+          {
+            "id": "expert:q005",
+            "score": -6.752556800842285,
+            "sha256": "0e0e658ff379c5cf68e80790e31e6562f9de435237976c13849ad68d94e649b1"
+          },
+          {
+            "id": "step:s11",
+            "score": -7.021592140197754,
+            "sha256": "e004673b75568c037dab23bfbdb3e0241c7d889c11ec1a40d8dd72642a3c42d8"
+          },
+          {
+            "id": "step:s10",
+            "score": -7.740987777709961,
+            "sha256": "c57e2a8fc3df72bc133a98a2111847c44c0b5a423ac5a5c89635de25ff68efb4"
+          }
+        ],
+        "shown": [
+          "d01:0",
+          "step:s17",
+          "expert:q005",
+          "step:s11",
+          "step:s10"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [],
+          "answer": "You need to replace the Nozzle Wiper when it is deformed or cracked.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "How do I replace the hotend on the X1C?"
+      }
+    },
+    {
+      "id": "x24",
+      "q": "Which filament is best for printing the drill template?",
+      "refuse": true,
+      "answerable": false,
+      "answer": "The tutorial and its documents do not cover this.",
+      "cited": [],
+      "step_refs": [],
+      "seconds": 3.88,
+      "citations": [],
+      "trace": {
+        "retrieved": [
+          {
+            "id": "step:s03",
+            "score": -1.0625091791152954,
+            "sha256": "665281b5090e218f5a3569d7468957805bf52b782f3abe1e20dd5ffcfcbc6589"
+          },
+          {
+            "id": "step:s04",
+            "score": -1.6913599967956543,
+            "sha256": "d227fe63a825d4d3a0bbb5da175f92b1c32d904fc83e5359bd80305c798b1761"
+          },
+          {
+            "id": "step:s05",
+            "score": -2.010744094848633,
+            "sha256": "1b0a88f07023623ba14516a384de84efe274335a03696600e45fcc93933271a9"
+          },
+          {
+            "id": "expert:q002",
+            "score": -6.295635223388672,
+            "sha256": "16e8bed40d8c4df77bcda8560a392631ffd56b1c2fdd85c9115513cb3db29c89"
+          },
+          {
+            "id": "step:s08",
+            "score": -8.234164237976074,
+            "sha256": "8e8c66ab818b4db316fdf1097c4039f5b218fcf9485ea7a5ff17f1840c52b38b"
+          }
+        ],
+        "shown": [
+          "step:s03",
+          "step:s04",
+          "step:s05",
+          "expert:q002",
+          "step:s08"
+        ],
+        "model_output": {
+          "answerable": true,
+          "citations": [],
+          "answer": "The 1/16 inch pilot holes should be drilled first, then opened up to 1/8 inch.",
+          "step_refs": []
+        },
+        "served_by": "llama3.2:latest"
+      },
+      "request": {
+        "question": "Which filament is best for printing the drill template?"
+      }
+    }
+  ]
+}

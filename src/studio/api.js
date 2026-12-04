@@ -46,6 +46,17 @@ export async function importProject(id) {
     const frame = steps.steps[i].keyframe_paths?.[0];
     if (frame) s.thumbnail = root + path + '/files/' + frame;
   });
-  const tutorial=await optional('tutorial','render');
+  const [tutorial,research]=await Promise.all([
+    optional('tutorial','render'),
+    project.stages.draft?.status==='done'?get('files/draft/repair-sources.json').catch(error=>{
+      if(error.status===404)return null;
+      throw error;
+    }):null,
+  ]);
+  if(research?.sources?.length||research?.checks?.length){
+    draft.research=research;
+    draft.steps.forEach(s=>{s.sourceIds=research.by_step?.[s.sourceId]||[];});
+    if(tutorial?.learner_guide)tutorial.learner_guide.research=research;
+  }
   return applyLearnerPlan(draft,tutorial?.learner_guide,name=>root+path+'/files/render/visuals/'+encodeURIComponent(name));
 }

@@ -236,6 +236,7 @@ def test_draft_guard_removes_invented_numbers(monkeypatch):
 
 
 def test_guard_helpers():
+    assert redact("Start with a 1/16-inch bit.", ["16"]) == "Start with a [?]-inch bit."
     assert ungrounded(["Wait 20 seconds", "use two cups"], "rub for twenty seconds") == []
     assert ungrounded(["Heat to 180 °C for 5 min"], "heat it up for five minutes") == ["180 °C"]
     assert redact("Heat to 180 °C now", ["180 °C"]) == "Heat to [?] now"

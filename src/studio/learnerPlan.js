@@ -1,9 +1,19 @@
 // Preserve the generated action clips as timed moments inside each learner task.
 export function applyLearnerPlan(course,plan,visualUrl) {
   if(!plan?.tasks?.length||course.learnerOutline)return course;
-  const assignments=new Map(plan.tasks.flatMap(t=>t.members.map(id=>[id,t])));
+  const assignments=new Map(plan.tasks.flatMap(t=>(t.members||[]).map(id=>[id,t])));
   const groups=[];
-  for(const s of course.steps){
+  if(plan.tasks.every(t=>Number.isFinite(t.start)&&Number.isFinite(t.end))){
+    for(const task of plan.tasks){
+      const members=course.steps.filter(s=>s.end>task.start&&s.start<task.end).map(s=>{
+        const start=Math.max(task.start,s.start),end=Math.min(task.end,s.end);
+        const clip=items=>(items||[]).filter(r=>r.end>start&&r.start<end)
+          .map(r=>({...r,start:Math.max(start,r.start),end:Math.min(end,r.end)}));
+        return {...s,start,end,units:clip(s.units),captions:clip(s.captions)};
+      });
+      if(members.length)groups.push({task,steps:members});
+    }
+  }else for(const s of course.steps){
     const task=assignments.get(s.sourceId);
     const last=groups.at(-1);
     if(task&&last?.task===task&&s.start>=last.steps.at(-1).end-.001)last.steps.push(s);
@@ -30,13 +40,17 @@ export function applyLearnerPlan(course,plan,visualUrl) {
       });
     });
     const all=key=>[...new Set(members.flatMap(m=>m[key]||[]))];
-    return {...first,title:task.title,end:last.end,units:audible,members:members.map(m=>m.sourceId),
+    return {...first,id:Number.isFinite(task.start)?'chapter-'+first.sourceId+'-'+task.start:first.id,
+      title:task.title,start:task.start??first.start,end:task.end??last.end,units:audible,members:members.map(m=>m.sourceId),
       details:[...new Set(members.flatMap(m=>[m.instruction,...(m.details||[])].filter(Boolean)))],cautions:all('cautions'),notes:all('notes'),tools:all('tools'),materials:all('materials'),
       user_supplied:all('user_supplied'),expected_result:last.expected_result,captions:members.flatMap(m=>m.captions?.length?m.captions:[{start:m.start,end:m.end,caption:m.title}]),
       sourceIds:[...new Set(members.flatMap(m=>plan.research?.by_step?.[m.sourceId]||[]))],
+      ...(task.instruction?{instruction:task.instruction,details:[],expected_result:task.expected_result,tools:task.tools,
+        materials:task.materials,evidence:task.evidence}:{}),
       focus:task.focus,motion:task.motion?{...task.motion,url:visualUrl(task.motion.file),
         schematicUrl:task.motion.schematic?visualUrl(task.motion.schematic):null,
         cadUrl:task.motion.cad?visualUrl(task.motion.cad.file):null}:null};
   });
-  return {...course,steps,tips,research:plan.research,learnerOutline:true};
+  return {...course,steps,tips,research:plan.research,learnerOutline:true,
+    fineActions:course.steps.map(({sourceId,start,end,title})=>({id:sourceId,start,end,title}))};
 }

@@ -18,6 +18,8 @@ import argparse
 import json
 import sys
 import time
+import shutil
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -46,34 +48,41 @@ def _gold_cited(item: dict, cited: list[str], texts: dict[str, str]) -> bool:
     return False
 
 
-def run_set(path: Path, llm: str) -> dict:
+def run_set(path: Path, llm: str, root: Path | None = None, mode="quoted") -> dict:
     qset = load_yaml(path)
-    root = project_for(qset)
+    root = root or project_for(qset)
     project = Project(root)
     provider, model = llm.split(":", 1)
-    config = project.config({"llm": {"provider": provider, "model": model, "fallback_models": [], "timeout_s": 180}})
+    config = project.config({"chat":{"local_extractive":mode=="selection","quote_local_answers":mode=="quoted"},
+                             "llm": {"provider": provider, "model": model, "fallback_models": [], "timeout_s": 180}})
     t0 = time.perf_counter()
     ready = prepare(project, config)
     setup = time.perf_counter() - t0
     texts = {**{c.id: c.text for c in ready.parents.values()}, **{c.id: c.text for c in ready.retriever.index.chunks}}
     rows = []
     for item in qset["questions"]:
-        req = ChatRequest(question=item["q"], step_id=item.get("step"),
+        req = ChatRequest(question=item["q"], step_id=item.get("step"), mentions=item.get("mentions", []),
+                          playback=item.get("playback"),
                           history=[ChatTurn(role="user", text=h) for h in item.get("history") or []])
         t0 = time.perf_counter()
-        res = answer_question(project, req, config)
+        trace = {}
+        res = answer_question(project, req, config, trace=trace)
         secs = time.perf_counter() - t0
         cited = [c.chunk_id for c in res.citations]
         row = {"id": item["id"], "q": item["q"], "refuse": bool(item.get("refuse")), "answerable": res.answerable,
-               "answer": res.answer, "cited": cited, "step_refs": res.step_refs, "seconds": round(secs, 1)}
+               "answer": res.answer, "cited": cited, "step_refs": res.step_refs, "seconds": round(secs, 2),
+               "citations": [c.model_dump(exclude_none=True) for c in res.citations], "trace": trace,
+               "request": req.model_dump(exclude_defaults=True)}
         if not item.get("refuse"):
             row["gold_cited"] = _gold_cited(item, cited, texts)
+            if "retrieved" in trace:
+                row["gold_retrieved"] = _gold_cited(item, [h["id"] for h in trace["retrieved"]], texts)
             row["keyword"] = any(k.lower() in res.answer.lower() for k in item.get("answer_any", []))
         rows.append(row)
         mark = "refused" if not res.answerable else "answered"
         print(f"{qset['name']:>14} {item['id']:>4} {mark:<8} gold={row.get('gold_cited', '-')!s:<5} kw={row.get('keyword', '-')!s:<5} "
               f"{secs:5.1f}s  {res.answer[:70]}", flush=True)
-    return {"set": qset["name"], "project": str(root.relative_to(PIPELINE)), "llm": llm, "setup_seconds": round(setup, 1),
+    return {"set": qset["name"], "project": qset["project"], "llm": llm, "setup_seconds": round(setup, 1),
             "rows": rows}
 
 
@@ -113,8 +122,31 @@ def write(results: list[dict]) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--llm", default="gemini:gemini-3-flash-preview", help="provider:model")
+    ap.add_argument("--isolated-output", type=Path, help="Run with fresh caches and save JSON here, preserving recorded results")
+    ap.add_argument("--mode", choices=("free","selection","quoted"), default="quoted")
     ap.add_argument("sets", nargs="*", type=Path, help="question sets (default: all)")
     args = ap.parse_args(argv)
+    if args.isolated_output:
+        args.isolated_output.mkdir(parents=True, exist_ok=True)
+        for path in args.sets or sorted(DATASETS.glob("*.questions.yaml")):
+            qset = load_yaml(path)
+            source = PIPELINE / qset["project"]
+            with tempfile.TemporaryDirectory() as folder:
+                target = Path(folder)
+                manifest = Project(source).manifest
+                files = ["project.json", "refine/steps.json", "questions/questions.json", "inputs/answers.json",
+                         "compliance/compliance.json", "draft/repair-sources.json", *[d.path for d in manifest.documents]]
+                for name in files:
+                    src = source / name
+                    if not src.exists():
+                        src = PIPELINE / "projects" / source.name / name
+                    if src.exists():
+                        (target / name).parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copyfile(src, target / name)
+                res = run_set(path, args.llm, target, args.mode)
+                output = args.isolated_output / f"chat.{qset['name']}.{args.llm.replace(':','_')}.json"
+                output.write_text(json.dumps(res, indent=2), encoding="utf-8")
+        return 0
     runs = RESULTS / "runs"
     runs.mkdir(parents=True, exist_ok=True)
     for path in args.sets or sorted(DATASETS.glob("*.questions.yaml")):

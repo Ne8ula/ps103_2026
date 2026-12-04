@@ -6,6 +6,7 @@ import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
+from pathlib import Path
 from lxml.etree import ParserError
 from urllib.parse import quote, urlsplit
 from urllib.request import Request, urlopen
@@ -32,6 +33,42 @@ PARTS = {
 }
 STOP = set("with from this that then into using shows remove install repair clean replace check printer bambu carbon x1c the and step".split())
 NETWORK_ERRORS = (OSError, ValueError, ElementTree.ParseError, ParserError)
+
+
+def enrich(report, segments=(), context="", previous=None):
+    """Keep captured passages usable if a lookup fails. Match cached evidence to current actions anew."""
+    catalog = json.loads(Path(__file__).with_name("prompts").joinpath("x1c_references.json").read_text())
+    sources = report.setdefault("sources", [])
+    mapping = report.setdefault("by_step", {})
+    for ref in sources:
+        known = next((s for s in catalog if s["url"] == ref["url"] and s["excerpt"] == ref.get("excerpt")), {})
+        ref.update({k:known[k] for k in ("source_type","question") if k in known})
+    unavailable = {(c["topic"],c["kind"]) for c in report.get("checks",[]) if c["status"]=="unavailable"}
+    cached = [r for r in (previous or {}).get("sources",[]) if (r.get("topic"),r["kind"]) in unavailable]
+    steinwipe = re.search(r"stein[ -]?wipe", context, re.I)
+    for ref in [*cached, *catalog]:
+        if not ref.get("excerpt"):
+            continue
+        if ref in catalog:
+            matches = [s.id for s in segments if (
+                steinwipe and re.search(r"template|backing plate",s.summary,re.I) if ref["id"]=="mod"
+                else "wiper" in parts(s.summary))]
+        else:
+            matches = [s.id for s in segments if ref.get("topic") in parts(s.summary)]
+        if not matches:
+            continue
+        existing = next((r for r in sources if r["url"]==ref["url"] and r.get("excerpt")==ref["excerpt"]),None)
+        if not existing:
+            existing = dict(ref)
+            used = {r["id"] for r in sources}
+            while existing["id"] in used:
+                existing["id"] += "-saved"
+            sources.append(existing)
+        for sid in matches:
+            ids = mapping.setdefault(sid,[])
+            if existing["id"] not in ids:
+                ids.append(existing["id"])
+    return report
 
 
 def words(text):

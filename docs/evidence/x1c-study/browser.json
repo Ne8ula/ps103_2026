@@ -1,0 +1,55 @@
+[
+  {
+    "mode": "recorded",
+    "task": 2,
+    "question": "Which two printed components does the SteinWipe guide include?",
+    "excerpt": "This release contains the two printed components every SteinWipe hardware installation needs: the V3 hole locating template and the V2 rear backing plate.",
+    "url": "https://leckiestein.com/pages/project-documentation/manual-steinwipe-hole-template-v-3-rear-backing-plate-v-2",
+    "label": "Mod creator instructions"
+  },
+  {
+    "mode": "recorded",
+    "task": 6,
+    "question": "When does the factory guide say to replace the wiper?",
+    "excerpt": "Replace the Nozzle Wiper when it is deformed or cracked.",
+    "url": "https://wiki.bambulab.com/en/x1/maintenance/replace-nozzle-wiper",
+    "label": "Official · Bambu Lab"
+  },
+  {
+    "mode": "live",
+    "task": 2,
+    "question": "Which two printed components does the SteinWipe guide include?",
+    "excerpt": "This release contains the two printed components every SteinWipe hardware installation needs: the V3 hole locating template and the V2 rear backing plate.",
+    "url": "https://leckiestein.com/pages/project-documentation/manual-steinwipe-hole-template-v-3-rear-backing-plate-v-2",
+    "label": "Mod creator instructions"
+  },
+  {
+    "mode": "live",
+    "task": 6,
+    "question": "When does the factory guide say to replace the wiper?",
+    "excerpt": "Replace the Nozzle Wiper when it is deformed or cracked.",
+    "url": "https://wiki.bambulab.com/en/x1/maintenance/replace-nozzle-wiper",
+    "label": "Official · Bambu Lab"
+  },
+  {
+    "mode": "edited preview",
+    "edited": 8.4,
+    "source": 8.4,
+    "playback": {
+      "chapter": "Check the workspace opening",
+      "source_time": 8.4,
+      "recording_time": 2948.4,
+      "member_ids": [
+        "s01",
+        "s02",
+        "s03",
+        "s04"
+      ],
+      "step_id": "s01"
+    }
+  },
+  {
+    "mode": "label-corrected preview",
+    "tasks": 7
+  }
+]

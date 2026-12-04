@@ -25,6 +25,10 @@ export function Inspector({step,index,project,onChange,onTrim,onAnswer,onSeek,on
       <label><input type="checkbox" checked={!step.hideDiagram} onChange={e=>onChange({hideDiagram:!e.target.checked})}/> Include diagram in learner guide</label></details>}
     <div className="st-times"><TrimField key={'in'+step.start} label="Start time (seconds)" value={step.start} onApply={v=>onTrim('start',v)}/>
     <TrimField key={'out'+step.end} label="End time (seconds)" value={step.end} onApply={v=>onTrim('end',v)}/></div>
+    {project.fineActions?.length>0&&<details><summary>Fine actions</summary>
+      {project.fineActions.filter(a=>step.members?.includes(a.id)&&a.end>step.start&&a.start<step.end)
+        .map(a=><button key={a.id} className="st-transcript-line" onClick={()=>onSeek(Math.max(step.start,a.start))}>
+          <time>{timecode(Math.max(step.start,a.start)+(project.excerptStart||0))}</time>{a.title}</button>)}</details>}
     <details><summary data-tour="decisions"><ListChecks size={16}/>Clip decisions <b>{step.units.filter(u=>u.end>step.start&&u.start<step.end).length}</b></summary>
       <div>{step.units.map((u,i)=>u.end>step.start&&u.start<step.end&&<label className="st-unit" key={u.id}><span><strong>{timecode(Math.max(u.start,step.start))} – {timecode(Math.min(u.end,step.end))}</strong><small>{u.text||u.reason}</small></span>
       <select aria-label={'Clip decision '+(i+1)} value={u.action} onChange={e=>onChange({units:step.units.map((item,j)=>j===i?{...item,action:e.target.value,speed:e.target.value==='speed'?Math.max(2,item.speed||2):1}:item)})}><option value="keep">Keep</option><option value="cut">Cut</option><option value="speed">Speed up</option></select></label>)}{!step.units.length&&<p>Original footage.</p>}</div></details>

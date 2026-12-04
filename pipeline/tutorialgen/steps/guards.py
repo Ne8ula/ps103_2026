@@ -52,4 +52,5 @@ def ungrounded(texts: list[str], evidence: str) -> list[str]:
 def redact(text: str, tokens: list[str]) -> str:
     for tok in sorted(tokens, key=len, reverse=True):
         text = re.sub(rf"(?<![\w.]){re.escape(tok)}(?![\w])", "[?]", text)
-    return text
+    # A partially supported dimension cannot serve as a usable drill-bit size.
+    return re.sub(r"(?:\d+|\[\?\])\s*/\s*\[\?\]|\[\?\]\s*/\s*\d+", "[?]", text)
