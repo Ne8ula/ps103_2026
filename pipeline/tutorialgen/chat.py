@@ -24,7 +24,9 @@ Answering: one LLM call (``learner_chat``) over the top chunks with numbered sen
 from __future__ import annotations
 
 import json
+import hashlib
 import logging
+import os
 import threading
 import time
 from dataclasses import dataclass
@@ -35,7 +37,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .answers import QUESTIONS, load_answers
 from .config import Config
-from .llm import CachedLLM, LLMRequest, make_provider
+from .llm import CachedLLM, LLMRequest, LLMSettings, _resolve, make_provider
+from .llm.base import LLMError
 from .llm.fake import fake_handler
 from .project import Project
 from .prompts import load_prompt
@@ -68,11 +71,42 @@ class ChatTurn(BaseModel):
     role: Literal["user", "assistant"]
     text: str = Field(max_length=4000)
 
+class VideoAnchor(BaseModel):
+    step_id: str | None = None
+    source_time: float = Field(ge=0, allow_inf_nan=False)
+    chapter: str = Field(max_length=300)
+
+
+class ReviewedAnswer(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+    question: str = Field(min_length=1, max_length=500)
+    answer: str = Field(min_length=1, max_length=2000)
+
+
+class ChatGuidance(BaseModel):
+    entries: list[ReviewedAnswer] = Field(max_length=24)
+
+
+def save_guidance(project: Project, guidance: ChatGuidance) -> str:
+    version = hashlib.sha256(guidance.model_dump_json().encode()).hexdigest()
+    project.write(f"chat/guidance/{version}.json", guidance)
+    return version
+
+
+def load_guidance(project: Project, version: str) -> ChatGuidance:
+    path = f"chat/guidance/{version}.json"
+    if not project.exists(path):
+        raise LookupError("This course's reviewed chat guidance is unavailable.")
+    return project.read(path, ChatGuidance)
+
 
 class ChatRequest(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     step_id: str | None = Field(default=None, description="the step the learner is on, e.g. s02")
     history: list[ChatTurn] = Field(default=[], max_length=40, description="earlier turns, oldest first")
+    playback: VideoAnchor | None = None
+    mentions: list[VideoAnchor] = Field(default_factory=list, max_length=12)
+    guidance_version: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
 
 
 class ChatCitation(BaseModel):
@@ -82,6 +116,7 @@ class ChatCitation(BaseModel):
     quote: str = Field(description="the cited sentences, verbatim")
     chunk_id: str
     step_id: str | None = Field(default=None, description="tutorial citations: the step quoted")
+    source_time: float | None = Field(default=None, description="Start of the cited timed action, in original recording seconds")
 
 
 class ChatResponse(BaseModel):
@@ -122,6 +157,13 @@ class ChatSettings(BaseModel):
     refuse_below: float = -3.0      # best re-ranker score under which nothing is retrieved worth answering from
     history_turns: int = 6          # earlier turns shown to the LLM
     child_words: int = 80
+
+
+def provider_status(config):
+    settings = config.section("llm", LLMSettings)
+    name = _resolve(settings)
+    key = {"gemini":"GEMINI_API_KEY", "openai":"OPENAI_API_KEY", "chat":settings.api_key_env}.get(name)
+    return {"provider":name,"generation_available":settings.replay or not key or bool(os.environ.get(key))}
 
 
 # ---- corpus and retriever (cached per project) -------------------------------------------------
@@ -209,13 +251,14 @@ def _children(index: Index, project: Project, embedder, words: int) -> _Corpus:
     return _Corpus(kids, np.asarray(vectors, np.float32))
 
 
-def prepare(project: Project, config: Config) -> _Ready:
+def prepare(project: Project, config: Config, version: str | None = None) -> _Ready:
     """The project's chat corpus and retriever, rebuilt when the steps, answers or documents change."""
     from .stages.compliance import ComplianceSettings   # stage module: imported late
 
     docs = project.manifest.documents
     key = (tuple((d.id, d.sha) for d in docs), _mtime(project, STEPS[0]), _mtime(project, STEPS[1]),
            _mtime(project, "inputs/answers.json"), _mtime(project, QUESTIONS), _mtime(project, "compliance/compliance.json"))
+    key += (version,)
     cached = _ready.get(str(project.root))
     if cached is not None and cached.key == key:
         return cached
@@ -226,6 +269,10 @@ def prepare(project: Project, config: Config) -> _Ready:
     embedder = _model(("embed", emb.provider, emb.model), lambda: make_embedder(emb))
     steps = load_steps(project)
     extra = [step_chunk(st) for st in steps] + expert_chunks(project)
+    if version:
+        guidance = load_guidance(project, version)
+        extra += [DocChunk(id=f"expert:studio-{i}", doc_id="expert", doc_name="expert answers",
+                          text=f"{item.question} Answer: {item.answer}") for i,item in enumerate(guidance.entries)]
 
     parents: dict[str, DocChunk] = {}
     units: list[DocChunk] = []
@@ -269,6 +316,8 @@ def chat_request(req: ChatRequest, ready: _Ready, hits: list[Hit], step: Step | 
     turns = req.history[-s.history_turns:]
     history = "\n".join(f"{t.role}: {t.text}" for t in turns) or "(none)"
     on = f"{step.id} {step.title}: {step.instruction}" if step else "no particular step"
+    for kind, anchor in ([("Watching", req.playback)] if req.playback else []) + [("Mention", a) for a in req.mentions]:
+        on += f"\n{kind}: {anchor.chapter} at source time {anchor.source_time:.2f}s"
     return LLMRequest(
         task=TASK, system=prompt.system, schema=ChatOutput, prompt_version=prompt.version,
         user=prompt.render(scope=ready.scope, step=on, history=history, question=req.question,
@@ -282,7 +331,20 @@ def answer_question(project: Project, req: ChatRequest, config: Config | None = 
     """Raises UnknownStep for an unknown ``step_id`` and LookupError when there is nothing to answer from."""
     config = config or project.config()
     s = config.section("chat", ChatSettings)
-    ready = prepare(project, config)
+    if req.guidance_version:
+        entries = load_guidance(project, req.guidance_version).entries
+        match = next(((i,e) for i,e in enumerate(entries) if e.question.casefold()==req.question.strip().casefold()), None)
+        if match:
+            valid_ids = {st.id for st in load_steps(project)}
+            for ident in [req.step_id, *(a.step_id for a in req.mentions), req.playback.step_id if req.playback else None]:
+                if ident and ident not in valid_ids:
+                    raise UnknownStep(ident)
+            i, entry = match
+            return ChatResponse(answer=entry.answer, answerable=True, step_refs=[], citations=[
+                ChatCitation(source="expert",doc_name="Expert guidance",quote=entry.answer,chunk_id=f"expert:studio-{i}")])
+    if llm is None and not provider_status(config)["generation_available"]:
+        raise LLMError("No model credential is configured for this project.")
+    ready = prepare(project, config, req.guidance_version)
     if not ready.retriever.index.chunks:
         raise LookupError("nothing to answer from yet: add documents or run the pipeline through 'draft'")
     steps = {st.id: st for st in ready.steps}
@@ -290,10 +352,31 @@ def answer_question(project: Project, req: ChatRequest, config: Config | None = 
         raise UnknownStep(req.step_id)
     step = steps.get(req.step_id) if req.step_id else None
 
-    hits = retrieve(ready, req.question, step, s)
+    anchors = [*req.mentions, *([req.playback] if req.playback else [])]
+    located = {}
+    timed_cues = {}
+    for anchor in anchors:
+        if anchor.step_id and anchor.step_id not in steps:
+            raise UnknownStep(anchor.step_id)
+        target = steps.get(anchor.step_id) or next((st for st in steps.values() if st.start<=anchor.source_time<st.end), None)
+        if target:
+            cues = located.setdefault(target.id, [])
+            for phase in target.substeps:
+                if phase.start<=anchor.source_time<phase.end:
+                    cues.append(phase.caption)
+                    timed_cues.setdefault(target.id, []).append((phase.caption,phase.start))
+    query = " ".join([req.question, *(steps[i].title for i in located), *(c for cues in located.values() for c in cues)])
+    hits = retrieve(ready, query, step, s)
     if not hits or (ready.reranker is not None and hits[0].score < s.refuse_below):
         return ChatResponse(answer=NOT_COVERED, answerable=False, citations=[], step_refs=[])
 
+    # Make the actual cited moments available even if retrieval selected a different chapter.
+    for ident, captions in located.items():
+        chunk = step_chunk(steps[ident])
+        if captions:
+            chunk.text += " " + ". ".join(dict.fromkeys(captions)) + "."
+        hits = [h for h in hits if h.chunk.id != chunk.id]
+        hits.append(Hit(chunk=chunk,score=0,bm25_rank=None,dense_rank=None))
     if llm is None:
         llm = CachedLLM(make_provider(config), project.path(f"{CHAT_DIR}/llm_cache"))
     out, _ = llm.call(chat_request(req, ready, hits, step, s))
@@ -321,6 +404,11 @@ def answer_question(project: Project, req: ChatRequest, config: Config | None = 
         by_chunk[c.chunk_id] = ChatCitation(source=src, doc_name=c.doc_name, page=c.page, quote=c.quote, chunk_id=c.chunk_id,
                                             step_id=c.chunk_id.removeprefix("step:") if src == "tutorial" else None)
     citations = list(by_chunk.values())
+    for citation in citations:
+        for caption,start in timed_cues.get(citation.step_id, []):
+            if caption.strip() and caption.casefold() in citation.quote.casefold():
+                citation.source_time = start
+                break
     refs = list(dict.fromkeys([x for x in out.step_refs if x in steps] +
                               [c.step_id for c in citations if c.step_id in steps]))
     return ChatResponse(answer=answer, answerable=True, citations=citations, step_refs=refs)

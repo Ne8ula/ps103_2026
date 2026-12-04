@@ -10,7 +10,7 @@ try {
     const failures=[];
     page.on('pageerror',e=>failures.push(e.message));
     page.on('response',r=>{if(r.status()>=400)failures.push(`${r.status()} ${r.url()}`);});
-    await page.goto(process.env.BENCHMATE_URL||'http://127.0.0.1:4174');
+    await page.goto(new URL('guided/',process.env.BENCHMATE_URL||'http://127.0.0.1:4174').href);
     await page.evaluate(()=>Promise.all(['500 16px "Space Grotesk"','700 16px "Space Grotesk"','400 16px "Space Mono"','700 16px "Space Mono"','400 16px "Silkscreen"'].map(font=>document.fonts.load(font))));
     await page.evaluate(()=>document.fonts.ready);
     await page.waitForFunction(()=>document.querySelector('[data-renderer]')?.dataset.renderer==='ready');

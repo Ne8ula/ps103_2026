@@ -20,3 +20,6 @@ segment:
   max_candidates_per_window: 40
 
 use_gesture_text: true   # false = segment/draft prompts omit gesture text (ablation for M9)
+
+render:
+  caption: true          # selectable action captions in clean MP4s

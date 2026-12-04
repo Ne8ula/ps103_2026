@@ -109,3 +109,32 @@ def test_a_tutorial_citation_points_to_its_step(tmp_path):
 
     with pytest.raises(UnknownStep):
         answer_question(p, ChatRequest(question="x", step_id="s99"), llm=_Scripted(cite_step))
+
+
+def test_reviewed_chat_versions_and_video_mentions(tmp_path):
+    p = _project(tmp_path)
+    path = f"/projects/{p.id}/chat"
+    with TestClient(create_app(ApiSettings())) as client:
+        original, other = client.get(path+"/status").json()["steps"][:2]
+        question = "Which towel should I use?"
+        def save(answer):
+            response = client.post(path+"/guidance", json={"entries":[{"question":question,"answer":answer}]})
+            assert response.status_code == 200
+            return response.json()["version"]
+        before, after = save("Use a clean towel."), save("Use a clean dry towel.")
+        for version, expected in [(before,"Use a clean towel."),(after,"Use a clean dry towel.")]:
+            response = client.post(path,json={"question":question,"guidance_version":version}).json()
+            assert response["answer"] == expected == response["citations"][0]["quote"]
+            assert response["citations"][0]["source"] == "expert"
+        assert client.post(path,json={"question":"test","guidance_version":"a"*64}).status_code == 409
+        assert client.post(path,json={"question":"test","mentions":[{"chapter":"Invalid","step_id":"s99","source_time":1}]}).status_code == 422
+    llm = _Scripted(lambda req: ChatOutput(answerable=False, citations=[], answer="", step_refs=[]))
+    req = ChatRequest(question="How do I dry my hands?",guidance_version=after,
+                      playback={"step_id":original["id"],"chapter":"First","source_time":original["start"]},
+                      mentions=[{"step_id":other["id"],"chapter":"Second","source_time":other["start"]}])
+    answer_question(p, req, llm=llm)
+    assert "Watching: First" in llm.requests[0].user and "Mention: Second" in llm.requests[0].user
+    assert "step:"+other["id"] in _shown_ids(llm.requests[0])
+    from tutorialgen.chat import prepare
+    chunks = prepare(p,p.config(),after).retriever.index.chunks
+    assert any(c.id=="expert:studio-0" and "clean dry towel" in c.text for c in chunks)

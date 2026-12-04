@@ -1,8 +1,8 @@
 /* Final supplied identity: BenchMate_Brand_Guide.html, 16 October 2026. */
-@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url('/fonts/SpaceGrotesk.ttf') format('truetype')}
-@font-face{font-family:'Space Mono';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/SpaceMono-Regular.ttf') format('truetype')}
-@font-face{font-family:'Space Mono';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/SpaceMono-Bold.ttf') format('truetype')}
-@font-face{font-family:'Silkscreen';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/Silkscreen-Regular.ttf') format('truetype')}
+@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:300 700;font-display:swap;src:url('../public/fonts/SpaceGrotesk.ttf') format('truetype')}
+@font-face{font-family:'Space Mono';font-style:normal;font-weight:400;font-display:swap;src:url('../public/fonts/SpaceMono-Regular.ttf') format('truetype')}
+@font-face{font-family:'Space Mono';font-style:normal;font-weight:700;font-display:swap;src:url('../public/fonts/SpaceMono-Bold.ttf') format('truetype')}
+@font-face{font-family:'Silkscreen';font-style:normal;font-weight:400;font-display:swap;src:url('../public/fonts/Silkscreen-Regular.ttf') format('truetype')}
 :root{
   --heading:'Space Grotesk',sans-serif;
   --body:'Space Mono',monospace;

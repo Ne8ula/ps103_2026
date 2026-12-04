@@ -40,4 +40,4 @@ export function PhotoCapture({photo,dispatch}) {
    <p className="fineprint">Photos stay in this browser. The next screen demonstrates the help flow; it does not analyze your photo.</p>
  </>;
 }
-export function PhotoFrame({photo}){return <figure className="photo-frame"><img src={photo.src} alt={photo.kind==='demo'?'Synthetic first-layer example: thin lines with one lifted corner on a seated gold plate':'Your selected photo, displayed without analysis'}/><figcaption>{photo.kind==='demo'?'Synthetic Demo Image':'Your Photo · Not Analyzed'}</figcaption></figure>;}
+export function PhotoFrame({photo}){return <figure className="photo-frame"><img src={photo.src===DEMO_PHOTO?new URL('../../public/demo-first-layer.svg',import.meta.url).href:photo.src} alt={photo.kind==='demo'?'Synthetic first-layer example: thin lines with one lifted corner on a seated gold plate':'Your selected photo, displayed without analysis'}/><figcaption>{photo.kind==='demo'?'Synthetic Demo Image':'Your Photo · Not Analyzed'}</figcaption></figure>;}

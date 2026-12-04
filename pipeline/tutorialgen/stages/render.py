@@ -19,6 +19,8 @@ from __future__ import annotations
 import json
 import shutil
 import tempfile
+from html import escape
+from itertools import groupby
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -43,14 +45,19 @@ from ..schemas.tutorial import Callout, CropSegment, Tutorial, TutorialStep
 from . import StageContext
 
 
+from ..render.learner import build_guide
+from ..schemas.media import Transcript
+
+
 class RenderConfig(BaseModel):
-    include_cards: bool = True           # intro, per-step title cards and outro
+    bake_annotations: bool = False       # enable only for a standalone annotated presentation
+    include_cards: bool = False           # intro, per-step title cards and outro
     intro_seconds: float = 2.5
     card_min_seconds: float = 2.0        # step card duration scales with its text within [min, max]
     card_max_seconds: float = 4.0
     outro_min_seconds: float = 3.0
     outro_max_seconds: float = 8.0
-    overlay: bool = True                 # hand skeletons on clips
+    overlay: bool = False                 # hand skeletons on clips
     overlay_labels: bool = False         # small L/R tag at the wrist
     hand_tolerance_s: float | None = None  # nearest-sample tolerance; None = 0.6 x sample spacing
     caption: bool = True                 # lower-third step caption on clips
@@ -93,6 +100,36 @@ class _Piece:
     audio_plan: list[tuple[int | None, int]] = field(default_factory=list)  # (source start frame | None = silence, frames)
     speed_ranges: list[tuple[float, float]] = field(default_factory=list)   # source-time ranges shown faster
     speed_chip: np.ndarray | None = None
+
+
+def _action_track(path: Path, pieces: list[_Piece], fps: float, cfg: RenderConfig) -> Path | None:
+    """Map source action labels onto the exact retained frames in this output."""
+    if not cfg.caption or cfg.bake_annotations:
+        return None
+
+    def timestamp(frame: int) -> str:
+        sec, ms = divmod(round(frame * 1000 / fps), 1000)
+        minutes, sec = divmod(sec, 60)
+        return f"{minutes // 60:02}:{minutes % 60:02}:{sec:02}.{ms:03}"
+
+    lines = []
+    offset = 0
+    for piece in pieces:
+        step = piece.step
+        if step is not None:
+            phases = step.substeps if cfg.substep_captions else []
+            labels = (next((p.caption for p in phases if p.start <= frame / fps < p.end and p.caption.strip()),
+                           step.title) for frame in piece.src_frames)
+            start = offset
+            for label, frames in groupby(labels):
+                end = start + sum(1 for _ in frames)
+                lines.append(f"{timestamp(start)} --> {timestamp(end)}\n{escape(' '.join(label.split()))}\n")
+                start = end
+        offset += piece.frames
+    if not lines:
+        return None
+    path.write_text("WEBVTT\n\n" + "\n".join(lines), encoding="utf-8")
+    return path
 
 
 def _plan_frames(step: Step, edit: StepEdit | None, fps: float, n_src: int):
@@ -182,6 +219,22 @@ def run(ctx: StageContext) -> None:
     gestures = _load_optional(p, "gestures/gestures.json", GestureTrack)
     edl = _load_optional(p, "edit/edl.json", EditDecisionList)
     edits = {e.step_id: e for e in edl.steps} if edl and edl.enabled else {}
+    transcript = _load_optional(p, "transcript/transcript.json", Transcript)
+    guide = build_guide(steps.steps, transcript.segments if transcript else [], p.path(meta.video_path),
+                        p.stage_dir("render") / "visuals", ctx.llm)
+    if p.manifest.equipment_profile == "x1c":
+        import json
+        from ..repair_sources import REPORT
+        from ..render.cad import add_cad_studies
+        if p.exists(REPORT):
+            report = json.loads(p.path(REPORT).read_text())
+            guide["research"] = {**report, "sources": [
+                {k: v for k, v in r.items() if k != "excerpt"} for r in report.get("sources", [])]}
+        add_cad_studies(p, guide, p.stage_dir("render") / "visuals")
+    for edit in edits.values():
+        for unit in edit.units:
+            if unit.action != "keep" and any(t["start"] < unit.end and t["end"] > unit.start for t in guide["tips"]):
+                unit.action, unit.speed = "keep", 1.0
     hand_frames = p.read_jsonl("hands/frames.jsonl", HandFrame) if p.exists("hands/frames.jsonl") else []
     if compliance is None:
         log.warning("no compliance/compliance.json: rendering without compliance notes")
@@ -309,7 +362,8 @@ def run(ctx: StageContext) -> None:
             del chunks
 
         enc_args = dict(codec=codec, crf=cfg.crf, preset=cfg.preset)
-        with Encoder(tmp / "tutorial.mp4", W, H, fps, main_wav, **enc_args) as main:
+        subtitles = _action_track(tmp / "tutorial.vtt", pieces, fps, cfg)
+        with Encoder(tmp / "tutorial.mp4", W, H, fps, main_wav, subtitles=subtitles, **enc_args) as main:
             for piece in pieces:
                 if piece.kind == "card":
                     main.write_repeat(piece.image, piece.frames)
@@ -321,7 +375,8 @@ def run(ctx: StageContext) -> None:
                     if src_audio is not None:
                         clip_wav = write_wav(tmp / f"{step.id}.wav", _clip_audio(
                             src_audio, piece.audio_plan, fps, rate, samples_at(piece.frames)), rate)
-                    clip_enc = Encoder(tmp / f"{step.id}.mp4", W, H, fps, clip_wav, **enc_args)
+                    clip_track = _action_track(tmp / f"{step.id}.vtt", [piece], fps, cfg)
+                    clip_enc = Encoder(tmp / f"{step.id}.mp4", W, H, fps, clip_wav, subtitles=clip_track, **enc_args)
                 rects = _crop_rects(piece, track, fps, focus.contain_ramp_s)
                 try:
                     for i, src_index in enumerate(piece.src_frames):
@@ -371,13 +426,13 @@ def run(ctx: StageContext) -> None:
     for sid, rel in clip_paths.items():
         artifacts[f"clip:{sid}"] = rel
 
-    tutorial = Tutorial(
+    tutorial = Tutorial(learner_guide=guide,
         project_id=p.id, title=title, source=meta.source, revision=steps.revision, generated_at=now_iso(),
         llm=_llm_label(p, steps), steps=t_steps, global_notes=compliance.global_notes if compliance else [],
         open_questions=open_qs, procedure_notes=list(getattr(steps, "notes", [])), artifacts=artifacts,
     )
     p.write("render/tutorial.json", tutorial)
-    (out_dir / "tutorial.md").write_text(to_markdown(tutorial, meta, questions is not None))
+    (out_dir / "tutorial.md").write_text(to_markdown(tutorial, meta, questions is not None), encoding="utf-8")
     log.info("wrote %s (%d steps, %d clips)", p.rel(final), total, len(clip_paths))
 
 
@@ -422,6 +477,8 @@ def _clip_frame(src: np.ndarray | None, t: float, piece: _Piece, track: HandTrac
         if not is_full(rect):
             hands = [PoseHand(h.handedness, to_crop(h.landmarks, rect), h.score) for h in hands]
         draw_hands(frame, hands, label=cfg.overlay_labels)
+    if not cfg.bake_annotations:
+        return frame
     step = piece.step
     u = H / 720.0
     top = 0
@@ -476,6 +533,15 @@ def to_markdown(t: Tutorial, meta: VideoMeta, have_questions: bool = True) -> st
     out += [src + "  ", f"Revision {t.revision} · generated {t.generated_at} · text by `{t.llm}`", ""]
     if t.artifacts.get("tutorial_video"):
         out += [f"Video: [`{t.artifacts['tutorial_video']}`](tutorial.mp4)", ""]
+    if t.learner_guide:
+        out += ["## Learner tasks", ""]
+        for i, task in enumerate(t.learner_guide["tasks"],1):
+            out.append(f"{i}. {task['title']} ({', '.join(task['members'])})")
+        if t.learner_guide["tips"]:
+            out += ["", "## Spoken tips", ""]
+            for tip in t.learner_guide["tips"]:
+                out.append(f"- {cards.fmt_time(tip['start'])} | {tip['label']} | {tip['quote']}")
+        out.append("")
     blocking = {q.step_id for q in t.open_questions if q.blocking}
     for k, ts in enumerate(t.steps, 1):
         s = ts.step

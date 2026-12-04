@@ -8,12 +8,14 @@ import './ui.css';
  * Sticky top bar shared by every page.
  * links: [{ href, label, current? }]   cta: { href, label } | null   homeHref: logo target
  */
-export function SiteHeader({ links = [], cta, homeHref = '/' }) {
+export function SiteHeader({ links = [], cta, homeHref = '/', equipment }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="bm-header">
       <div className="bm-header__inner">
-        <Logo href={homeHref} />
+        <div className="bm-header__identity"><Logo href={homeHref} />
+          {equipment && <span className="bm-header__equipment">{equipment}</span>}
+        </div>
         <nav className={`bm-header__nav ${open ? 'is-open' : ''}`} aria-label="Main">
           {links.map((l) => (
             <a key={l.href} href={l.href} aria-current={l.current ? 'page' : undefined} onClick={() => setOpen(false)}>
