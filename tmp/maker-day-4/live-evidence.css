@@ -1,0 +1,29 @@
+.md4 .repair-layout,.md4 .sop-results {display:grid;grid-template-columns:1fr 1fr;gap:48px;margin:0 42px;}
+.md4 .repair-output {background:var(--blue);color:white;padding:24px 30px;}
+.md4 .repair-output small {color:var(--lime);}
+.md4 .repair-counts {display:flex;gap:40px;margin:24px 0;padding-bottom:20px;border-bottom:1px solid #879bea;}
+.md4 .repair-counts>div {flex:1;}
+.md4 .repair-counts>div+div {padding-left:30px;border-left:1px solid #879bea;}
+.md4 .repair-counts strong {font:700 100px/1 var(--heading);letter-spacing:-5px;}
+.md4 .repair-counts p {margin:4px 0 0;font:500 28px/1.2 var(--heading);}
+.md4 .repair-output>p {margin:0;font:400 20px/1.4 var(--body);}
+.md4 .sop-col {border-top:2px solid var(--blue);padding:15px 0 0;}
+.md4 .sop-col small {font-size:17px;margin-bottom:12px;}
+.md4 .sop-score,.md4 .sop-source {min-height:90px;border-bottom:1px solid var(--rule);}
+.md4 .sop-score {display:flex;gap:18px;align-items:center;}
+.md4 .sop-score strong {min-width:158px;font:700 66px/1 var(--heading);letter-spacing:-3px;color:var(--blue);}
+.md4 .sop-score b,.md4 .sop-source b,.md4 .sop-alarms b {font:600 26px/1.15 var(--heading);letter-spacing:-.55px;}
+.md4 .sop-col .counted {gap:4px;margin:9px 0 0;}
+.md4 .sop-col .mark {width:16px;height:16px;}
+.md4 .sop-source {display:grid;grid-template-columns:1fr auto;align-content:center;row-gap:8px;}
+.md4 .sop-source span {margin-left:14px;font:400 16px/1.25 var(--body);color:var(--secondary);}
+.md4 .sop-source strong {font:700 30px/1 var(--heading);color:var(--blue);}
+.md4 .sop-track {grid-column:1/-1;height:12px;background:#d5d8e3;}
+.md4 .sop-track i {display:block;height:100%;background:var(--blue);}
+.md4 .sop-alarms {display:grid;grid-template-columns:1.06fr .85fr 1fr 1.45fr;align-items:stretch;gap:0;background:var(--cloud);margin:30px 42px 0;}
+.md4 .sop-alarms>div {display:flex;flex-direction:column;justify-content:center;gap:6px;padding:12px 20px;}
+.md4 .sop-alarms>div+div {border-left:1px solid var(--rule);}
+.md4 .sop-alarms .sop-zero {flex-direction:row;align-items:center;justify-content:flex-start;gap:15px;background:var(--blue);color:white;}
+.md4 .sop-zero strong {font:700 72px/1 var(--heading);}
+.md4 .sop-alarms b {font-size:24px;}
+.md4 .sop-alarms span {font:400 15px/1.4 var(--body);color:var(--secondary);}

@@ -69,6 +69,8 @@
 .md4 .wide small {margin-bottom:15px;}
 .md4 .targetrow {padding:15px 0;}
 .md4 .targetrow b {font-size:40px;min-width:135px;}
-#clipbutton {position:absolute;left:0;font:400 12px var(--body);width:auto;padding:0 14px;}
-#clipbutton[hidden] {display:none;}
+.md4.recorded .frame {display:flex;flex-direction:column;align-items:center;padding:20px 42px 18px;gap:10px;}
+.recorded #demo-title {align-self:flex-start;font:700 54px/1.12 var(--heading);letter-spacing:-2px;margin:0;}
+.recorded #walkthrough {width:auto;height:calc(100% - 72px);max-width:100%;aspect-ratio:16/9;object-fit:contain;background:black;display:block;}
+.viewport:has(.recorded:not([hidden])) .controls :is(.count,.full) {visibility:hidden;}
 @media print {@page{size:1600px 900px;margin:0}.slide{zoom:1!important}.poster video{display:none!important;}}

@@ -7,7 +7,7 @@ const browser=await chromium.launch({channel:'msedge'});
 try{
  const p=await browser.newPage({viewport:{width:1636,height:982},deviceScaleFactor:1});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.goto(pathToFileURL('BenchMate_Maker_Day_4.html').href);
+ await p.goto(pathToFileURL(base+'/print.html').href);
  await p.evaluate(()=>document.fonts.ready);
  const all=[];
  for(let i=0;i<12;i++){
@@ -54,13 +54,20 @@ try{
  }
  await writeFile(base+'/layout.json',JSON.stringify(all));
  await p.pdf({path:'BenchMate_Maker_Day_4.pdf',preferCSSPageSize:true,printBackground:true});
- await p.evaluate(()=>show(6));
- assert.ok(await p.locator('#clipbutton').isVisible());
- await p.locator('input[type=file]').setInputFiles('docs/evidence/web-split/walkthrough-desktop.mp4');
- await p.waitForFunction(()=>document.querySelector('.slide:not([hidden]) video')?.readyState>=1);
- await p.evaluate(()=>show(7));
- assert.equal(await p.locator('.slide:visible video').count(),0);
- await p.evaluate(()=>show(0));
- assert.equal(await p.locator('#clipbutton').isVisible(),false);
+ await p.goto(pathToFileURL('BenchMate_Maker_Day_4.html').href);
+ assert.equal(await p.locator('article.slide').count(),10);
+ await p.keyboard.press('Home');
+ for(let i=0;i<6;i++)await p.keyboard.press('ArrowRight');
+ const live=p.locator('article.slide:visible');
+ assert.equal((await live.innerText()).trim(),'Recorded Demo');
+ await p.waitForFunction(()=>{const v=document.querySelector('#walkthrough');return !v.paused && v.currentTime>0.15 && v.videoWidth===1920 && v.videoHeight===1080 && Math.abs(v.duration-218)<.1;});
+ await live.screenshot({path:base+'/recorded-demo.png'});
+ await p.keyboard.press('ArrowRight');
+ assert.equal(await p.locator('#walkthrough').evaluate(v=>v.paused),true);
+ await p.keyboard.press('ArrowLeft');
+ await p.locator('#walkthrough').evaluate(v=>v.currentTime=v.duration-1);
+ await p.waitForFunction(()=>document.querySelector('#walkthrough').ended);
+ await p.keyboard.press('End');
+ assert.equal(await live.locator('footer span').last().innerText(),'10 / THANK YOU');
  assert.deepEqual(errors,[]);
 } finally {await browser.close();}
