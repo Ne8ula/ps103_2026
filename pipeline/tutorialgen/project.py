@@ -17,6 +17,7 @@ import re
 import shutil
 import time
 import uuid
+from contextvars import ContextVar
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal, TypeVar
@@ -29,10 +30,11 @@ from .schemas.common import SCHEMA_VERSION, Artifact
 A = TypeVar("A", bound=BaseModel)
 
 DEFAULT_HOME = Path(__file__).resolve().parents[1] / "projects"
+invite_home: ContextVar[Path | None] = ContextVar("invite_home", default=None)
 
 
 def projects_home() -> Path:
-    return Path(os.environ.get("TUTORIALGEN_HOME", DEFAULT_HOME))
+    return invite_home.get() or Path(os.environ.get("TUTORIALGEN_HOME", DEFAULT_HOME))
 
 
 def now_iso() -> str:

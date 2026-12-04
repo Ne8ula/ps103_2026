@@ -69,7 +69,7 @@ export function PipelinePanel({onOpen, onClose}) {
       <label className="st-field">Project<select aria-label="Project" value={id} disabled={!!busy||running} onChange={e=>{choose(e.target.value);setFile(null);setDoc(null);setUrl('');}}><option value="">New recording</option>{projects.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
       {!id&&<label className="st-field">Tutorial name<input value={name} maxLength={200} onChange={e=>setName(e.target.value)}/></label>}
       {!generated&&<><label className="st-field">Source footage<input type="file" accept="video/*" disabled={!!busy||running} onChange={e=>setFile(e.target.files[0])}/></label>
-      {!id&&!file&&<label className="st-field">Or video URL<input type="url" placeholder="https://" value={url} onChange={e=>setUrl(e.target.value)}/></label>}</>}
+      {!id&&!file&&import.meta.env.VITE_INVITED_HOST!=='true'&&<label className="st-field">Or video URL<input type="url" placeholder="https://" value={url} onChange={e=>setUrl(e.target.value)}/></label>}</>}
       <label className="st-field">Manuals, part photos or CAD (optional)<input type="file" accept={referenceAccept} multiple disabled={!!busy||running} onChange={e=>setDoc([...e.target.files])}/></label>
       <div className="st-tools"><button className="st-btn" disabled={!canRun||running||!!busy} onClick={()=>act('Sending to pipeline',start)}><Upload size={16}/>{generated?'Run pipeline again':'Generate tutorial'}</button>
       {generated&&<button className="st-btn filled" disabled={running||!!busy} onClick={()=>act('Opening draft',async()=>{

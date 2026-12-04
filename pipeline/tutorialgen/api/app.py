@@ -26,7 +26,7 @@ from .. import __version__, runner
 from ..answers import QUESTIONS, add_answer, load_answers
 from ..chat import ChatGuidance, ChatRequest, ChatResponse, UnknownStep, answer_question, load_steps, provider_status, save_guidance
 from ..llm.base import LLMError
-from ..project import DocumentInput, Project, file_hash, projects_home
+from ..project import DocumentInput, Project, file_hash, invite_home, projects_home
 from ..schemas import (Answer, AnswerSet, Candidates, ComplianceReport, EditDecisionList, GestureTrack, QuestionSet, Segmentation, StepList,
                        Transcript, Tutorial, VideoMeta)
 from .jobs import JobManager, ProjectBusy, RunRecord, RunRequest
@@ -210,6 +210,8 @@ def create_app(settings: ApiSettings | None = None, jobs: JobManager | None = No
 
     @app.post("/projects", response_model=ProjectDetail, status_code=201, tags=["projects"])
     def create_project(body: CreateProject, request: Request):
+        if body.video_url and invite_home.get():
+            raise HTTPException(422, "Upload the recording in this hosted workspace.")
         if body.video_url and not re.match(r"^https?://", body.video_url):
             raise HTTPException(422, "video_url must be an http(s) URL; upload local files with PUT /projects/{id}/video")
         project = Project.create(body.name)
@@ -264,6 +266,8 @@ def create_app(settings: ApiSettings | None = None, jobs: JobManager | None = No
             finally:
                 shutil.rmtree(path.parent, ignore_errors=True)
         else:
+            if invite_home.get():
+                raise HTTPException(422, "Upload the recording in this hosted workspace.")
             try:
                 body = VideoUrl.model_validate_json(await request.body())
             except ValidationError as exc:
