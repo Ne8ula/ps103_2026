@@ -21,6 +21,7 @@
 .dm-chat-compose {position:relative;border-top:1px solid var(--line);border-bottom:0;}
 .dm-chat textarea,.dm-chat select {width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--line);font:inherit;color:inherit;background:var(--surface);}
 .dm-chat-compose textarea {margin:6px 0;resize:vertical;}
+.dm-chat input[type=search] {width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--line);border-radius:var(--radius-sm);font:inherit;color:inherit;background:var(--surface);}
 .dm-chat .dm-chat-send {margin-left:auto;background:var(--blue-strong);color:white;}
 .dm-chat-options {position:absolute;bottom:100%;left:12px;right:12px;background:var(--surface);border:1px solid var(--line);max-height:22dvh;overflow:auto;}
 .dm-chat-options button {width:100%;border:0;border-radius:0;}

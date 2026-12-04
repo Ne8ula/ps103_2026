@@ -18,4 +18,4 @@ docker run -d --name benchmate-invited --restart unless-stopped --env-file /priv
 
 ## Updates
 
-Every push to `main` deploys the public demo and builds a matching server download. For a self-hosted update, build the latest download, stop and remove the old container, then run the start command again with the same volume and private environment file. The machine owner controls when that private service restarts. Changing or revoking an invitation also takes effect on container replacement. The four recorded chat examples on Pages work independently of this machine.
+Every push to `main` deploys the public demo and builds a matching server download. For a self-hosted update, build the latest download, stop and remove the old container, then run the start command again with the same volume and private environment file. The machine owner controls when that private service restarts. Changing or revoking an invitation also takes effect on container replacement. The searchable recorded answers on Pages work independently of this machine.

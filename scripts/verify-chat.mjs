@@ -18,6 +18,22 @@ try{
       await expect(dialog.locator('.dm-chat-answer')).toContainText(row.response.answer);
       await expect(dialog.locator('.dm-chat-answer small').first()).toContainText('Offline');
     }
+    await button('Show all 26 questions').click();
+    await expect(dialog.locator('.dm-chat-prompt')).toHaveCount(26);
+    const search=dialog.getByRole('searchbox',{name:'Search recorded questions'});
+    await search.fill('torque');
+    await dialog.locator('.dm-chat-prompt').click();
+    await expect(dialog.locator('.dm-chat-answer')).toContainText('Outside the tutorial');
+    await search.fill('vacuum');
+    await dialog.locator('.dm-chat-prompt').click();
+    const response=dialog.locator('.dm-chat-answer');
+    await expect(response).toContainText(/debris/i);
+    await response.locator('summary').click();
+    await expect(response.locator('blockquote').first()).toContainText('Tutorial');
+    await response.getByRole('button',{name:/Watch at/}).first().click();
+    await expect(dialog).toBeHidden();
+    await expect.poll(()=>page.locator('.dm-learn video:visible').evaluate(v=>v.currentTime)).toBeGreaterThan(100);
+    await button('Ask about this task').click();
     const panel=await dialog.boundingBox();
     if(width<700)expect(panel.y).toBeGreaterThan(100);
     else expect(panel.x).toBeGreaterThan(width/2);

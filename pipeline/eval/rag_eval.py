@@ -525,7 +525,8 @@ def run_retrieval(path: Path, v: Variant = Variant(), save: bool = True) -> dict
     }
     if save:
         (RESULTS / "runs").mkdir(parents=True, exist_ok=True)
-        (RESULTS / "runs" / f"{qset['name']}.{v.name}.json").write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
+        filename = f"{qset['name']}.{v.name}.json".replace(":", "_").replace("/", "_").replace("\\", "_")
+        (RESULTS / "runs" / filename).write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
     return result
 
 

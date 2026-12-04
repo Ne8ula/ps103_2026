@@ -42,7 +42,9 @@ Run `npm test` and `npm run build`. With `npm run dev` running on 5180, `npm run
 
 ## Learner prototype
 
-Bench opens **Ask about this task** beside the video. Type `@1:30` or select `@Chapter 2` to reference the edited guide. A cited video action seeks the existing player. With the Python service running, the client posts the question, conversation history, recording position and referenced moments to `/projects/{id}/chat`. Without the service or the sample project’s Gemini credential, **Offline examples** offers the four recorded exchanges from [PR #2](https://github.com/Ne8ula/ps103_2026/pull/2).
+On the public demo, open **Bench → Ask about this task** to search the 24 recorded X1C questions and two hand-washing examples from Yuchen’s chatbot evaluation. Select a question to read the recorded answer and its sources. **Watch at** opens the cited action when it survives the course edits. [Chatbot evaluation and API](https://github.com/Ne8ula/ps103_2026/pull/2)
+
+Free-form questions use the Python service and a configured model. Type `@1:30` or select `@Chapter 2` to reference the edited guide. The client sends the question, conversation history, recording position and referenced moments to `/projects/{id}/chat`.
 
 In Studio, open **Finalize and publish → Tune and test chat → Expert guidance** to add, edit or remove reviewed answers. Saving creates a version of the course’s chat evidence. Test it in the same workbench, then preview and publish the revision to share it through Bench. Exact reviewed questions can be answered by the running API without a model credential. Other live questions use the project’s configured model and retrieval index.
 

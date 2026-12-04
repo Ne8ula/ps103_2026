@@ -1,8 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import {AtSign,Send,X} from 'lucide-react';
-import {request,projectPath,post} from '../../../../src/studio/api.js';
+import {publicDemo,request,projectPath,post} from '../../../../src/studio/api.js';
 import examples from '../assets/chat-examples.json';
-import {anchorAt,chatProject,jumpForStep,mentionChoices,readMentions} from '../lib/chat.js';
+import {anchorAt,chatProject,jumpForStep,mentionChoices,readMentions,sampleProject} from '../lib/chat.js';
+import {recordedQuestions,recordedSteps} from '../lib/recordedChat.js';
 import {fmt} from '../lib/format.js';
 import './course-chat.css';
 
@@ -13,7 +14,7 @@ function Evidence({response,onJump,data,sourceSteps}){
     <p>{response.answer}</p>
     {!response.answerable&&<small>Outside the tutorial’s coverage</small>}
     {citations.length>0&&<details><summary>Sources ({citations.length})</summary>
-      {citations.map(c=><blockquote key={c.chunk_id}><strong>{c.doc_name}{c.page!=null?' · p. '+c.page:''}</strong><p>{c.quote}</p></blockquote>)}
+      {citations.map(c=><blockquote key={c.chunk_id}><strong>{c.doc_name}{c.page!=null?' · p. '+c.page:''}</strong>{c.quote&&<p>{c.quote}</p>}</blockquote>)}
     </details>}
     {onJump&&refs.map(id=>{
       const time=jumpForStep(id,data,sourceSteps,citations.find(c=>c.step_id===id)?.source_time);
@@ -27,6 +28,7 @@ export function CourseChat({open,onClose,course,data,time=0,onJump,onSave}){
   const dialog=useRef(null),input=useRef(null),lastMessage=useRef(null),offlineAnswer=useRef(null),pending=useRef(null);
   const [status,setStatus]=useState(null),[attempt,setAttempt]=useState(0),[demo,setDemo]=useState(false);
   const [messages,setMessages]=useState([]),[example,setExample]=useState(null);
+  const [search,setSearch]=useState(''),[showAll,setShowAll]=useState(false);
   const [draft,setDraft]=useState(''),[caret,setCaret]=useState(0),[busy,setBusy]=useState(false),[error,setError]=useState('');
   const [tab,setTab]=useState('test'),[chapter,setChapter]=useState(0);
   const [entries,setEntries]=useState(()=>course.chatGuidance?.entries||[]);
@@ -35,13 +37,18 @@ export function CourseChat({open,onClose,course,data,time=0,onJump,onSave}){
   const reviewedOnly=status?.generation_available===false;
   const offline=demo||status?.offline||(reviewedOnly&&!course.chatGuidance?.entries?.length);
   const position=onSave?(data.offsets[chapter]?.clip||0):time;
-  const sourceSteps=status?.steps||[];
+  const sourceSteps=status?.steps||(id===sampleProject?recordedSteps:[]);
+  const terms=search.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const library=id===sampleProject?recordedQuestions:examples;
+  const matching=library.filter(row=>terms.every(term=>(row.course+' '+row.request.question).toLowerCase().includes(term)));
+  const visibleQuestions=terms.length||showAll?matching:matching.slice(0,4);
   const context=anchorAt(course,data,sourceSteps,position);
   const editing=tab==='guidance'&&onSave;
   const mention=/(?:^|\s)@([^@\n]*?)$/i.exec(draft.slice(0,caret));
   const token=mention&&!/\s$/.test(mention[1])?mention[1]:null;
   const choices=mentionChoices(token,course,data,position);
   const originalEntries=course.chatGuidance?.entries||[];
+  const watch=onJump?t=>{onJump(t);onClose();}:null;
   const dirty=JSON.stringify(entries)!==JSON.stringify(originalEntries);
   useEffect(()=>{
     const el=dialog.current;
@@ -122,19 +129,23 @@ export function CourseChat({open,onClose,course,data,time=0,onJump,onSave}){
         {saved&&<p role="status">Saved to this draft. Open Test chat to try it.</p>}
       </div>:<>
       <div className="dm-chat-mode"><span>{offline?'Offline · recorded examples':status?(reviewedOnly?'Live · reviewed answers':status.provider==='fake'?'Local test model':'Live · project evidence'):'Connecting…'}</span>
-        {offline?<button onClick={reconnect}>{demo&&!status?.offline?'Back to live chat':'Retry live chat'}</button>:<button disabled={busy} onClick={()=>{setDemo(true);setError('');}}>Offline examples</button>}</div>
+        {offline?(!publicDemo&&<button onClick={reconnect}>{demo&&!status?.offline?'Back to live chat':'Retry live chat'}</button>):<button disabled={busy} onClick={()=>{setDemo(true);setError('');}}>Offline examples</button>}</div>
       <div className="dm-chat-scroll">
-        {offline?<>{reviewedOnly&&!demo&&<p>Free-form chat needs a connected model. Explore the recorded examples below.</p>}<h3>Recorded questions</h3>{examples.map((x,i)=><button className="dm-chat-prompt" key={i} onClick={()=>{setExample(x);setError('');}}>
+        {offline?<>{reviewedOnly&&!demo&&<p>Free-form chat needs a connected model. Explore the recorded examples below.</p>}<h3>Recorded questions</h3>
+          <input type="search" aria-label="Search recorded questions" placeholder="Search recorded questions" value={search} onChange={e=>{setSearch(e.target.value);setExample(null);}}/>
+          {visibleQuestions.map(x=><button className="dm-chat-prompt" key={x.project+x.request.question} onClick={()=>{setExample(x);setError('');}}>
           <small>{x.course}</small>{x.request.question}</button>)}
+          {!matching.length&&<p>No recorded questions match your search.</p>}
+          {!terms.length&&library.length>4&&<button onClick={()=>setShowAll(!showAll)}>{showAll?'Show fewer questions':'Show all '+library.length+' questions'}</button>}
           {example&&<article ref={offlineAnswer} className="dm-chat-answer"><small>Offline · {example.course}</small>
             {example.request.history.map((h,i)=><p key={i}>Earlier question · {h.text}</p>)}<h3>{example.request.question}</h3>
-            <Evidence response={example.response} data={data} sourceSteps={sourceSteps} onJump={example.project===id?onJump:null}/></article>}</>:
+            <Evidence response={example.response} data={data} sourceSteps={sourceSteps} onJump={example.project===id?watch:null}/></article>}</>:
         <>{onSave&&<label>Test chapter<select value={chapter} onChange={e=>setChapter(Number(e.target.value))}>
           {course.steps.map((s,i)=><option key={s.id} value={i}>{i+1}. {s.title}</option>)}</select></label>}
         {reviewedOnly&&<p>Saved expert answers are available. Free-form answers need a connected model.</p>}
         <h3>Suggested questions</h3>{prompts.map(q=><button className="dm-chat-prompt" disabled={busy||!status} key={q} onClick={()=>send(q)}>{q}</button>)}
         {messages.map((m,i)=><article className="dm-chat-answer" key={i}><small>{m.chapter} · {fmt(m.time)}</small><h3>{m.question}</h3>
-          <Evidence response={m.response} {...{data,sourceSteps,onJump}}/></article>)}
+          <Evidence response={m.response} data={data} sourceSteps={sourceSteps} onJump={watch}/></article>)}
         <div ref={lastMessage}/>{busy&&<p role="status">Checking project sources…</p>}</>}
       </div>
       {!offline&&<form className="dm-chat-compose" onSubmit={e=>{e.preventDefault();send(draft);}}>
