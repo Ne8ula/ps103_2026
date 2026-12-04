@@ -4,7 +4,7 @@
 
 The 3 min 36 s source recording shows two filament-cleaning passes on a Bambu X1 Carbon. The 14 chapters cover source time 0:03–3:35. They follow the recording's on-screen directions and remain editable in Studio. The temperature settings describe the procedure shown with that printer and filament. [Original recording](https://www.youtube.com/watch?v=4Z7fkiYbQqc) · [Reviewed chapter times and checks](../../../deploy/nozzle-guide.json)
 
-Each chapter has a scrubbable motion study and **Compare with recorded movement** replays the same excerpt. The top-cover and filament chapters use labeled schematics. The other studies trace the controls and parts in the recording. [See the filament-feed study on a phone-sized screen](filament-study.png)
+All 14 chapters use the X1C wiper guide’s illustrated motion studies and timed action list. Scrub the drawing, select an action to jump to it, or choose **Compare with recorded movement** to play the expert excerpt. [Phone layout](filament-study.png) · [Desktop layout](filament-study-desktop.png)
 
 ## Run on the laptop
 

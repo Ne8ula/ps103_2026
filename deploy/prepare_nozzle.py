@@ -4,13 +4,13 @@ import hashlib
 import json
 import shutil
 from pathlib import Path
-from tempfile import NamedTemporaryFile, TemporaryDirectory
+from tempfile import NamedTemporaryFile
 
 import cv2
 from tutorialgen.project import Manifest, VideoInput, now_iso
-from tutorialgen.render.learner import Plan, Task, build_guide
+from tutorialgen.render.schematics import GRID, render_schematic
 from tutorialgen.schemas.media import VideoMeta
-from tutorialgen.schemas.steps import Step, StepList
+from tutorialgen.schemas.steps import Step, StepList, SubStep
 from tutorialgen.schemas.tutorial import Tutorial, TutorialStep
 
 HERE = Path(__file__).resolve().parent
@@ -18,57 +18,59 @@ LOCAL = HERE.parent / "pipeline/.local-demo"
 PROJECT = "nozzle-cleaning"
 SOURCE_HASH = "3fb4a439c5642f99db67c9a7b261946b58eacde8f976174c752413e70103c67a"
 
-# Continuous excerpts from the reviewed recording. Coordinates center the study on
-# the control or moving part, including touchscreen shots where the camera pans.
+# Each drawing has a comparison excerpt and timed actions from the same chapter.
 STUDIES = {
-    "s01": (5.9, 9.1, (.39, .57), "observed", "Watch the touchscreen light up."),
-    "s02": (21, 26, (.53, .65), "observed", "Follow the bed as it approaches the toolhead."),
-    "s03": (33, 36.7, (.52, .45), "lift_cover", "Watch the glass lift clear of the frame."),
-    "s04": (43.4, 46.9, (.49, .51), "observed", "Watch the front cover come away from the toolhead."),
-    "s05": (49.2, 53.3, (.57, .53), "observed", "Follow the nozzle target on the touchscreen."),
-    "s06": (66.4, 71.3, (.50, .36), "observed", "Watch where the feed tube separates from the toolhead."),
-    "s07": (97.1, 101.5, (.52, .56), "filament_feed", "Follow the extruded strand below the nozzle."),
-    "s08": (104, 108, (.32, .66), "observed", "Watch the nozzle target change to 190 °C."),
-    "s09": (129, 133.4, (.78, .29), "filament_pull", "Watch the filament leave the feed opening."),
-    "s10": (137, 141.8, (.30, .66), "observed", "Watch the second heating target being entered."),
-    "s11": (167, 170, (.55, .65), "filament_feed", "Follow the new strand below the nozzle."),
-    "s12": (193.5, 197.5, (.78, .27), "filament_pull", "Watch the second length of filament come free."),
-    "s13": (199, 201.3, (.44, .56), "observed", "Watch the nozzle heating target being cleared."),
-    "s14": (207.4, 210.6, (.51, .48), "observed", "Watch the front cover seat on the toolhead."),
+    "s01": (5.9, 9.1, "screen_on", "Watch the touchscreen light up.",
+            [(3,"Switch on the printer"), (6.8,"Check the touchscreen")]),
+    "s02": (21, 26, "home_bed", "Follow the bed as it approaches the toolhead.",
+            [(10,"Select Home"), (14,"Watch the axes move into position")]),
+    "s03": (33, 36.7, "lift_cover", "Watch the glass lift clear of the frame.",
+            [(30,"Take hold of the glass cover"), (34,"Lift it clear of the frame")]),
+    "s04": (43.4, 46.9, "cover_out", "Watch the front cover come away from the toolhead.",
+            [(37,"Lower the bed using the Z control"), (43,"Remove the front cover")]),
+    "s05": (49.2, 53.3, "target_260", "Follow the nozzle target on the touchscreen.",
+            [(48,"Open the nozzle temperature control"), (50,"Set the target to 260 °C")]),
+    "s06": (66.4, 71.3, "tube_out", "Watch where the feed tube separates from the toolhead.",
+            [(66,"Disconnect the feed tube"), (72,"Retract and withdraw the old filament")]),
+    "s07": (97.1, 101.5, "filament_feed", "Follow the extruded strand below the nozzle.",
+            [(78,"Insert clean filament"), (84,"Extrude filament"), (97,"Look for the strand below the nozzle")]),
+    "s08": (104, 108, "target_190", "Watch the nozzle target change to 190 °C.",
+            [(104,"Set the target to 190 °C"), (108,"Watch the nozzle temperature fall")]),
+    "s09": (129, 133.4, "filament_pull", "Watch the filament leave the feed opening.",
+            [(123,"Pull the filament free"), (132,"Inspect the withdrawn tip")]),
+    "s10": (137, 141.8, "target_220", "Watch the second heating target being entered.",
+            [(134,"Return to the nozzle temperature control"), (137,"Set the target to 220 °C")]),
+    "s11": (167, 170, "filament_feed", "Follow the new strand below the nozzle.",
+            [(149,"Feed filament into the toolhead"), (163,"Check for a second extruded strand")]),
+    "s12": (193.5, 197.5, "filament_pull", "Watch the second length of filament come free.",
+            [(174,"Set the target to 190 °C"), (188,"Withdraw the filament again")]),
+    "s13": (199, 201.3, "heat_off", "Watch the nozzle heating target being cleared.",
+            [(199,"Turn off nozzle heating"), (201,"Let the nozzle cool")]),
+    "s14": (207.4, 210.6, "cover_in", "Watch the front cover seat on the toolhead.",
+            [(204,"Reconnect the feed tube"), (207.4,"Refit the toolhead cover"), (211,"Replace the glass top")]),
 }
 
 
-def render_studies(root, media, steps, meta):
+def render_studies(root, steps, meta):
     visuals = root / "render/visuals"
     visuals.mkdir(parents=True, exist_ok=True)
-    actions, tasks, centers = [], [], {}
-    for step in steps:
-        start, end, center, movement, focus = STUDIES[step.id]
+    tasks = []
+    for i, step in enumerate(steps, 1):
+        start, end, kind, focus, _ = STUDIES[step.id]
         if not step.start <= start < end <= step.end:
             raise ValueError(f"Study falls outside chapter {step.id}")
-        actions.append(step.model_copy(update={"start": start, "end": end}))
-        tasks.append(Task(first=step.id, title=step.title, action_step=step.id, phase=0,
-                          focus=focus, movement=movement))
-        centers[step.id] = center
-    with TemporaryDirectory(dir=visuals.parent) as tmp:
-        guide = build_guide(actions, [], root / media, Path(tmp), plan=Plan(tasks=tasks, tips=[]), focus_points=centers)
-        for task in guide["tasks"]:
-            motion = task["motion"]
-            if not motion or not motion.get("schematic"):
-                raise ValueError(f"Missing study for {task['title']}")
-            for key in ("file", "schematic"):
-                src = Path(tmp) / motion[key]
-                name = f"{src.stem}-{hashlib.sha256(src.read_bytes()).hexdigest()[:16]}.jpg"
-                # Publish from the served directory so the file inherits its read
-                # permissions. The renderer's private temporary directory doesn't.
-                with NamedTemporaryFile(dir=visuals, delete=False) as handle:
-                    staged = Path(handle.name)
-                try:
-                    shutil.copyfile(src, staged)
-                    staged.replace(visuals / name)
-                finally:
-                    staged.unlink(missing_ok=True)
-                motion[key] = name
+        with NamedTemporaryFile(dir=visuals, suffix=".jpg", delete=False) as handle:
+            staged = Path(handle.name)
+        try:
+            if not render_schematic(kind, staged):
+                raise ValueError(f"Missing illustration for {step.title}")
+            name = f"diagram-{i}-{hashlib.sha256(staged.read_bytes()).hexdigest()[:16]}.jpg"
+            staged.replace(visuals / name)
+        finally:
+            staged.unlink(missing_ok=True)
+        motion = {"file": name, "schematic": name, "start": start, "end": end, "ratio": 16/9, "grid": GRID}
+        tasks.append({"title": step.title, "members": [step.id], "action": step.id, "focus": focus, "motion": motion})
+    guide = {"tasks": tasks, "tips": []}
     tutorial = Tutorial(project_id=PROJECT, title=meta.title, source=meta.source, revision=0, generated_at=now_iso(),
                         llm="reviewed", steps=[TutorialStep(step=s) for s in steps], learner_guide=guide)
     (root / "render/tutorial.json").write_text(tutorial.model_dump_json(indent=2), encoding="utf-8")
@@ -106,7 +108,12 @@ def prepare(source):
             data = jpeg.tobytes()
             frame = f"draft/keyframes/{sid}-{hashlib.sha256(data).hexdigest()[:16]}.jpg"
             (root / frame).write_bytes(data)
-            steps.append(Step(id=sid, index=i, start=start, end=end, title=title, instruction=instruction,
+            cues = STUDIES[sid][4]
+            bounds = [t for t, _ in cues] + [end]
+            if bounds[0] != start or any(a >= b for a,b in zip(bounds,bounds[1:])):
+                raise ValueError(f"Invalid action times for {sid}")
+            phases = [SubStep(start=t, end=to, caption=label) for (t,label),to in zip(cues,bounds[1:])]
+            steps.append(Step(substeps=phases, id=sid, index=i, start=start, end=end, title=title, instruction=instruction,
                               expected_result=outcome, confidence=1, keyframe_paths=[frame]))
     finally:
         capture.release()
@@ -115,7 +122,7 @@ def prepare(source):
                      duration=215.759819, fps=30000/1001, width=1920, height=1080, frame_count=6464,
                      has_audio=True, video_path=media)
     manifest = Manifest(id=PROJECT, name=name, created_at=now_iso(), video=VideoInput(kind="file", source=media))
-    render_studies(root, media, steps, meta)
+    render_studies(root, steps, meta)
     for path, artifact in [("ingest/meta.json", meta), ("refine/steps.json", StepList(revision=0, steps=steps)),
                            ("project.json", manifest)]:
         (root / path).write_text(artifact.model_dump_json(indent=2), encoding="utf-8")

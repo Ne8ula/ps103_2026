@@ -7,12 +7,24 @@ export function addMissingStudies(course, generated) {
   const steps=course.steps.map(step=>{
     const original=originals.get(step.sourceId);
     const motion=original?.motion;
-    if(step.motion||step.hideDiagram||!motion||motion.start<step.start||motion.end>step.end)return step;
+    if(step.hideDiagram||!motion||motion.start<step.start||motion.end>step.end)return step;
+    if(step.motion){
+      // Older prepared studies paired a filtered camera sheet with an edge trace.
+      // Upgrade that generated pair only when it still represents the same excerpt.
+      const legacy=generated.id==='nozzle-cleaning'&&motion.file===motion.schematic&&
+        /^task-\d+-[a-f0-9]{16}\.jpg$/.test(step.motion.file)&&
+        step.motion.start===motion.start&&step.motion.end===motion.end;
+      if(!legacy)return step;
+    }
     const kept=playbackRanges(step).reduce((total,clip)=>
       total+Math.max(0,Math.min(clip.end,motion.end)-Math.max(clip.start,motion.start)),0);
     if(kept+.001<motion.end-motion.start)return step;
     changed=true;
-    return {...step,motion,focus:step.focus||original.focus};
+    const captions=step.captions||[];
+    const defaultCaption=captions.length===1&&captions[0].caption===original.title;
+    const timedActions=original.captions?.filter(c=>c.start<step.end&&c.end>step.start);
+    return {...step,motion,focus:step.focus||original.focus,
+      ...((!captions.length||defaultCaption)&&timedActions?.length?{captions:timedActions}:{})};
   });
   return changed?{...course,steps}:course;
 }

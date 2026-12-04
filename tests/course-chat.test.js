@@ -16,6 +16,20 @@ test('upgrading reviewed chapters preserves edits, hidden diagrams and cuts',()=
   assert.equal(addMissingStudies(upgraded,generated),upgraded);
 });
 
+test('reopening the nozzle guide replaces generated traces and restores its timed action panel',()=>{
+  const oldMotion={file:'task-3-0123456789abcdef.jpg',start:33,end:36.7};
+  const motion={file:'diagram-3-new.jpg',schematic:'diagram-3-new.jpg',start:33,end:36.7};
+  const captions=[{start:30,end:34,caption:'Grip the cover'},{start:34,end:37,caption:'Lift the cover'}];
+  const original={sourceId:'s03',title:'Remove cover',focus:'Watch the cover.',start:30,end:37,captions,motion};
+  const generated={id:'nozzle-cleaning',steps:[original]};
+  const step={...original,title:'Expert title',motion:oldMotion,captions:[]};
+  const upgraded=addMissingStudies({steps:[step]},generated);
+  assert.deepEqual(upgraded.steps,[{...step,motion,captions}]);
+  assert.equal(addMissingStudies(upgraded,generated),upgraded);
+  const editedCaptions=[{start:30,end:37,caption:'Expert caption'}];
+  assert.equal(addMissingStudies({steps:[{...step,captions:editedCaptions}]},generated).steps[0].captions,editedCaptions);
+});
+
 // Two reordered chapters. The first contains a cut and a double-speed segment.
 const course={steps:[{title:'Fit the plate'},{title:'Prepare the workspace'}]};
 const timeline={offsets:[{clip:0,end:5},{clip:5,end:10}],tutorial_duration:10,

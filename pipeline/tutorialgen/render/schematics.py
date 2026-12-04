@@ -66,33 +66,101 @@ def draw_frame(kind, progress):
         slab(-115,-75,z,230,150,4)
         path([(-115,75,z),(115,75,z)], BLUE, 3)
         callout((-96,74,z), "Glass cover")
-    elif kind in ("filament_feed", "filament_pull"):
-        # A cutaway shows the direction through the feed opening, without implying
-        # a particular internal drive assembly or a measured extraction distance.
-        feed = kind == "filament_feed"
-        font = ImageFont.load_default(size=38)
-        for side in (-1, 1):
-            outline = [(640+side*x, y) for x,y in [(14,240),(136,240),(136,425),(64,425),
-                                                    (64,456),(18,505),(14,505)]]
-            pen.polygon(outline, fill="#f0f1ef", outline=INK, width=4)
-        if feed:
-            bottom = 370 + 137 * min(p*2,1)
-            tail = max(0,p*2-1)
-            pen.line([(640,72),(640,bottom)],fill=BLUE,width=9)
-            if tail:
-                pen.line([(640,507),(640,507+75*tail),(640+34*tail,507+102*tail)],fill=BLUE,width=6)
+    elif kind in ("cover_out", "cover_in", "tube_out", "filament_feed", "filament_pull"):
+        # The exposed toolhead, inlet collar and nozzle share one coordinate system.
+        height = 89
+        slab(-38,-27,height,76,52,84)
+        for z in (30,37,44):
+            path([(-27,25,z),(24,25,z)],LIGHT)
+        slab(-12,-8,5,24,16,17)
+        face([(-11,8,-12),(11,8,-12),(2,4,-25),(-2,4,-25)])
+        ring(0,0,height+1,9)
+        ring(0,0,height+4,9)
+        ring(0,0,height+4,5,LIGHT)
+        if kind in ("cover_out","cover_in"):
+            travel=p if kind=="cover_out" else 1-p
+            x,y,z=-35*travel,28+65*travel,height+6*travel
+            slab(x-39,y,z,78,13,79)
+            def vent(radius):
+                return [(x+radius*cos(i*pi/24),y+13,z-39+radius*sin(i*pi/24)) for i in range(49)]
+            path(vent(20))
+            path(vent(16),LIGHT)
+            for i in range(16):
+                a=i*pi/8
+                path([(x+r*cos(a),y+13,z-39+r*sin(a)) for r in (17,20)],LIGHT,1)
+            path([(x-39,y+13,z),(x+39,y+13,z)],BLUE,3)
+            callout((x-20,y+13,z),"Front cover")
+        elif kind=="tube_out":
+            bottom=height+4+47*p
+            for x in (-4,4):
+                path([(x,0,bottom),(x,0,bottom+27),(x+5,-2,bottom+42),(x+21,-5,bottom+56)])
+            ring(0,0,bottom,4,BLUE,width=3)
+            callout((0,0,bottom),"Feed tube")
+            callout((8,0,height+4),"Inlet",True)
         else:
-            bottom = 475 - 285*p
-            pen.line([(640,62),(640,bottom)],fill=BLUE,width=9)
-            pen.ellipse((634,bottom-6,646,bottom+6), fill=BLUE)
-        direction = 1 if feed else -1
-        arrow_y = 155 + direction*28*p
-        pen.line([(710,arrow_y-32*direction),(710,arrow_y+32*direction)],fill=BLUE,width=5)
-        pen.line([(695,arrow_y+17*direction),(710,arrow_y+32*direction),(725,arrow_y+17*direction)],fill=BLUE,width=5)
-        pen.text((470,128),"Filament",anchor="rm",font=font,fill=INK)
-        pen.line([(482,130),(568,130),(630,105)],fill=LIGHT,width=3)
-        pen.text((840,440),"Nozzle",font=font,fill=INK)
-        pen.line([(829,466),(744,466),(684,484)],fill=LIGHT,width=3)
+            feed=kind=="filament_feed"
+            if feed:
+                path([(14,-2,190),(3,0,162),(0,0,130),(0,0,height+4)],BLUE,4)
+                # A fresh strand grows below the nozzle and curls onto the surface.
+                strand=[(0,0,-25),(0,0,-25-48*min(1,p/.58))]
+                for j in range(1,1+int(28*max(0,(p-.58)/.42))):
+                    a=j*pi/15
+                    strand.append((11*sin(a),8*(1-cos(a)),-73))
+                path(strand,BLUE,4)
+                callout(strand[-1],"Extruded strand",True)
+            else:
+                tip=height+4+60*p
+                path([(0,0,tip),(0,0,tip+23),(5,0,tip+39),(14,-2,tip+57)],BLUE,4)
+                callout((0,0,tip),"Filament tip")
+                callout((8,0,height+4),"Feed opening",True)
+    elif kind=="home_bed":
+        # Bed rises along its vertical guides below the fixed gantry.
+        z=-27+69*p
+        for x,y in [(-96,45),(96,45),(0,-63)]:
+            path([(x,y,-42),(x,y,119)],LIGHT)
+        slab(-104,-65,z,208,116,7)
+        path([(-104,51,z),(104,51,z)],BLUE,3)
+        slab(-106,-16,130,212,9,6,LIGHT)
+        slab(-18,-20,141,36,32,42)
+        face([(-5,10,99),(5,10,99),(0,9,90)])
+        callout((-85,51,z),"Build plate")
+    elif kind in ("screen_on","target_260","target_190","target_220","heat_off"):
+        # Use the console study's bezel, numerals and selected-key treatment.
+        pen.rounded_rectangle((120,62,1160,635),radius=36,outline=INK,width=4)
+        pen.rounded_rectangle((139,81,1141,616),radius=22,outline=LIGHT,width=2)
+        small=ImageFont.load_default(size=30)
+        large=ImageFont.load_default(size=46)
+        if kind=="screen_on":
+            if progress>=.25:
+                pen.rounded_rectangle((185,133,533,209),radius=9,outline=BLUE,width=3)
+                pen.text((217,153),"Print",font=small,fill=INK)
+                for i,label in enumerate(("Nozzle","Bed","Chamber")):
+                    if progress>.36+.1*i:
+                        y=234+i*105
+                        pen.rounded_rectangle((185,y,533,y+75),radius=9,outline=LIGHT,width=2)
+                        pen.text((217,y+17),label,font=small,fill=INK)
+                if progress>.6:
+                    pen.rounded_rectangle((570,133,1085,519),radius=9,outline=LIGHT,width=2)
+                    slab(-16,-126,8,102,81,6,LIGHT)
+        else:
+            digits={"target_260":"260","target_190":"190","target_220":"220","heat_off":"0"}[kind]
+            pen.text((191,130),"Nozzle & Extruder",font=small,fill=INK)
+            # The simplified nozzle icon sits in the left pane of the filmed display.
+            pen.rounded_rectangle((307,268,397,394),radius=8,outline=INK,width=3)
+            pen.line([(322,394),(342,425),(363,425),(382,394)],fill=INK,width=3)
+            pen.line([(352,230),(352,268)],fill=LIGHT,width=3)
+            pen.text((647,119),"Nozzle Temp",font=small,fill=INK)
+            pen.rounded_rectangle((647,175,1060,255),radius=8,outline=BLUE,width=4)
+            count=min(len(digits),int(progress*(len(digits)+1)))
+            pen.text((852,215),digits[:count]+(" °C" if count else ""),anchor="mm",font=large,fill=BLUE)
+            for j,key in enumerate("123456789 0 "):
+                if key==" ":
+                    continue
+                x,y=647+139*(j%3),275+70*(j//3)
+                selected=count>0 and progress<.94 and key==digits[count-1]
+                pen.rounded_rectangle((x,y,x+125,y+58),radius=6,outline=BLUE if selected else LIGHT,
+                                      fill=BLUE if selected else PAPER,width=2)
+                pen.text((x+62,y+28),key,anchor="mm",font=small,fill=PAPER if selected else INK)
     elif kind == "align_holes":
         slab(-137,-40,0,274,80,14,LIGHT)
         # The template registers against the panel before the holes are drilled.
