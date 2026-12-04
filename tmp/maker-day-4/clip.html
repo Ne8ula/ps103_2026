@@ -1,0 +1,35 @@
+<script>
+(() => {
+  const control=document.createElement('button');
+  control.id='clipbutton';
+  control.textContent='Choose demo video';
+  control.hidden=true;
+  document.querySelector('.controls').append(control);
+  const input=document.createElement('input');
+  input.type='file';
+  input.accept='video/*';
+  input.hidden=true;
+  document.body.append(input);
+  control.onclick=()=>input.click();
+  const active=()=>document.querySelector('.slide:not([hidden]) .poster');
+  input.onchange=()=>{
+    const file=input.files[0], slot=active();
+    if(!file || !slot)return;
+    const previous=slot.querySelector('video');
+    if(previous){URL.revokeObjectURL(previous.src);previous.remove();}
+    const video=document.createElement('video');
+    video.src=URL.createObjectURL(file);
+    video.controls=true;
+    video.playsInline=true;
+    video.setAttribute('aria-label',slot.dataset.clip+' demo recording');
+    slot.append(video);
+    input.value='';
+  };
+  const update=()=>{
+    control.hidden=!active();
+    document.querySelectorAll('.slide[hidden] video').forEach(v=>v.pause());
+  };
+  new MutationObserver(update).observe(document.querySelector('#stage'),{subtree:true,attributes:true,attributeFilter:['hidden']});
+  update();
+})();
+</script>
