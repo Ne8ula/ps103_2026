@@ -74,3 +74,17 @@
 .recorded #walkthrough {width:auto;height:calc(100% - 72px);max-width:100%;aspect-ratio:16/9;object-fit:contain;background:black;display:block;}
 .viewport:has(.recorded:not([hidden])) .controls :is(.count,.full) {visibility:hidden;}
 @media print {@page{size:1600px 900px;margin:0}.slide{zoom:1!important}.poster video{display:none!important;}}
+
+/* Maker Day 4 product introduction. */
+.md4.product-intro .md3-intro {height:150px;}
+.product-overview {display:grid;grid-template-columns:960px 1fr;gap:32px;margin:0 42px;align-items:start;}
+.product-overview figure {margin:0;}
+.product-overview figure img {display:block;width:960px;height:540px;object-fit:contain;border:1px solid var(--rule);}
+.product-overview figcaption {margin-top:12px;font:400 16px/1.4 var(--body);color:var(--secondary);}
+.product-summary {border-top:2px solid var(--blue);padding-top:19px;}
+.product-summary h2 {font:700 33px/1.15 var(--heading);letter-spacing:-1px;margin:8px 0 12px;}
+.product-summary p {font:400 20px/1.45 var(--body);color:var(--secondary);margin:0;}
+.product-summary section+section {margin-top:22px;padding-top:19px;border-top:1px solid var(--rule);}
+.product-summary .product-audience {background:var(--blue);padding:18px 20px;color:white;}
+.product-summary .product-audience small {color:var(--lime);}
+.product-summary .product-audience p {color:white;font-size:17px;margin-top:9px;}

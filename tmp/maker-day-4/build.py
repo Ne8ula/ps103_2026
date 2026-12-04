@@ -40,15 +40,15 @@ def slide(title, sub, group, tag, body):
     slides.append(make_slide(len(slides)+1, title, sub, group, tag, body))
 
 note("0:00–0:12","Opening", "Introduce Team 103. When a lab instructor shows three students the same repair, the fourth student still needs to see exactly what the instructor did. That is the job we took on.", "Final Maker Day, slides 2–3.")
-slide("Who’s learning at the workbench?","Lab instructors keep showing new people how to do the same repairs. One recording can teach the next person.","vision","Who it’s for",'''
-<div class="cols vision">
-<div class="unit primary"><small>First users</small><h2>Cornell Tech<br>MakerLAB</h2><p>People learning to solder or repair a 3D printer.</p></div>
-<div class="unit"><small>Instructor</small><h2>Show how this<br>machine works</h2><p>Check each recorded step against the lab’s instructions.</p></div>
-<div class="unit"><small>Potential buyer</small><h2>Manufacturing<br>training teams</h2><p>Use the same guide to train the next operator.</p></div></div>'''
-+take("Our first repair","An expert shows how to replace a nozzle wiper on a modified X1C printer."))
+slide("Meet BenchMate","Expert recordings become reviewed, step-by-step guides for hands-on work.","product introduction","Meet BenchMate",f'''<div class="product-overview"><figure>{pic(here/'studio.png', 'BenchMate Expert Studio tutorial editor, showing the X1C repair source video, editable tutorial sequence and private preview')}<figcaption>The expert’s view: review the footage and edit the X1C repair tutorial before sharing.</figcaption></figure>
+<div class="product-summary"><section><small>For instructors</small><h2>Show it once.<br>Review each step.</h2><p>Turn a repair recording and the lab’s instructions into a guide.</p></section>
+<section><small>For learners</small><h2>Replay the step<br>in front of you.</h2><p>Follow the video and ask questions about the current task.</p></section>
+<section class="product-audience"><small>Starting in Cornell Tech MakerLAB</small><p>For people learning to solder or repair a 3D printer. Potential buyers: manufacturing training teams.</p></section></div></div>
+''')
+slides[-1]=slides[-1].replace('slide md3 md4', 'slide md3 md4 product-intro')
 note("0:12–0:43","Customer lead","The person using the lesson and the person buying it are different. Our first learner is a novice maker. The instructor knows how the lab’s machine differs from the factory model. The buyer we want to test later is a manufacturer’s training team. We started in MakerLAB because we could watch real novices try a specific task.","Final Maker Day, slide 3. Maker Day 2 and Maker Day 3 customer slides.")
 imgs=root/"tmp/maker-day-3/img"
-slide("How long did it take to learn to solder?","Maker Day 3  /  Two beginners tried the same task, one with each guide","experiments","Learning time",f'''
+slide("Experiment 1: Learning Time","Maker Day 3  /  Two beginners tried the same task, one with each guide","experiments","Learning time",f'''
 <div class="times"><div class="timeRows">
 <div class="timed">{pic(imgs/'learner-youtube.jpg','Learner using YouTube at the soldering bench')}<div><small>YouTube alone</small><div class="barline"><i class="bar grey" style="width:455px"></i><b>19:00</b></div></div></div>
 <div class="timed">{pic(imgs/'learner-benchmate.jpg','Learner using the BenchMate guide at the soldering bench')}<div><small>BenchMate</small><div class="barline blue"><i class="bar" style="width:125.32px"></i><b>5:14</b></div></div></div></div>
@@ -77,13 +77,13 @@ slide("Did the safety notes match the manuals?","Since Maker Day 3  /  Hand-wash
 </div></div>'''
 +take("What we still need to test","Will at least 3 in 4 learners follow the checked instructions during both setup and troubleshooting?"))
 note("1:54–2:29","Safety lead","We checked each tutorial against its own source and whether a rule applied to this setting. Across the two runs the system now finds all five expected safety notes. It previously flagged two false conflicts in hand-washing and six in the printer repair. Both counts fell to zero. The team’s separate review found three incorrect notes out of twenty. That is why experts review notes before publication. We still need the learner test to see whether beginners continue after the routine step and again after troubleshooting.","Final Maker Day, slide 5, for the 17/20 hand check. pipeline/eval/results/rag/LLM_RUNS.md, gemini recorded and gemini-after2 rows, for the expected-note and false-conflict counts. Maker Day 3, Experiment 2, and M5 Experiment Card 2.")
-slide("Did the chat answers point to the right source?","Since Maker Day 3  /  We asked 52 questions about two tutorials","experiments","Learner chat",'''
+slide("Experiment 4: Learner Chat","Since Maker Day 3  /  We asked 52 questions about two tutorials","experiments","Learner chat",'''
 <div class="cols measures">
 <div class="unit"><small>Questions the guides covered</small><strong>44/45</strong><h2>received an answer</h2><div class="track"><i class="bar" style="width:97.78%"></i></div></div>
 <div class="unit"><small>Of those 44 answers</small><strong>42/44</strong><h2>pointed to the right source</h2><div class="track"><i class="bar" style="width:95.45%"></i></div></div>
 <div class="unit"><small>Questions outside the guides</small><strong>7/7</strong><h2>went unanswered</h2><div class="track"><i class="bar" style="width:100%"></i></div></div></div>
 <p class="latency">Median wait for an answer was 4.3 seconds for the printer repair and 7.1 seconds for hand-washing.</p>'''
-+take("What changed","In a separate test on our laptop, the source backed up only 7 of 11 answers. Experts can now save answers they’ve checked."))
++take("What changed","Experts can now save answers they’ve checked."))
 note("2:29–3:04","Safety lead","Our first chat test included 45 answerable questions and seven deliberately outside the lesson. The median answer took 4.3 seconds for the printer and 7.1 seconds for hand-washing. We timed the wait. We still need to see how long a learner at the printer is willing to wait. A source match is also a limited check. When we read each answer from our laptop test and the passage it cited together, only seven of eleven answers were supported. Now an expert can save a reviewed answer for a recurring question, with its source visible at the step.","pipeline/eval/results/rag/CHAT.md for both recorded Gemini runs, as reported in the supplied draft. docs/evidence/x1c-study/chat-audit.md for the separate local free-text audit. README.md, Tune and test chat.")
 
 def demo(title, subtitle, tag, image_name, audience, action, why, alt):
@@ -126,7 +126,7 @@ demo_page=f'''<article class="slide md3 md4 recorded" hidden data-title="Recorde
 <h1 id="demo-title">Recorded Demo</h1>
 <video id="walkthrough" controls muted playsinline preload="metadata" aria-label="Full BenchMate walkthrough" src="data:video/mp4;base64,{video}"></video>
 </div></article>'''
-repair_page=make_slide(4,"One repair video became a seven-step guide",
+repair_page=make_slide(4,"Experiment 2: Guide Creation",
     "Since Maker Day 3  /  A 13½-minute nozzle-wiper repair on the X1C printer",
     "experiments","Building the guide",'''
 <div class="repair-layout">
@@ -141,7 +141,7 @@ repair_page=make_slide(4,"One repair video became a seven-step guide",
   </div>
 </div>'''+take("Why the instructor reviews the cuts","BenchMate found 1 of 6 step changes within five seconds on its own. The instructor set the final cuts."))
 
-safety_page=make_slide(5,"How well did the safety notes match the manuals?",
+safety_page=make_slide(5,"Experiment 3: Safety Notes",
     "Since Maker Day 3  /  Each note cites a rule. Only “must” or “shall” can trigger a critical flag.",
     "experiments","Safety notes",f'''
 <div class="sop-results">
@@ -163,6 +163,12 @@ for n,page in enumerate(slides[9:],8):
     if n==9:
         page=page.replace("We’d keep going with an eight-person lab trial","What's Next").replace('data-title="Next experiment"', '''data-title="What's Next"''').replace(' / NEXT EXPERIMENT</span>'," / WHAT'S NEXT</span>")
     live_pages.append(re.sub(r'(<span>)\d{2}( / [^<]+</span></footer>)',rf'\g<1>{n:02d}\2',page))
+# Reuse the requested workflow slide from Maker Day 2 after the product introduction.
+workflow_source=(root/'BenchMate_Maker_Day_2.html').read_text(encoding='utf-8')
+workflow=next(a for a in re.findall(r'<article\b.*?</article>',workflow_source,re.S) if 'How BenchMate Works' in a)
+live_pages.insert(2,workflow.replace('Maker Day 2','Maker Day 4'))
+for i,page in enumerate(live_pages,1):
+    live_pages[i-1]=re.sub(r'(<span>)\d{2}( / [^<]+</span></footer>)',lambda m:m[1]+f'{i:02}'+m[2],page)
 live=document(live_pages)
 live=live.replace('</style>',(here/'live-evidence.css').read_text(encoding='utf-8')+'</style>',1)
 live=live.replace("input,textarea,select,[contenteditable]","input,textarea,select,video,[contenteditable]")
