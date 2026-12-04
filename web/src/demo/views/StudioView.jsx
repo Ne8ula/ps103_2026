@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
-import { Stepper, Disclosure } from '../../ui';
+import { Stepper, Disclosure,Button } from '../../ui';
 import { ApiConsole } from '../components/ApiConsole.jsx';
 import { ProjectsScreen } from '../components/studio/ProjectsScreen.jsx';
 import { ProjectPanel } from '../components/studio/ProjectPanel.jsx';
@@ -10,12 +10,33 @@ import { ReviewPanel } from '../components/studio/ReviewPanel.jsx';
 import { PublishPanel } from '../components/studio/PublishPanel.jsx';
 import { useStudio, useReviewItems, STUDIO_STEPS } from '../lib/useStudio.js';
 
+import Studio from '../../../../src/studio/Studio.jsx';
+import {PipelinePanel} from '../../../../src/studio/PipelinePanel.jsx';
+import {canPreview} from '../../../../src/studio/model.js';
+import {draftKey,read,saveDraft} from '../../../../src/studio/library.js';
+import {benchData,currentCourse} from '../lib/course.js';
+import {CourseChat} from '../components/CourseChat.jsx';
+import {BenchView} from './BenchView.jsx';
+import '../../../../src/studio/studio.css';
+
 const TITLES = ['New project', 'Add materials', 'AI annotation', 'A few questions for you', 'Finalize and publish'];
 
 /** Studio: training leads see all their projects and turn manuals, SOPs and recordings into a reviewed course. */
-export function StudioView({ D, openRaw }) {
-  const items = useReviewItems(D);
-  const st = useStudio(D, items);
+export function StudioView({ D, openRaw, active }) {
+  const sampleItems=useReviewItems(D);
+  const st=useStudio(D,sampleItems);
+  const [library,setLibrary]=useState(false);
+  const [review,setReview]=useState(null);
+  const [chatDraft,setChatDraft]=useState(null);
+  const live=!!st.rec?.pipelineId;
+  const packet=useMemo(()=>{
+    const g=st.rec?.generated;
+    if(!live)return D;
+    const steps=g?.steps||[];
+    const before={steps:{steps},questions:{questions:g?.questions||[]},compliance:{steps:steps.map(s=>({step_id:s.id,notes:s.notes}))}};
+    return {...D,before,answers:[],subs:{raw:(g?.transcript||[]).map(l=>[l.start,l.end,l.text])}};
+  },[D,live,st.rec?.generated]);
+  const items=useReviewItems(packet);
   const [screen, setScreen] = useState('projects'); // projects | flow
   const [highlight, setHighlight] = useState(null);
   const top = useRef(null);
@@ -26,47 +47,90 @@ export function StudioView({ D, openRaw }) {
   }, [st.step, screen]);
 
   const toProjects = (hl = null) => { setHighlight(hl); setScreen('projects'); };
-  const openProject = (id) => { st.open(id); setScreen('flow'); };
+  const openProject = (id) => { setReview(null);st.open(id); setScreen('flow'); };
   const newProject = () => { st.startNew(); setScreen('flow'); };
   const remove = (id) => { if (confirm('Delete this draft?')) st.projects.remove(id); };
 
+  const returnToProject=()=>setScreen(st.published?'revision':'flow');
+  function importRecording(generated,replace){
+    if(!generated){setLibrary(false);openProject('sample-x1c');return;}
+    const id='python-'+generated.id, old=st.projects.get(id);
+    if(!old||replace){
+      const project={...generated,id,pipelineId:generated.id};
+      if(replace)saveDraft(project,read(draftKey(id))?.revision||0);
+      st.projects.save(id,{name:generated.title,pipelineId:generated.id,generated:project,status:old?.status||'draft',materials:[],step:old?.status==='published'?4:2,reached:old?.status==='published'?4:2,applied:old?.status==='published'?'done':'idle',annotated:true,decisions:old?.decisions||{},createdAt:old?.createdAt||Date.now()});
+    }
+    setLibrary(false);openProject(id);setScreen('editor');
+  }
+  const previewCourse=course=><BenchView D={D} course={course} active preview/>;
+  if(!active)return null;
+  if(screen==='editor'&&st.rec)return <Studio key={st.rec.id} project={currentCourse(D,st.rec)} onExit={returnToProject}
+    onContinue={st.step===2&&!st.published?()=>{st.go(3);setScreen('flow');}:undefined}
+    renderPreview={previewCourse} onReviewed={c=>setReview({id:c.id,revision:c.revision})}/>;
   if (screen === 'projects') {
     return (
       <div className="dm-studio" ref={top}>
         <section className="dm-create__panel">
-          <ProjectsScreen projects={st.projects} total={items.all.length} highlight={highlight} onOpen={openProject} onNew={newProject} onDelete={remove} />
+          <ProjectsScreen projects={st.projects} total={items.all.length} highlight={highlight} onOpen={openProject} onNew={newProject} onDelete={remove} onImport={()=>setLibrary(true)} />
         </section>
+        {library&&<PipelinePanel onOpen={importRecording} onClose={()=>setLibrary(false)}/>}
       </div>
     );
   }
 
+  const course=st.rec&&currentCourse(D,st.rec);
+  const valid=course&&canPreview(course);
+  const isRevision=screen==='revision';
+  const showPublished=st.published&&!isRevision;
+  const reviewed=review?.id===course?.id&&review?.revision===course?.revision;
+  function publishCourse(){
+    const latest=currentCourse(D,st.projects.get(st.rec.id));
+    if(!reviewed||latest.revision!==review.revision||latest.id!==review.id){
+      setReview(null);st.setError('The draft has changed. Preview the latest edits to publish.');return;
+    }
+    try{toProjects(st.publish(latest));}catch{st.setError('Could not save the publication in this browser. Your draft is still available.');}
+  }
+  function openPreview(){setReview({id:course.id,revision:course.revision});setScreen('preview');}
+  if(screen==='preview'&&course)return <section className="dm-stack-lg"><h2>Private learner preview</h2>
+    <div className="dm-row"><Button variant="secondary" onClick={returnToProject}>Back to finalize</Button><Button onClick={()=>setScreen('editor')}>Edit footage</Button></div>
+    {previewCourse(course)}</section>;
   const panel = [
     <ProjectPanel key="p" project={st.rec} onCreate={st.createProject} />,
-    <MaterialsPanel key="m" materials={st.materials} onAddSamples={st.addSamples} onAddFiles={st.addFiles} onRemove={st.removeMaterial} onKind={st.setKind}
+    <MaterialsPanel busy={st.busy} key="m" materials={st.materials} onAddSamples={st.addSamples} onAddFiles={st.addFiles} onRemove={st.removeMaterial} onKind={st.setKind}
       onStart={st.annotated ? () => st.go(2) : st.annotate} />,
-    <AnnotatePanel key="a" D={D} stages={st.genStages} done={st.annotated} items={items} onSkip={st.skipGen} onNext={() => st.go(3)} />,
-    <ReviewPanel key="r" D={D} items={items} decisions={st.decisions} onDecide={st.decide} applied={st.applied} rerunStages={st.rerunStages}
+    <AnnotatePanel course={course} onApprove={()=>st.go(3)} key="a" live={live} D={packet} stages={st.genStages} done={st.annotated} items={items} onSkip={st.skipGen} onNext={() => setScreen('editor')} />,
+    <ReviewPanel key="r" live={live} source={st.rec?.generated?.video} D={packet} items={items} decisions={st.decisions} onDecide={st.decide} applied={st.applied} rerunStages={st.rerunStages}
       onApply={st.apply} onSkip={st.skipRerun} />,
-    <PublishPanel key="u" D={D} project={st.rec} items={items} decisions={st.decisions} published={st.published}
-      onPublish={() => toProjects(st.publish())} openRaw={openRaw} />,
+    <PublishPanel key="u" D={D} project={st.rec} items={items} decisions={st.decisions} published={showPublished} course={course} valid={valid} reviewed={reviewed} onEdit={()=>setScreen('editor')} onPreview={openPreview}
+      onPublish={publishCourse} openRaw={openRaw} />,
   ][st.published ? 4 : st.step];
 
   return (
     <div className="dm-studio" ref={top}>
-      <button type="button" className="dm-back" onClick={() => toProjects()}><ArrowLeft aria-hidden="true" />All projects</button>
+      {st.error&&<p className="st-error" role="alert">{st.error}</p>}
+      <button disabled={st.busy} type="button" className="dm-back" onClick={() => toProjects()}><ArrowLeft aria-hidden="true" />All projects</button>
       {!st.published && (
-        <div className="dm-create__stepper"><Stepper steps={STUDIO_STEPS} current={st.step} reached={st.reached} onSelect={st.go} label="Course creation" /></div>
+        <div className="dm-create__stepper"><Stepper steps={STUDIO_STEPS} current={st.step} reached={st.reached} onSelect={i=>{if(!st.busy){setReview(null);st.go(i);}}} label="Course creation" /></div>
       )}
       <section className="dm-create__panel" aria-labelledby="dm-panel-title">
         <div className="dm-panel-head">
-          <h2 id="dm-panel-title" className="dm-create__title">{st.published ? st.rec.name : TITLES[st.step]}</h2>
+          <h2 id="dm-panel-title" className="dm-create__title">{showPublished ? st.rec.name : TITLES[st.published?4:st.step]}</h2>
           {st.rec && !st.published && st.step > 0 && st.step < 4 && <span className="dm-small muted">{st.rec.name}</span>}
         </div>
         {panel}
+        {valid&&(st.step===4||st.published)&&<>
+          <Button variant="secondary" onClick={()=>setChatDraft(course)}>Tune and test chat</Button>
+          {chatDraft&&<CourseChat open course={chatDraft} data={benchData(chatDraft)} onClose={()=>setChatDraft(null)}
+            onSave={chatGuidance=>{
+              setChatDraft(saveDraft({...chatDraft,chatGuidance},chatDraft.revision));
+              setReview(null);
+              if(st.published)setScreen('revision');
+            }}/>}
+        </>}
       </section>
-      <Disclosure summary="API calls" meta={String(st.calls.length)} className="dm-apicalls">
+      {!live&&<Disclosure summary="API calls" meta={String(st.calls.length)} className="dm-apicalls">
         <ApiConsole calls={st.calls} />
-      </Disclosure>
+      </Disclosure>}
     </div>
   );
 }

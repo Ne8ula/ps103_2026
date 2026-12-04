@@ -1,0 +1,137 @@
+[
+  {
+    "project": "hand-washing-gemini-7c839f",
+    "course": "Hand-washing",
+    "request": {
+      "question": "How long do I need to actually scrub?",
+      "step_id": "s02",
+      "history": []
+    },
+    "response": {
+      "answer": "The tutorial recommends scrubbing your hands and wrists for at least 20 seconds to ensure a thorough clean. The FDA Food Code asks food employees to rub their hands together vigorously for at least 10 to 15 seconds. Research cited in that code indicates a minimum scrub of 10 to 15 seconds is necessary to remove pathogens, though a minimum of 15 seconds is required when using antimicrobial soap.",
+      "answerable": true,
+      "citations": [
+        {
+          "source": "tutorial",
+          "doc_name": "tutorial",
+          "page": null,
+          "quote": "Scrub hands and wrists for 20 seconds. Rub your hands together for at least 20 seconds to ensure a thorough clean.",
+          "chunk_id": "step:s02",
+          "step_id": "s02"
+        },
+        {
+          "source": "document",
+          "doc_name": "fda-food-code-2022.pdf",
+          "page": 61,
+          "quote": "(3) Rub together vigorously for at least 10 to 15 seconds while:",
+          "chunk_id": "d01:78",
+          "step_id": null
+        },
+        {
+          "source": "document",
+          "doc_name": "fda-food-code-2022.pdf",
+          "page": 346,
+          "quote": "Research has shown a minimum 10-15 second scrub is necessary to remove transient pathogens from the hands and when an antimicrobial soap ...",
+          "chunk_id": "d01:622",
+          "step_id": null
+        }
+      ],
+      "step_refs": [
+        "s02"
+      ]
+    }
+  },
+  {
+    "project": "hand-washing-gemini-7c839f",
+    "course": "Hand-washing",
+    "request": {
+      "question": "And the scrubbing part?",
+      "step_id": "s02",
+      "history": [
+        {
+          "role": "user",
+          "text": "How long should I wash my hands?"
+        }
+      ]
+    },
+    "response": {
+      "answer": "The tutorial advises rubbing your hands together for at least 20 seconds, covering the backs of your hands, between your fingers, and up to your wrists. You should interlace your fingers and pay close attention to scrubbing around your thumbs and under your fingernails. The FDA Food Code asks food employees to rub vigorously for at least 10 to 15 seconds to create the friction necessary to loosen microorganisms. It notes that the area under the fingernails requires particular attention because it has the largest concentration of microbes.",
+      "answerable": true,
+      "citations": [
+        {
+          "source": "tutorial",
+          "chunk_id": "step:s02",
+          "step_id": "s02",
+          "doc_name": "tutorial",
+          "page": null,
+          "quote": "Rub your hands together for at least 20 seconds to ensure a thorough clean. ..."
+        },
+        {
+          "source": "document",
+          "chunk_id": "d01:78",
+          "doc_name": "fda-food-code-2022.pdf",
+          "page": 61,
+          "step_id": null,
+          "quote": "(3) Rub together vigorously for at least 10 to 15 seconds while: (a) Paying particular attention to removing soil from underneath the fin..."
+        },
+        {
+          "source": "document",
+          "chunk_id": "d01:622",
+          "doc_name": "fda-food-code-2022.pdf",
+          "page": 346,
+          "step_id": null,
+          "quote": "It is the abrasive action obtained by vigorously rubbing the surfaces being cleaned that loosens the transient microorganisms on the hands."
+        },
+        {
+          "source": "document",
+          "chunk_id": "d01:621",
+          "doc_name": "fda-food-code-2022.pdf",
+          "page": 345,
+          "step_id": null,
+          "quote": "The area under the fingernails, known as the \"subungal space\", has by far the largest concentration of microbes on the hand ..."
+        }
+      ],
+      "step_refs": [
+        "s02"
+      ]
+    }
+  },
+  {
+    "project": "x1c-wiper-mod-livestream-a21371",
+    "course": "X1C wiper",
+    "request": {
+      "question": "The Bambu guide uses one screw. Why does this use more?",
+      "step_id": "s16",
+      "history": []
+    },
+    "response": {
+      "answer": "This tutorial describes the SteinWipe modification rather than the stock wiper installation. The modification uses a three-screw assembly consisting of one M3x6 center screw for the backing plate and two M3x8 screws for the wiper plate. The one-screw procedure found in the Bambu guide only applies to the factory stock wiper.",
+      "answerable": true,
+      "citations": [
+        {
+          "source": "expert",
+          "doc_name": "expert answers",
+          "page": null,
+          "quote": "This is the SteinWipe mod, not the stock wiper. One M3x6 center screw holds the backing plate and two M3x8 screws hold the wiper plate. B...",
+          "chunk_id": "expert:q001",
+          "step_id": null
+        }
+      ],
+      "step_refs": []
+    }
+  },
+  {
+    "project": "x1c-wiper-mod-livestream-a21371",
+    "course": "X1C wiper",
+    "request": {
+      "question": "How do I replace the hotend on the X1C?",
+      "history": []
+    },
+    "response": {
+      "answer": "The tutorial and its documents do not cover replacing the hotend, but the closest thing they cover is replacing the nozzle wiper.",
+      "answerable": false,
+      "citations": [],
+      "step_refs": []
+    }
+  }
+]

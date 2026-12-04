@@ -1,0 +1,235 @@
+{
+  "tasks": [
+    {
+      "title": "Open the printer workspace",
+      "members": [
+        "s01",
+        "s02"
+      ],
+      "focus": "Watch how the glass cover clears the frame.",
+      "motion": {
+        "file": "task-1.jpg",
+        "start": 50.733,
+        "end": 52.733,
+        "ratio": 1.7777777777777777,
+        "grid": 6,
+        "schematic": "diagram-1.jpg"
+      },
+      "action": "s01"
+    },
+    {
+      "title": "Position the drilling template",
+      "members": [
+        "s03",
+        "s04"
+      ],
+      "focus": "Watch the template edge relative to the frame.",
+      "motion": {
+        "file": "task-2.jpg",
+        "start": 130.46699999999998,
+        "end": 135.46699999999998,
+        "ratio": 1.7777777777777777,
+        "grid": 6,
+        "schematic": "diagram-2.jpg"
+      },
+      "action": "s04"
+    },
+    {
+      "title": "Drill the mounting holes",
+      "members": [
+        "s05",
+        "s06"
+      ],
+      "focus": "Follow the bit as it enters the guide hole.",
+      "motion": {
+        "file": "task-3.jpg",
+        "start": 175.2665,
+        "end": 180.2665,
+        "ratio": 1.7777777777777777,
+        "grid": 6,
+        "schematic": "diagram-3.jpg"
+      },
+      "action": "s05"
+    },
+    {
+      "title": "Clean the holes and rails",
+      "members": [
+        "s07",
+        "s08"
+      ],
+      "focus": "Follow the vacuum nozzle along the rail.",
+      "motion": {
+        "file": "task-4.jpg",
+        "start": 311.233,
+        "end": 316.233,
+        "ratio": 1.7777777777777777,
+        "grid": 6,
+        "schematic": "diagram-4.jpg"
+      },
+      "action": "s08"
+    },
+    {
+      "title": "Fit the backing plate",
+      "members": [
+        "s09",
+        "s10",
+        "s11",
+        "s12"
+      ],
+      "focus": "Watch the outside holes line up while the center screw is loose.",
+      "motion": {
+        "file": "task-5.jpg",
+        "start": 398.36,
+        "end": 403.36,
+        "ratio": 1.7777777777777777,
+        "grid": 6,
+        "schematic": "diagram-5.jpg",
+        "phases": [
+          [
+            0,
+            "Center screw loosely threaded"
+          ],
+          [
+            0.12,
+            "Align the two outside holes"
+          ],
+          [
+            0.75,
+            "Snug the center screw"
+          ]
+        ],
+        "sourceRange": [
+          383.64,
+          417.52
+        ]
+      },
+      "action": "s10"
+    },
+    {
+      "title": "Mount and align the wiper",
+      "members": [
+        "s13",
+        "s14",
+        "s15",
+        "s16",
+        "s17",
+        "s18",
+        "s19",
+        "s20",
+        "s21"
+      ],
+      "focus": "Watch the wiper mount move slightly around the screw.",
+      "motion": {
+        "file": "task-6.jpg",
+        "start": 479.933,
+        "end": 482.933,
+        "ratio": 1.7777777777777777,
+        "grid": 6,
+        "schematic": "diagram-6.jpg",
+        "phases": [
+          [
+            0,
+            "Check upward and downward play"
+          ],
+          [
+            0.5,
+            "Check side-to-side play"
+          ],
+          [
+            0.97,
+            "The mount should move freely"
+          ]
+        ],
+        "sourceRange": [
+          479.14,
+          491.14
+        ]
+      },
+      "action": "s14"
+    },
+    {
+      "title": "Check the nozzle position",
+      "members": [
+        "s22"
+      ],
+      "focus": "Follow the X-axis homing command in the console input.",
+      "motion": {
+        "file": "task-7.jpg",
+        "start": 732.905,
+        "end": 737.905,
+        "ratio": 1.7777777777777777,
+        "grid": 6,
+        "schematic": "diagram-7.jpg",
+        "phases": [
+          [
+            0,
+            "Locate the console input"
+          ],
+          [
+            0.12,
+            "Enter G28"
+          ],
+          [
+            0.76,
+            "X selects the axis to home"
+          ]
+        ],
+        "sourceRange": [
+          707.02,
+          730.55
+        ]
+      },
+      "action": "s22"
+    }
+  ],
+  "tips": [
+    {
+      "id": "speech-17-19",
+      "kind": "Technique",
+      "label": "Holding the backing plate",
+      "start": 369.41,
+      "end": 393.32,
+      "quote": "not to drop this. If you got really big hands, you could just put some tape around your fingers that will stick to the backing plate and then it won't drop by accident. We'll just thread in that center screw just to hold it in place and",
+      "diagram": {
+        "file": "speech-17-19.jpg",
+        "alt": "A loop of tape around a fingertip contacts the backing plate and helps hold it in place."
+      }
+    },
+    {
+      "id": "speech-22-26",
+      "kind": "Safety",
+      "label": "Avoid overtightening the center screw",
+      "start": 408.64,
+      "end": 436.28,
+      "quote": "we'll tighten down the center and make sure that you don't over tighten. You just want to make it snug so it's not going to come loose and it's not going to teeter. If you start to over tighten it, it'll bend in the center causing the outsides to kind of go out and then you'll have a hard time getting your screws to line up and that's it. Holes are installed or drilled.",
+      "diagram": {
+        "file": "speech-22-26.jpg",
+        "alt": "In side view, the snug plate stays flat. With the center overtightened, its outer ends bow away from the panel."
+      }
+    },
+    {
+      "id": "speech-39-42",
+      "kind": "Technique",
+      "label": "Seat the wiper without stressing the screws",
+      "start": 506.78,
+      "end": 528.04,
+      "quote": "challenge to try to get that plate tightened down in the correct position. That way, this top part of the wiper is resting on the top plane here and it's pushed all the way to the side and you're not putting any additional stress on the screws. Because the idea with these screws is that you can take the screws",
+      "diagram": {
+        "file": "speech-39-42.jpg",
+        "alt": "The wiper mount rests on the top ledge and meets the side stop. Both contact surfaces are highlighted."
+      }
+    },
+    {
+      "id": "speech-50-53",
+      "kind": "Safety",
+      "label": "Check nozzle clearance",
+      "start": 571.16,
+      "end": 594.74,
+      "quote": "way in between each one of these little nubs. And that's the part that it really became critical to get these wipers dialed in perfectly because if it's off half a millimeter, then you're basically shearing the nubs off with the nozzle tip. So in the newest release I did some experimenting and I found that with",
+      "diagram": {
+        "file": "speech-50-53.jpg",
+        "alt": "Viewed from above, the nozzle path runs through the gap between two rows of raised wiper nubs."
+      }
+    }
+  ]
+}

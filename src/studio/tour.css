@@ -1,0 +1,27 @@
+dialog.st-tour {
+  position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;
+  padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:hidden;
+  color:var(--ink);backdrop-filter:none;
+}
+.st-tour::backdrop {background:transparent;backdrop-filter:none}
+html:has(dialog.st-tour[open]) {overflow:hidden}
+.st-tour-ring {
+  position:absolute;pointer-events:none;border:2px solid #d6e879;border-radius:7px;
+  box-shadow:0 0 0 2px #243561,0 0 0 200vmax #101b39b8;
+}
+.st-tour-card {
+  position:absolute;width:min(340px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;
+  padding:17px 18px 14px;background:#fafbff;border:1px solid #bac7e4;border-radius:12px;
+  box-shadow:0 10px 30px #101b393d;font-family:var(--heading);
+}
+.st-tour-meta,.st-tour-meta span,.st-tour-actions {display:flex;align-items:center;gap:7px}
+.st-tour-meta {justify-content:space-between;color:var(--blue);font:11px var(--technical);text-transform:uppercase}
+.st-tour-progress {height:2px;background:#dce3f5;margin:11px 0 14px}
+.st-tour-progress i {display:block;height:100%;background:var(--blue);transition:width .16s ease-out}
+.st-shell .st-tour-card h2 {font:650 21px/1.18 var(--heading);letter-spacing:-.035em;outline:none}
+.st-tour-card p {font:15px/1.45 var(--heading);color:#454f65;margin:7px 0 16px}
+.st-tour-actions .quiet {margin-right:auto;border:0;background:transparent;padding:0 4px;color:#495777}
+.st-tour-actions button {min-height:40px}
+@media(max-width:760px){.st-header .st-tour-launch span{display:none}.st-header .st-tour-launch{width:34px;padding:0}}
+@media(max-width:380px){.st-header:has(.st-tour-launch) .st-brand span{display:none}}
+@media(prefers-reduced-motion:reduce){.st-tour-progress i{transition:none}}

@@ -1,20 +1,12 @@
-import { useEffect, useState } from 'react';
+import raw from '../../../../pipeline/demo/out/media/raw.mp4?url';
+import tutorial from '../../../../pipeline/demo/out/media/tutorial.mp4?url';
+import before from '../../../../pipeline/demo/capture/before.json';
+import after from '../../../../pipeline/demo/capture/after.json';
+import api_log from '../../../../pipeline/demo/capture/api_log.json';
+import manifest from '../../../../pipeline/projects/x1c-wiper-mod-livestream-a21371/project.json';
+import answers from '../../../../pipeline/demo/capture/answers.json';
+import recording from './recording.json';
 
-export const MEDIA = {
-  raw: '../demo-data/media/raw.mp4',
-  tutorial: '../demo-data/media/tutorial.mp4',
-};
-
-/** Loads data.json written by pipeline/demo/build_demo.py. */
-export function useDemoData() {
-  const [state, setState] = useState({ status: 'loading', data: null, error: null });
-  useEffect(() => {
-    let live = true;
-    fetch('../demo-data/data.json')
-      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .then((data) => live && setState({ status: 'ready', data, error: null }))
-      .catch((error) => live && setState({ status: 'error', data: null, error }));
-    return () => { live = false; };
-  }, []);
-  return state;
-}
+export const MEDIA = {raw,tutorial};
+const data = {...recording, before, after, api_log, manifest, answers};
+export const useDemoData = () => ({status:'ready', data});

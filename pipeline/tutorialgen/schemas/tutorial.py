@@ -46,6 +46,7 @@ class TutorialStep(Artifact):
 class Tutorial(Artifact):
     """render/tutorial.json"""
 
+    learner_guide: dict = Field(default_factory=dict, description="Main tasks, motion diagram references and source-timed spoken tips")
     project_id: str
     title: str
     source: str
