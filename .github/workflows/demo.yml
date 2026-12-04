@@ -35,7 +35,24 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: web/dist
+      - name: Package the invite-only server
+        env:
+          VITE_INVITED_HOST: 'true'
+        run: |
+          npm run build
+          target="$RUNNER_TEMP/benchmate-server"
+          sample=pipeline/demo/capture/home/x1c-wiper-mod-livestream-a21371
+          mkdir -p "$target/web" "$target/pipeline"
+          cp -r web/dist "$target/web/"
+          cp -r deploy "$target/"
+          cp -r pipeline/tutorialgen pipeline/pyproject.toml "$target/pipeline/"
+          cp --parents "$sample/project.json" "$sample/refine/steps.json" "$sample/questions/questions.json" "$sample/inputs/answers.json" "$target/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmate-invited-server
+          path: ${{ runner.temp }}/benchmate-server
   deploy:
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     permissions:
