@@ -194,6 +194,8 @@ def lift_to_parents(hits: list[Hit], parents: dict[str, DocChunk], top_k: int | 
     out: list[Hit] = []
     have: set[str] = set()
     for h in hits:
+        if top_k is not None and len(out) >= top_k:
+            break
         pid = h.chunk.parent_id
         if pid is None or pid not in parents:
             if h.chunk.id not in have:
@@ -204,8 +206,6 @@ def lift_to_parents(hits: list[Hit], parents: dict[str, DocChunk], top_k: int | 
             continue
         have.add(pid)
         out.append(Hit(parents[pid], h.score, h.bm25_rank, h.dense_rank, h.facets + [f"child:{h.chunk.id}"], h.neighbour_of))
-        if top_k is not None and len(out) >= top_k:
-            break
     return out
 
 

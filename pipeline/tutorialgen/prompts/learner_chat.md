@@ -43,3 +43,9 @@ Question: {question}
 Evidence:
 
 {chunks}
+
+Question to answer: {question}
+Choose the numbered sentence that directly answers the question about the selected task.
+Copy its chunk's exact id into chunk_id and its sentence number into sentence_ids.
+Use that sentence's wording for the answer. If more detail is needed, cite the sentence
+that provides it. Every answerable response requires at least one supporting citation.

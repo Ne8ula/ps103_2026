@@ -92,7 +92,7 @@ def test_uncited_or_ungrounded_answers_are_withheld(tmp_path):
 
     no = answer_question(p, q, llm=_Scripted(lambda req: ChatOutput(
         answerable=False, answer="The tutorial does not cover that.", step_refs=["s03"], citations=[])))
-    assert not no.answerable and no.answer == "The tutorial does not cover that." and no.step_refs == ["s03"]
+    assert not no.answerable and no.answer == "The tutorial and its documents do not cover this." and no.step_refs == ["s03"]
 
 
 def test_a_tutorial_citation_points_to_its_step(tmp_path):

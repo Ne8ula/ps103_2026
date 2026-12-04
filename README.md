@@ -46,6 +46,8 @@ In Bench, select a task and open **Ask about this task**. The video pauses where
 
 Free-form questions use the Python service and a configured model. Type `@1:30` or select `@Chapter 2` to reference the edited guide. The client sends the question, conversation history, recording position and referenced moments to `/projects/{id}/chat`.
 
+To try live questions on your computer, install the Node and Python dependencies above, open Ollama, and run `ollama pull llama3.2` once. From the repo root, run `npm run studio:local` and open [the live X1C learner demo](http://127.0.0.1:5186/demo/#bench). Select a task, open **Ask about this task**, and type a question. The chat panel shows **Live · project evidence** when connected. Keep Ollama and the launcher running while using the demo.
+
 In Studio, open **Finalize and publish → Tune and test chat → Expert guidance** to add, edit or remove reviewed answers. Saving creates a version of the course’s chat evidence. Test it in the same workbench, then preview and publish the revision to share it through Bench. Exact reviewed questions can be answered by the running API without a model credential. Other live questions use the project’s configured model and retrieval index.
 
 In Bench, **Little Cat guided project** opens the R9 journey in React, Vite and Three.js. The guided project takes a maker from preparation through troubleshooting and completion.

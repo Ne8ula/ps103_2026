@@ -371,12 +371,14 @@ def answer_question(project: Project, req: ChatRequest, config: Config | None = 
         return ChatResponse(answer=NOT_COVERED, answerable=False, citations=[], step_refs=[])
 
     # Make the actual cited moments available even if retrieval selected a different chapter.
+    anchored_hits = []
     for ident, captions in located.items():
         chunk = step_chunk(steps[ident])
         if captions:
             chunk.text += " " + ". ".join(dict.fromkeys(captions)) + "."
         hits = [h for h in hits if h.chunk.id != chunk.id]
-        hits.append(Hit(chunk=chunk,score=0,bm25_rank=None,dense_rank=None))
+        anchored_hits.append(Hit(chunk=chunk,score=0,bm25_rank=None,dense_rank=None))
+    hits = anchored_hits + hits
     if llm is None:
         llm = CachedLLM(make_provider(config), project.path(f"{CHAT_DIR}/llm_cache"))
     out, _ = llm.call(chat_request(req, ready, hits, step, s))
@@ -392,7 +394,7 @@ def answer_question(project: Project, req: ChatRequest, config: Config | None = 
         log.info("chat: answer withheld (%s): %r", why, answer[:120])
         return ChatResponse(answer=NOT_COVERED, answerable=False, citations=[], step_refs=[])
     if not out.answerable:
-        return ChatResponse(answer=answer or NOT_COVERED, answerable=False, citations=[],
+        return ChatResponse(answer=NOT_COVERED, answerable=False, citations=[],
                             step_refs=[x for x in out.step_refs if x in steps])
 
     by_chunk: dict[str, ChatCitation] = {}      # one citation per chunk: separate sentence runs joined

@@ -16,6 +16,7 @@
     "evidence:gallery": "node scripts/evidence-gallery.mjs",
     "test:brand": "node scripts/verify-brand.mjs",
     "studio": "node scripts/dev-studio.mjs",
+    "studio:local": "node scripts/dev-studio.mjs --local-chat",
     "web": "vite --config web/vite.config.js",
     "web:build": "vite build --config web/vite.config.js",
     "web:preview": "vite preview --config web/vite.config.js"
