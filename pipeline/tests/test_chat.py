@@ -111,6 +111,29 @@ def test_a_tutorial_citation_points_to_its_step(tmp_path):
         answer_question(p, ChatRequest(question="x", step_id="s99"), llm=_Scripted(cite_step))
 
 
+@pytest.mark.parametrize("kind", ["community", "official"])
+def test_repair_citation_preserves_source_and_task_scope(tmp_path, kind):
+    from tutorialgen.repair_sources import REPORT
+
+    project = _project(tmp_path)
+    question = ChatRequest(question="What does the template guide say?", step_id="s03")
+    excerpt = "The template guide shows the locating holes."
+    url = "https://example.org/repair/template"
+    ref = dict(id="r1", kind=kind, title="Template guide", excerpt=excerpt, url=url)
+    def cite_repair(req):
+        assert "repair:r1" in _shown_ids(req)
+        return ChatOutput(answerable=True, answer=excerpt, step_refs=[],
+                          citations=[SentenceRef(chunk_id="repair:r1", sentence_ids=[1])])
+
+    project.write_json(REPORT, {"sources": [ref], "by_step": {"s03": ["r1"]}})
+    result = answer_question(project, question, llm=_Scripted(cite_repair))
+    citation, = result.citations
+    assert (citation.source, citation.doc_name, citation.url, citation.quote) == (kind, ref["title"], url, excerpt)
+    other = _Scripted(lambda req: ChatOutput(answerable=False, answer="", step_refs=[], citations=[]))
+    answer_question(project, question.model_copy(update={"step_id": "s01"}), llm=other)
+    assert "repair:r1" not in _shown_ids(other.requests[0])
+
+
 def test_reviewed_chat_versions_and_video_mentions(tmp_path):
     p = _project(tmp_path)
     path = f"/projects/{p.id}/chat"

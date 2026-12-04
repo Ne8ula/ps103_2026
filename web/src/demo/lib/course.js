@@ -4,12 +4,8 @@ import {draftKey,read,saveDraft} from '../../../../src/studio/library.js';
 import {applyLearnerPlan} from '../../../../src/studio/learnerPlan.js';
 import coverArt from '../assets/glass-cover-render.png';
 import samplePlan from '../assets/x1c/guide.json';
+import sampleResearch from '../../../../pipeline/demo/capture/home/x1c-wiper-mod-livestream-a21371/draft/repair-sources.json';
 const diagrams=import.meta.glob('../assets/x1c/*.jpg',{eager:true,query:'?url',import:'default'});
-const sampleSources = [
-  {id:'cover',kind:'official',title:'Bambu Lab X1C top cover',url:'https://wiki.bambulab.com/x1/manual/unboxing-x1/unboxing_x1c-combo-11-steps.pdf'},
-  {id:'wiper',kind:'official',title:'Factory nozzle wiper replacement',url:'https://wiki.bambulab.com/en/x1/maintenance/replace-nozzle-wiper'},
-  {id:'mod',kind:'community',title:'SteinWipe mounting template and backing plate',url:'https://leckiestein.com/pages/project-documentation/manual-steinwipe-hole-template-v-3-rear-backing-plate-v-2'}
-];
 export function sampleOutline(course){
   const visual=name=>diagrams['../assets/x1c/'+name];
   const grouped=applyLearnerPlan(course,samplePlan,visual);
@@ -18,11 +14,12 @@ export function sampleOutline(course){
     const diagram=samplePlan.tips.find(sample=>sample.id===t.id)?.diagram;
     return diagram?.file?{...t,diagram:{...diagram,url:visual(diagram.file)}}:t;
   });
-  return {...grouped,tips,research:{sources:sampleSources},steps:grouped.steps.map(step=>{
+  return {...grouped,tips,research:sampleResearch,steps:grouped.steps.map(step=>{
     // Persisted sample courses reference the current bundled sheets by file name.
     const current=samplePlan.tasks.find(t=>t.motion?.file===step.motion?.file)?.motion;
     const motion=step.motion&&{...step.motion,...current};
-    return {...step,sourceIds:step.members?.includes('s01')?['cover']:step.members?.includes('s13')?['mod','wiper']:step.members?.some(id=>['s03','s05','s09'].includes(id))?['mod']:[],
+    const sourceIds=[...new Set((step.members||[step.id]).flatMap(id=>sampleResearch.by_step[id]||[]))];
+    return {...step,sourceIds,
     ...(motion?{motion:{...motion,url:visual(motion.file),schematicUrl:visual(motion.schematic)}}:{}),
     ...(step.members?.some(id=>['s03','s05','s09'].includes(id))?{mountingReference:true}:{}),
     ...(step.members?.includes('s01')?{referenceArt:coverArt}:{})

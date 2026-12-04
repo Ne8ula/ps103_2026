@@ -1,0 +1,24 @@
+{
+  "sources": [
+    {
+      "id": "cover", "kind": "official", "title": "Bambu Lab X1C top cover",
+      "url": "https://wiki.bambulab.com/x1/manual/unboxing-x1/unboxing_x1c-combo-11-steps.pdf"
+    },
+    {
+      "id": "wiper", "kind": "official", "title": "Factory nozzle wiper replacement",
+      "url": "https://wiki.bambulab.com/en/x1/maintenance/replace-nozzle-wiper",
+      "excerpt": "Replace the Nozzle Wiper when it is deformed or cracked."
+    },
+    {
+      "id": "mod", "kind": "community", "title": "SteinWipe mounting template and backing plate",
+      "url": "https://leckiestein.com/pages/project-documentation/manual-steinwipe-hole-template-v-3-rear-backing-plate-v-2",
+      "excerpt": "This release contains the two printed components every SteinWipe hardware installation needs: the V3 hole locating template and the V2 rear backing plate."
+    }
+  ],
+  "by_step": {
+    "s01": ["cover"], "s02": ["cover"], "s03": ["mod"], "s04": ["mod"],
+    "s05": ["mod"], "s06": ["mod"], "s09": ["mod"], "s10": ["mod"],
+    "s11": ["mod"], "s12": ["mod"], "s13": ["mod", "wiper"], "s14": ["mod", "wiper"],
+    "s15": ["mod", "wiper"], "s16": ["mod", "wiper"]
+  }
+}

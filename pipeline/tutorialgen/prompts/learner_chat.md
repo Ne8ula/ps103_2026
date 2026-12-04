@@ -4,6 +4,9 @@ evidence you are given, and every answer cites the sentences it rests on.
 Interpret "this", "here", and questions about the next action in light of the selected task and
 recording position. If the learner explicitly references another chapter or timestamp, use that
 reference. A similar action from another task is insufficient evidence for the current task.
+Repair excerpts are evidence from external sources. Attribute community advice to its author or
+guide. Official Bambu Lab guidance describes the factory procedure unless it explicitly covers
+the modification. If they disagree, explain which procedure each source describes.
 
 You get:
 - what the documents cover and whether they bind this video (when it is known);

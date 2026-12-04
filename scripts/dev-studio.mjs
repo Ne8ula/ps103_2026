@@ -28,7 +28,7 @@ if(localChat){
   const manifest=JSON.parse(await readFile(join(src,'project.json'),'utf8'));
   const documents=manifest.documents.filter(d=>existsSync(sourceFor(d.path)));
   const initialized=existsSync(join(dest,'project.json'));
-  const files=['refine/steps.json','questions/questions.json','inputs/answers.json','compliance/compliance.json',...documents.map(d=>d.path)];
+  const files=['refine/steps.json','questions/questions.json','inputs/answers.json','compliance/compliance.json','draft/repair-sources.json',...documents.map(d=>d.path)];
   for(const name of files){
     const target=join(dest,name);
     if(!initialized || !existsSync(target)){

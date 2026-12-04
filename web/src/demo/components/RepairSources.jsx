@@ -4,7 +4,7 @@ export const sourceKind = {official:'Official · Bambu Lab',community:'Community
 
 export function RepairSources({research, ids}) {
   if(!research)return null;
-  const scoped=Boolean(ids?.length);
+  const scoped=Array.isArray(ids);
   const sources=(research.sources||[]).filter(s=>!scoped||ids.includes(s.id));
   const gaps=scoped?[]:(research.checks||[]).filter(c=>c.status!=='found');
   if(!sources.length&&!gaps.length)return null;

@@ -31,6 +31,7 @@ import threading
 import time
 from dataclasses import dataclass
 from typing import Literal
+from urllib.parse import urlsplit
 
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
@@ -41,6 +42,7 @@ from .llm import CachedLLM, LLMRequest, LLMSettings, _resolve, make_provider
 from .llm.base import LLMError
 from .llm.fake import fake_handler
 from .project import Project
+from .repair_sources import REPORT as REPAIR_REPORT
 from .prompts import load_prompt
 from .rag import (DocSource, EmbeddingSettings, Hit, HybridRetriever, Index, format_chunk,
                   lift_to_parents, load_or_build_index, make_embedder, split_children)
@@ -110,7 +112,8 @@ class ChatRequest(BaseModel):
 
 
 class ChatCitation(BaseModel):
-    source: Literal["document", "tutorial", "expert"]
+    source: Literal["document", "tutorial", "expert", "official", "community"]
+    url: str | None = None
     doc_name: str
     page: int | None = None
     quote: str = Field(description="the cited sentences, verbatim")
@@ -183,6 +186,8 @@ class _Ready:
     retriever: HybridRetriever
     reranker: CrossEncoderReranker | None
     scope: str
+    repair_refs: dict
+    repair_by_step: dict
 
 
 _lock = threading.Lock()
@@ -258,7 +263,7 @@ def prepare(project: Project, config: Config, version: str | None = None) -> _Re
     docs = project.manifest.documents
     key = (tuple((d.id, d.sha) for d in docs), _mtime(project, STEPS[0]), _mtime(project, STEPS[1]),
            _mtime(project, "inputs/answers.json"), _mtime(project, QUESTIONS), _mtime(project, "compliance/compliance.json"))
-    key += (version,)
+    key += (version, _mtime(project, REPAIR_REPORT))
     cached = _ready.get(str(project.root))
     if cached is not None and cached.key == key:
         return cached
@@ -269,6 +274,19 @@ def prepare(project: Project, config: Config, version: str | None = None) -> _Re
     embedder = _model(("embed", emb.provider, emb.model), lambda: make_embedder(emb))
     steps = load_steps(project)
     extra = [step_chunk(st) for st in steps] + expert_chunks(project)
+    report = json.loads(project.path(REPAIR_REPORT).read_text(encoding="utf-8")) if project.exists(REPAIR_REPORT) else {}
+    repair_refs = {}
+    for ref in report.get("sources", []):
+        if ref.get("kind") not in ("official", "community") or not ref.get("excerpt", "").strip():
+            continue
+        url = urlsplit(ref.get("url", ""))
+        if url.scheme not in ("http", "https") or not url.hostname:
+            continue
+        chunk_id = f"repair:{ref['id']}"
+        repair_refs[chunk_id] = ref
+        label = "Official Bambu Lab guidance" if ref["kind"] == "official" else "Community repair"
+        extra.append(DocChunk(id=chunk_id, doc_id=chunk_id, doc_name=ref["title"],
+                              section=label, text=ref["excerpt"]))
     if version:
         guidance = load_guidance(project, version)
         extra += [DocChunk(id=f"expert:studio-{i}", doc_id="expert", doc_name="expert answers",
@@ -291,7 +309,7 @@ def prepare(project: Project, config: Config, version: str | None = None) -> _Re
     reranker = _model(("rerank", cs.rerank_model), lambda: CrossEncoderReranker(cs.rerank_model, emb.threads, emb.cache_dir)) \
         if use_rerank else None
     ready = _Ready(key, steps, parents, HybridRetriever(corpus, embedder, cs.rrf_k, cs.candidate_pool, cs.skip_references),
-                   reranker, _scope_text(project))
+                   reranker, _scope_text(project), repair_refs, report.get("by_step", {}))
     _ready[str(project.root)] = ready
     return ready
 
@@ -303,9 +321,15 @@ def _source(chunk_id: str) -> Literal["document", "tutorial", "expert"]:
     return "tutorial" if chunk_id.startswith("step:") else "expert" if chunk_id.startswith("expert:") else "document"
 
 
-def retrieve(ready: _Ready, question: str, step: Step | None, s: ChatSettings) -> list[Hit]:
+def retrieve(ready: _Ready, question: str, step: Step | None, s: ChatSettings, anchor_ids=()) -> list[Hit]:
     query = f"{question} (current step: {step.title})" if step else question
     hits = ready.retriever.search([query], s.candidates)[0]
+    step_ids = set(anchor_ids)
+    if step:
+        step_ids.add(step.id)
+    if step_ids:
+        allowed = {f"repair:{ref_id}" for sid in step_ids for ref_id in ready.repair_by_step.get(sid, [])}
+        hits = [h for h in hits if h.chunk.id not in ready.repair_refs or h.chunk.id in allowed]
     if ready.reranker is not None:
         hits = ready.reranker.rerank(query, hits)
     return lift_to_parents(hits, ready.parents, top_k=s.top_k)
@@ -366,7 +390,7 @@ def answer_question(project: Project, req: ChatRequest, config: Config | None = 
                     cues.append(phase.caption)
                     timed_cues.setdefault(target.id, []).append((phase.caption,phase.start))
     query = " ".join([req.question, *(steps[i].title for i in located), *(c for cues in located.values() for c in cues)])
-    hits = retrieve(ready, query, step, s)
+    hits = retrieve(ready, query, step, s, located)
     if not hits or (ready.reranker is not None and hits[0].score < s.refuse_below):
         return ChatResponse(answer=NOT_COVERED, answerable=False, citations=[], step_refs=[])
 
@@ -402,8 +426,10 @@ def answer_question(project: Project, req: ChatRequest, config: Config | None = 
         if (have := by_chunk.get(c.chunk_id)) is not None:
             have.quote = f"{have.quote} … {c.quote}"
             continue
-        src = _source(c.chunk_id)
+        ref = ready.repair_refs.get(c.chunk_id)
+        src = ref["kind"] if ref else _source(c.chunk_id)
         by_chunk[c.chunk_id] = ChatCitation(source=src, doc_name=c.doc_name, page=c.page, quote=c.quote, chunk_id=c.chunk_id,
+                                            url=ref["url"] if ref else None,
                                             step_id=c.chunk_id.removeprefix("step:") if src == "tutorial" else None)
     citations = list(by_chunk.values())
     for citation in citations:
