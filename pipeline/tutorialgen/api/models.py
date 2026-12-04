@@ -30,6 +30,7 @@ class ProjectSummary(BaseModel):
 
 
 class ProjectDetail(Manifest):
+    has_tutorial: bool = False
     active_run_id: str | None = None
 
 

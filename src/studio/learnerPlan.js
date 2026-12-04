@@ -1,3 +1,22 @@
+import {playbackRanges} from './model.js';
+
+// Backfill older reviewed drafts without replacing edits or attaching a study from a trimmed-out action.
+export function addMissingStudies(course, generated) {
+  const originals=new Map(generated.steps.map(s=>[s.sourceId,s]));
+  let changed=false;
+  const steps=course.steps.map(step=>{
+    const original=originals.get(step.sourceId);
+    const motion=original?.motion;
+    if(step.motion||step.hideDiagram||!motion||motion.start<step.start||motion.end>step.end)return step;
+    const kept=playbackRanges(step).reduce((total,clip)=>
+      total+Math.max(0,Math.min(clip.end,motion.end)-Math.max(clip.start,motion.start)),0);
+    if(kept+.001<motion.end-motion.start)return step;
+    changed=true;
+    return {...step,motion,focus:step.focus||original.focus};
+  });
+  return changed?{...course,steps}:course;
+}
+
 // Preserve the generated action clips as timed moments inside each learner task.
 export function applyLearnerPlan(course,plan,visualUrl) {
   if(!plan?.tasks?.length||course.learnerOutline)return course;

@@ -15,6 +15,7 @@ import {PublishedHandoff} from '../components/Handoff.jsx';
 import Studio from '../../../../src/studio/Studio.jsx';
 import {PipelinePanel} from '../../../../src/studio/PipelinePanel.jsx';
 import {canPreview} from '../../../../src/studio/model.js';
+import {addMissingStudies} from '../../../../src/studio/learnerPlan.js';
 import {draftKey,read,saveDraft} from '../../../../src/studio/library.js';
 import {benchData,currentCourse} from '../lib/course.js';
 import {CourseChat} from '../components/CourseChat.jsx';
@@ -36,14 +37,17 @@ export function StudioView({ D, openRaw, active }) {
   async function openNozzle(){
     try{
       const g=await importProject(handoff.project), id='python-'+g.id;
-      if(!st.projects.get(id)){
+      let rec=st.projects.get(id);
+      if(!rec){
         const {latest}=await request('/handoff');
         if(latest&&!read(draftKey(id)))localStorage.setItem(draftKey(id),JSON.stringify(latest.course));
-        st.projects.save(id,{name:g.title,pipelineId:g.id,generated:{...g,id,pipelineId:g.id},
+        rec=st.projects.save(id,{name:g.title,pipelineId:g.id,generated:{...g,id,pipelineId:g.id},
           ...(latest?{...latest,status:'published'}:{status:'draft'}),materials:[],step:4,reached:4,
           applied:'done',annotated:true,decisions:{},createdAt:Date.now()});
       }
-      openProject(id);
+      const draft=currentCourse(D,rec), updated=addMissingStudies(draft,g);
+      if(updated!==draft)saveDraft(updated,read(draftKey(id))?.revision||0);
+      setReview(null);st.open(id);setScreen(updated!==draft&&rec.status==='published'?'revision':'flow');
     }catch(e){st.setError(e.message);}
   }
   const live=!!st.rec?.pipelineId;
@@ -65,7 +69,10 @@ export function StudioView({ D, openRaw, active }) {
   }, [st.step, screen]);
 
   const toProjects = (hl = null) => { setHighlight(hl); setScreen('projects'); };
-  const openProject = (id) => { setReview(null);st.open(id); setScreen('flow'); };
+  const openProject = (id) => {
+    if(handoff&&id==='python-'+handoff.project)return openNozzle();
+    setReview(null);st.open(id); setScreen('flow');
+  };
   const newProject = () => { st.startNew(); setScreen('flow'); };
   const remove = (id) => { if (confirm('Delete this draft?')) st.projects.remove(id); };
 

@@ -27,6 +27,19 @@ API = "/api/tutorialgen"
 PUB = API + "/publications"
 MEDIA = f"/projects/{PROJECT}/files/"
 TOKEN = r"[0-9a-f]{32}"
+VISUAL = re.compile(r"(?:task|diagram)-[1-9]\d*-[0-9a-f]{16}\.jpg")
+
+
+def study_assets(course):
+    prefix = API + MEDIA + "render/visuals/"
+    for step in course["steps"]:
+        motion = step.get("motion") or {}
+        for key in ("url", "schematicUrl"):
+            url = motion.get(key)
+            if isinstance(url, str) and url.startswith(prefix):
+                name = url[len(prefix):]
+                if VISUAL.fullmatch(name):
+                    yield motion, key, name
 
 
 class Note(BaseModel):
@@ -139,6 +152,8 @@ def host(ip, port):
         for step in course["steps"]:
             if step.get("thumbnail"):
                 step["thumbnail"] = base + step["thumbnail"].rsplit("/", 1)[-1]
+        for motion, key, name in study_assets(course):
+            motion[key] = base + name
         result = JSONResponse(course, headers={"Cache-Control": "no-store"})
         result.set_cookie("bench-publication", token, secure=True, httponly=True, samesite="strict")
         return result
@@ -150,6 +165,10 @@ def host(ip, port):
             return FileResponse(project / media, media_type="video/mp4")
         if re.fullmatch(r"s\d{2}(?:-[a-f0-9]{16})?\.jpg", name) and any(s.get("thumbnail", "").endswith("/"+name) for s in course["steps"]):
             return FileResponse(project / "draft/keyframes" / name)
+        if VISUAL.fullmatch(name) and any(asset_name == name for _, _, asset_name in study_assets(course)):
+            image = project / "render/visuals" / name
+            if image.is_file():
+                return FileResponse(image, media_type="image/jpeg")
         raise HTTPException(404)
 
     @app.get(PUB + "/{token}/qr")

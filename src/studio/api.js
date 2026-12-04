@@ -47,7 +47,7 @@ export async function importProject(id) {
     if (frame) s.thumbnail = root + path + '/files/' + frame;
   });
   const [tutorial,research]=await Promise.all([
-    optional('tutorial','render'),
+    project.has_tutorial && !project.stages.render ? get('tutorial') : optional('tutorial','render'),
     project.stages.draft?.status==='done'?get('files/draft/repair-sources.json').catch(error=>{
       if(error.status===404)return null;
       throw error;

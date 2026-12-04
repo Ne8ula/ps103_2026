@@ -91,7 +91,8 @@ def _ensure_idle(jobs: JobManager, project: Project) -> None:
 
 
 def _detail(project: Project, jobs: JobManager) -> ProjectDetail:
-    return ProjectDetail(**project.manifest.model_dump(), active_run_id=jobs.active_run(project.id))
+    return ProjectDetail(**project.manifest.model_dump(), active_run_id=jobs.active_run(project.id),
+                         has_tutorial=project.path("render/tutorial.json").is_file())
 
 
 def _read(project: Project, rel: str, model: type[BaseModel]):

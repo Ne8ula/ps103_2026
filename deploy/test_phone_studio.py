@@ -37,3 +37,16 @@ def test_revision_links_notes_and_phone_access(tmp_path, monkeypatch):
     assert phone.get(path).json()["steps"][0]["instruction"] == "Lift the cover clear."
     assert author.get(studio.PUB + "/" + newer["token"] + "/notes").json() == []
     assert author.get(studio.API + "/handoff").json()["latest"]["course"] == course
+
+    name = "diagram-1-1234567890abcdef.jpg"
+    image_dir = tmp_path / "projects" / studio.PROJECT / "render/visuals"
+    image_dir.mkdir(parents=True)
+    pixels = np.full((32, 48), 200, np.uint8)
+    cv2.imwrite(str(image_dir / name), pixels)
+    course["steps"][0]["motion"] = {"schematicUrl": studio.API + studio.MEDIA + "render/visuals/" + name}
+    visual_link = author.post(studio.PUB, json=course).json()
+    visual_path = studio.PUB + "/" + visual_link["token"]
+    public_image = phone.get(visual_path).json()["steps"][0]["motion"]["schematicUrl"]
+    assert public_image == visual_path + "/media/" + name
+    assert phone.get(public_image).content == (image_dir / name).read_bytes()
+    assert phone.get(path + "/media/" + name).status_code == 404

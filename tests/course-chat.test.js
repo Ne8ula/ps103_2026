@@ -1,8 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {anchorAt,jumpForStep,readMentions} from '../web/src/demo/lib/chat.js';
-import {applyLearnerPlan} from '../src/studio/learnerPlan.js';
+import {addMissingStudies,applyLearnerPlan} from '../src/studio/learnerPlan.js';
 import {playbackRanges} from '../src/studio/model.js';
+
+test('upgrading reviewed chapters preserves edits, hidden diagrams and cuts',()=>{
+  const motion={start:3,end:6,file:'study.jpg'};
+  const generated={steps:[{sourceId:'s01',motion,focus:'Watch the tip.'}]};
+  const edited={sourceId:'s01',start:0,end:8,title:'Reviewed label'};
+  const original={steps:[edited,{...edited,hideDiagram:true},{...edited,start:4},
+    {...edited,units:[{action:'cut',start:4,end:5}]}]};
+  const upgraded=addMissingStudies(original,generated);
+  assert.deepEqual(upgraded.steps[0],{...edited,motion,focus:'Watch the tip.'});
+  assert.deepEqual(upgraded.steps.slice(1),original.steps.slice(1));
+  assert.equal(addMissingStudies(upgraded,generated),upgraded);
+});
 
 // Two reordered chapters. The first contains a cut and a double-speed segment.
 const course={steps:[{title:'Fit the plate'},{title:'Prepare the workspace'}]};

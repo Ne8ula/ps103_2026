@@ -66,6 +66,33 @@ def draw_frame(kind, progress):
         slab(-115,-75,z,230,150,4)
         path([(-115,75,z),(115,75,z)], BLUE, 3)
         callout((-96,74,z), "Glass cover")
+    elif kind in ("filament_feed", "filament_pull"):
+        # A cutaway shows the direction through the feed opening, without implying
+        # a particular internal drive assembly or a measured extraction distance.
+        feed = kind == "filament_feed"
+        font = ImageFont.load_default(size=38)
+        for side in (-1, 1):
+            outline = [(640+side*x, y) for x,y in [(14,240),(136,240),(136,425),(64,425),
+                                                    (64,456),(18,505),(14,505)]]
+            pen.polygon(outline, fill="#f0f1ef", outline=INK, width=4)
+        if feed:
+            bottom = 370 + 137 * min(p*2,1)
+            tail = max(0,p*2-1)
+            pen.line([(640,72),(640,bottom)],fill=BLUE,width=9)
+            if tail:
+                pen.line([(640,507),(640,507+75*tail),(640+34*tail,507+102*tail)],fill=BLUE,width=6)
+        else:
+            bottom = 475 - 285*p
+            pen.line([(640,62),(640,bottom)],fill=BLUE,width=9)
+            pen.ellipse((634,bottom-6,646,bottom+6), fill=BLUE)
+        direction = 1 if feed else -1
+        arrow_y = 155 + direction*28*p
+        pen.line([(710,arrow_y-32*direction),(710,arrow_y+32*direction)],fill=BLUE,width=5)
+        pen.line([(695,arrow_y+17*direction),(710,arrow_y+32*direction),(725,arrow_y+17*direction)],fill=BLUE,width=5)
+        pen.text((470,128),"Filament",anchor="rm",font=font,fill=INK)
+        pen.line([(482,130),(568,130),(630,105)],fill=LIGHT,width=3)
+        pen.text((840,440),"Nozzle",font=font,fill=INK)
+        pen.line([(829,466),(744,466),(684,484)],fill=LIGHT,width=3)
     elif kind == "align_holes":
         slab(-137,-40,0,274,80,14,LIGHT)
         # The template registers against the panel before the holes are drilled.

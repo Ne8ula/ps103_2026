@@ -23,7 +23,7 @@ class Task(BaseModel):
     phase: int
     focus: str
     movement: Literal["lift_cover","align_holes","drill_guide","clear_debris","seat_plate",
-                      "wiper_fit","console_home_x","observed"] = "observed"
+                      "wiper_fit","console_home_x","filament_feed","filament_pull","observed"] = "observed"
 
 
 class Excerpt(BaseModel):
@@ -89,6 +89,8 @@ def outline(steps, lines, llm=None):
               "holds a plate while two outside holes are aligned before the screw is snugged. "
               "Use wiper_fit only for a loose wiper mount being checked for vertical and sideways play. "
               "Use console_home_x only when the expert explicitly enters G28 X on a touchscreen console. "
+              "Use filament_feed for filament fed into a printer toolhead and extruded below the nozzle, "
+              "or filament_pull for filament withdrawn through the top of a printer toolhead. "
               "focus is one short concrete instruction about what to watch. Extract spoken safety warnings and "
               "practical tips anywhere in the speech, including asides. Use exact first/last transcript IDs for "
               "a complete remark, a grounded brief label, and Safety or Technique. Never turn a document warning "
