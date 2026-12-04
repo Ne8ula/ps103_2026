@@ -32,3 +32,11 @@ pipeline/demo/out/data.json
 
 # Downloaded LFS media and rebuilt indexes used by the RAG eval
 pipeline/eval/.cache/
+
+# Per-learner camera sessions and local chat caches
+pipeline/projects/*/learner/
+pipeline/demo/capture/home/*/learner/
+pipeline/projects/*/chat/
+pipeline/demo/capture/home/*/chat/
+# MediaPipe runtime and model copied by the frontend build
+web/public/mediapipe/

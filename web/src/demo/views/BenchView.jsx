@@ -15,6 +15,8 @@ import { fmt } from '../lib/format.js';
 
 import {EditedVideo} from '../components/EditedVideo.jsx';
 import {CourseChat} from '../components/CourseChat.jsx';
+import {PracticeCamera} from '../../vision';
+import {chatProject} from '../lib/chat.js';
 import {RepairSources} from '../components/RepairSources.jsx';
 import {benchData,recordedCourse,sampleOutline} from '../lib/course.js';
 import {MotionDiagram,TipGlossary} from '../components/LearnerAids.jsx';
@@ -26,6 +28,7 @@ export function BenchView({ D: original, active, course:provided, preview=false,
   const D=useMemo(()=>benchData(course),[course]);
   const [command,setCommand]=useState(null);
   const [chatOpen,setChatOpen]=useState(false);
+  const [practice,setPractice]=useState({on:false,holdAtStepEnd:false});
   const [chatPosition,setChatPosition]=useState({index:0,time:0});
   const steps = D.after.steps.steps;
 
@@ -54,9 +57,12 @@ export function BenchView({ D: original, active, course:provided, preview=false,
   return (
     <div className={preview ? 'dm-learn dm-learner-grid' : 'dm-learn'}>
       <div className="dm-learn__main">
+        <div className={'dm-practice'+(practice.on?' is-live':'')}>
         <div className="dm-learn__player" role="region" aria-label="Guide video">
-          <EditedVideo course={course} data={D} active={active} command={command} onChat={openTaskChat} onClock={(t,i,source)=>{setNow(t);setIdx(i);setSourceTime(source);}}/>
+          <EditedVideo holdAtEnd={practice.holdAtStepEnd} course={course} data={D} active={active} command={command} onChat={openTaskChat} onClock={(t,i,source)=>{setNow(t);setIdx(i);setSourceTime(source);}}/>
           <StepStrip weights={D.offsets.map((o) => (o ? o.end - o.card : 1))} titles={steps.map((s) => s.title)} current={idx} onSelect={select} marked={marked} />
+        </div>
+        {!preview&&<PracticeCamera projectId={chatProject(course)} step={step} number={idx+1} total={steps.length} active={active} paused={chatOpen} onStateChange={setPractice}/>}
         </div>
         {sourceTime!=null&&(course.tips||[]).filter(t=>t.start<=sourceTime&&t.end>sourceTime&&!t.hidden).map(t=><div className="bm-spoken" key={t.id}><strong>{t.kind} tip</strong> {t.label}<p>{t.quote}</p></div>)}
         <StepDetail key={step.id} D={D} index={idx} step={step} now={now} playAt={playAt}>{step.motion&&!step.hideDiagram&&<MotionDiagram step={step} course={course} onCompare={()=>setCommand({time:now,play:false})}/>}</StepDetail>
@@ -79,7 +85,7 @@ export function BenchView({ D: original, active, course:provided, preview=false,
         </div>
       </aside>
       <StepPager current={idx} total={steps.length} onSelect={select} />
-      <CourseChat key={JSON.stringify([course.id,course.steps[chatPosition.index]?.id])} open={chatOpen} onClose={()=>setChatOpen(false)} course={course} data={D} taskIndex={chatPosition.index} time={chatPosition.time} onJump={playAt}/>
+      <CourseChat key={JSON.stringify([course.id,course.steps[chatPosition.index]?.id])} includePractice={!preview} open={chatOpen} onClose={()=>setChatOpen(false)} course={course} data={D} taskIndex={chatPosition.index} time={chatPosition.time} onJump={playAt}/>
     </div>
   );
 }

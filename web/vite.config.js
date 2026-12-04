@@ -10,6 +10,8 @@ export default defineConfig({
   plugins:legacy.plugins,
   base: './',
   esbuild: { jsx: 'automatic' },
+  // Discover the camera worker's dependency before a learner starts a practice session.
+  optimizeDeps: { include: ['@mediapipe/tasks-vision'] },
   server: { proxy:legacy.server.proxy, host: '127.0.0.1', port: 5180, fs: { allow: [resolve(root, '..')] } },
   preview: { proxy:legacy.server.proxy, host: '127.0.0.1', port: 4180 },
   build: {

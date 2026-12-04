@@ -74,6 +74,8 @@ def create_host():
         sample_path = "/api/tutorialgen/projects/" + SAMPLE
         if (request.url.path == sample_path or request.url.path.startswith(sample_path + "/")) and (
             request.method not in {"GET","HEAD"} and request.url.path not in {sample_path+"/chat", sample_path+"/chat/guidance"}
+            # the learner camera: hand positions, kept in this invite's own copy and deletable by the learner
+            and not request.url.path.startswith(sample_path+"/learner/sessions")
         ):
             return PlainTextResponse("Create a new project to process your own recording.", status_code=403)
         scope = invite_home.set(base / hashlib.sha256(name.encode()).hexdigest())

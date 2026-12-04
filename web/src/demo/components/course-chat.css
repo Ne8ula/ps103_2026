@@ -13,6 +13,7 @@
 .dm-chat button:disabled {opacity:.55;cursor:default;}
 .dm-chat-scroll {flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px 16px;}
 .dm-chat .dm-chat-prompt {width:100%;align-items:start;flex-direction:column;margin:5px 0;}
+.dm-chat .dm-chat-hands {display:inline-block;margin-bottom:6px;padding:2px 8px;border-radius:999px;background:var(--blue-soft);}
 .dm-chat-answer {padding-block:14px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;}
 .dm-chat-answer details,.dm-chat-answer>button {margin-top:8px;}
 .dm-chat-answer summary {cursor:pointer;color:var(--blue-strong);}

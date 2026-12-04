@@ -5,6 +5,7 @@ import {anchorAt,chatProject,jumpForStep,mentionChoices,readMentions,sampleProje
 import {questionsForTask,recordedSteps} from '../lib/recordedChat.js';
 import {fmt} from '../lib/format.js';
 import {sourceKind} from './RepairSources';
+import {learnerHands} from '../../vision';
 import './course-chat.css';
 
 const words=text=>text.toLowerCase().match(/[\p{L}\p{N}]+/gu)||[];
@@ -16,8 +17,10 @@ function Evidence({response,onJump,data,sourceSteps,chapterIndex}){
   const citations=response.citations||[];
   const refs=[...new Set([...(response.step_refs||[]),...citations.map(c=>c.step_id).filter(Boolean)])];
   return <>
+    {response.from_hands&&<small className="dm-chat-hands">From your camera{response.hand_data==='poor'||response.hand_data==='no_data'?' · your hands were rarely in view':response.hand_data==='partial'?' · hand tracking was patchy':''}</small>}
     <p>{response.answer}</p>
-    {!response.answerable&&<small>Outside the tutorial’s coverage</small>}
+    {!response.from_hands&&response.hand_data&&<small>{response.hand_data==='unavailable'?'Your hand data could not be read; answered without it':'Your hand data was included'}</small>}
+    {!response.answerable&&!response.from_hands&&<small>Outside the tutorial’s coverage</small>}
     {citations.length>0&&<details><summary>Sources ({citations.length})</summary>
       {citations.map(c=><blockquote key={c.chunk_id}>
         {c.url && ['official','community'].includes(c.source)
@@ -33,7 +36,7 @@ function Evidence({response,onJump,data,sourceSteps,chapterIndex}){
   </>;
 }
 
-export function CourseChat({open,onClose,course,data,time=0,taskIndex=0,onJump,onSave}){
+export function CourseChat({open,onClose,course,data,time=0,taskIndex=0,onJump,onSave,includePractice=false}){
   const id=chatProject(course),path=projectPath(id)+'/chat';
   const dialog=useRef(null),input=useRef(null),lastMessage=useRef(null),offlineAnswer=useRef(null),pending=useRef(null);
   const [status,setStatus]=useState(null),[attempt,setAttempt]=useState(0),[demo,setDemo]=useState(false);
@@ -56,7 +59,8 @@ export function CourseChat({open,onClose,course,data,time=0,taskIndex=0,onJump,o
   const exact=matching.find(row=>words(row.question).join(' ')===words(search).join(' '));
   const answerForQuery=exact||(terms.length&&matching.length===1?matching[0]:null);
   const visibleQuestions=search.trim()||showAll?matching:matching.slice(0,4);
-  const context=anchorAt(course,data,sourceSteps,position);
+  const sharing=includePractice&&learnerHands.has(id);
+  const context=anchorAt(course,data,sourceSteps,position,sharing);
   const editing=tab==='guidance'&&onSave;
   const mention=/(?:^|\s)@([^@\n]*?)$/i.exec(draft.slice(0,caret));
   const token=mention&&!/\s$/.test(mention[1])?mention[1]:null;
@@ -94,16 +98,19 @@ export function CourseChat({open,onClose,course,data,time=0,taskIndex=0,onJump,o
     if(!text||busy||!status||offline)return;
     setError('');
     let refs;
-    try{refs=readMentions(text,course,data,sourceSteps);}catch(e){setError(e.message);return;}
+    try{refs=readMentions(text,course,data,sourceSteps,sharing);}catch(e){setError(e.message);return;}
     const controller=new AbortController();
     pending.current=controller;setBusy(true);
-    const history=messages.flatMap(m=>[{role:'user',text:m.question},{role:'assistant',text:m.response.answer}])
-      .slice(-40).map(h=>({...h,text:h.text.slice(0,4000)}));
     try{
+      const handSession=includePractice?await learnerHands.sessionId(id).catch(()=>null):null;
+      const history=messages.filter(m=>!m.handSession||m.handSession===handSession)
+        .flatMap(m=>[{role:'user',text:m.question},{role:'assistant',text:m.response.answer}])
+        .slice(-40).map(h=>({...h,text:h.text.slice(0,4000)}));
       const body={...refs,step_id:refs.mentions[0]?.step_id||context.step_id,playback:context,history,
         guidance_version:course.chatGuidance?.version||null};
+      if(handSession)body.hand_session=handSession;
       const response=await request(path,{...post(body),signal:controller.signal});
-      setMessages(old=>[...old,{question:text,response,chapter:context.chapter,time:position}]);
+      setMessages(old=>[...old,{question:text,response,chapter:context.chapter,time:position,handSession}]);
       setDraft('');setCaret(0);
     }catch(e){
       if(controller.signal.aborted)return;
@@ -122,7 +129,7 @@ export function CourseChat({open,onClose,course,data,time=0,taskIndex=0,onJump,o
     }catch(e){setError(e.message);}finally{setSaving(false);}
   }
   const suggestions=reviewedOnly?[]:library.map(row=>row.question);
-  const prompts=[...new Set([...(onSave?originalEntries.map(e=>e.question):[]),...suggestions])].slice(0,4);
+  const prompts=[...new Set([...(sharing?['What are my hands doing?']:[]),...(onSave?originalEntries.map(e=>e.question):[]),...suggestions])].slice(0,4);
   function changeChapter(next){
     setChapter(next);setExample(null);setSearch('');setShowAll(false);setMessages([]);setDraft('');setError('');
   }
@@ -167,7 +174,7 @@ export function CourseChat({open,onClose,course,data,time=0,taskIndex=0,onJump,o
         <div ref={lastMessage}/>{busy&&<p role="status">Checking project sources…</p>}</>}
       </div>
       {!offline&&<form className="dm-chat-compose" onSubmit={e=>{e.preventDefault();send(draft);}}>
-        <small>{context.chapter} · {fmt(position)}</small>
+        <small>{context.chapter} · {fmt(position)}{sharing?' · includes your hand data':''}</small>
         <label className="dm-chat-input"><textarea aria-label="Chat question" ref={input} value={draft} maxLength={2000} rows={2}
           placeholder="Ask a question, or type @ to reference the guide" onSelect={e=>setCaret(e.target.selectionStart)}
           onChange={e=>{setDraft(e.target.value);setCaret(e.target.selectionStart);}}

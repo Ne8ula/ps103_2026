@@ -89,3 +89,7 @@ Pipeline data is committed, with media and large files in **Git LFS** (`git lfs 
 | `eval/` | Hand labels and `results/`, written by `python eval/save_results.py` |
 
 Left out on purpose: the curated YouTube tutorial (standard YouTube license), the full-text copies of Bambu Lab's wiki page (the SOP file, its search-index text and the prompt logs of compliance calls; `samples/fetch.py` re-downloads the page). The page is short, so the X1C compliance notes, `tutorial.json`/`.md` and the API snapshots still quote most of its sentences, one per citation, with a link to the source, and `demo/out/studio.html`, which embeds that text (`python demo/build_demo.py x1c-wiper-mod-livestream-a21371 demo/capture demo/out` rebuilds it).
+
+## Learner Vision
+
+The learner's camera with a live hand overlay (web Bench view) and the per-step hand context for the learner chat: see [`LEARNER_VISION.md`](LEARNER_VISION.md).

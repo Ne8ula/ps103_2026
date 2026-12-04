@@ -5,7 +5,8 @@ import {Button} from '../../ui';
 import {fmt} from '../lib/format.js';
 import {mediaUrl,captionsUrl,thumb} from '../../../../src/studio/media.js';
 
-export function EditedVideo({course,data,command,onClock,active,onChat}) {
+export function EditedVideo({course,data,command,onClock,active,onChat,holdAtEnd=false}) {
+  const hold=useRef(holdAtEnd),held=useRef(-1);hold.current=holdAtEnd;
   const video=useRef(null), pos=useRef({i:0,j:0}), pending=useRef(null);
   const anchor=useRef(null), fullPlay=useRef(null);
   const [pastVideo,setPastVideo]=useState(false),[dismissed,setDismissed]=useState(false);
@@ -53,8 +54,11 @@ export function EditedVideo({course,data,command,onClock,active,onChat}) {
     function update(){
       const v=video.current,{i,j}=pos.current,[a,b,out,speed]=data.kept[i][j];
       if(!v.seeking){
+        if(held.current===i&&v.currentTime<b-1)held.current=-1;
         if(v.currentTime>=b-.018) {
           const next=data.kept[i][j+1];
+          // practising: stop once where the task ends; pressing play again carries on
+          if(!next&&hold.current&&held.current!==i){held.current=i;v.pause();report(data.offsets[i].end-.001,i);return;}
           seek(next?data.offsets[i].clip+next[2]:data.offsets[i].end,true);
         }else report(data.offsets[i].clip+out+Math.max(0,v.currentTime-a)/speed,i);
       }
