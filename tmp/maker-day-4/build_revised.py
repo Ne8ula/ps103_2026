@@ -1,4 +1,4 @@
-"""Builds BenchMate_Maker_Day_4_Revised.html from the live Maker Day 4 deck.
+"""Builds BenchMate_Product_Studio_Final.html from the live Maker Day 4 deck.
 
 Reuses its styles, media and unchanged slides; where an older deck disagrees, Maker Day 4 wins.
 The one walkthrough video is moved between slides and played per clip (start/end in seconds,
@@ -85,13 +85,13 @@ pages.append(f'<article class="slide md3 md4" hidden data-title="Introducing Ben
 how = by["How It Works"]
 for old, new in [
     ('class="slide workflow"', 'class="slide workflow md4"'),
-    ("<p>Existing manuals and demos become reviewed, hands-on learning guides.</p>", "<p>One example: teaching a nozzle-wiper repair on a Bambu X1C 3D printer</p>"),
+    ("<p>Existing manuals and demos become reviewed, hands-on learning guides.</p>", "<p>Expert footage and written procedures become reviewed, step-by-step guides</p>"),
     ("<h2>Upload Sources</h2>", "<h2>What Goes In</h2>"),
     ("<h2>Expert Review</h2>", "<h2>What BenchMate Does</h2>"),
     ("<h2>Guided Learning</h2>", "<h2>What Comes Back</h2>"),
-    ("<p>Manuals + Expert Video</p>", '<ul class="flow-points"><li>A 13½-minute video of the expert’s repair</li><li>The printer’s written procedure</li></ul>'),
-    ("<p><span>AI Drafts Steps</span><span>Experts Approve</span></p>", '<ul class="flow-points"><li>Splits the video into 22 actions</li><li>Drafts instructions and safety notes</li><li>The expert approves 7 final steps</li></ul>'),
-    ("<p><span>Step-By-Step Support</span><span>For Each Learner</span></p>", '<ul class="flow-points"><li>A 7-step guide, opened at the printer</li><li>Replay one step, or ask about it</li><li>Questions go back to the instructor</li></ul>'),
+    ("<p>Manuals + Expert Video</p>", '<ul class="flow-points"><li>Uncut video of an expert’s demo</li><li>Manuals and SOPs for that equipment</li></ul>'),
+    ("<p><span>AI Drafts Steps</span><span>Experts Approve</span></p>", '<ul class="flow-points"><li>Segments video by hands and speech</li><li>Drafts steps; retrieval cites the SOP</li><li>Expert edits and approves every step</li></ul>'),
+    ("<p><span>Step-By-Step Support</span><span>For Each Learner</span></p>", '<ul class="flow-points"><li>A step-by-step guide, opened by QR</li><li>Step replay, diagrams and cited chat</li><li>Learner questions return to the expert</li></ul>'),
 ]:
     how = swap(how, old, new)
 how, cut = re.subn(r'<section class="workflow-benefits.*?</section>\s*', "", how, flags=re.S)
@@ -169,5 +169,6 @@ document.getElementById('walkthrough').addEventListener('timeupdate',event=>{
 
 assert shown == 13 and out.count("<article") == 14 and out.count('id="walkthrough"') == 1
 assert not re.search(r"<span>00 / ", out)
-(root / "BenchMate_Maker_Day_4_Revised.html").write_text(out, encoding="utf-8")
+out = out.replace("Maker Day 4", "Product Studio Final").replace("MAKER DAY 4", "PRODUCT STUDIO FINAL")
+(root / "BenchMate_Product_Studio_Final.html").write_text(out, encoding="utf-8")
 print(f"{shown} slides + appendix, {len(out) / 1e6:.1f} MB")

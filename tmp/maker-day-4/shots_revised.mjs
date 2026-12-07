@@ -7,7 +7,7 @@ try {
   const p = await browser.newPage({viewport: {width: 1636, height: 982}});
   const errors = [];
   p.on('pageerror', e => errors.push(String(e)));
-  await p.goto(pathToFileURL('BenchMate_Maker_Day_4_Revised.html').href);
+  await p.goto(pathToFileURL('BenchMate_Product_Studio_Final.html').href);
   const count = await p.locator('.slide').count();
   for (let i = 1; i <= count; i++) {
     if (i > 1) await p.keyboard.press('ArrowRight');
